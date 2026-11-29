@@ -1,0 +1,27 @@
+title: Kerberos Credential Cache Redirected Via KRB5CCNAME On Command Line
+id: 3da3c363-4809-4291-84be-ddd96fb85670
+status: experimental
+description: |
+    Detects command lines that reference the KRB5CCNAME environment variable, which points Kerberos-aware tools at a specific credential cache (ccache).
+    After stealing a ccache file, adversaries set KRB5CCNAME (for example via "env KRB5CCNAME=... <tool>" or a "sh -c" wrapper) so that tools such as Impacket reuse the stolen tickets.
+    This is common in legitimate Kerberos automation, so use it for hunting and baseline it per environment.
+references:
+    - https://web.mit.edu/kerberos/krb5-latest/doc/user/user_config/kerberos.html
+    - https://cloud.google.com/blog/topics/threat-intelligence/kerberos-tickets-on-linux-red-teams
+author: vladisl0th
+date: 2026-11-29
+tags:
+    - attack.credential-access
+    - attack.t1558.005
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains: 'KRB5CCNAME'
+    condition: selection
+falsepositives:
+    - Keytab-based ticket renewal in cron jobs or service wrappers (e.g. "KRB5CCNAME=... kinit -kt ...")
+    - Sudo, SSH or systemd-run invocations that pass KRB5CCNAME through to a child process
+level: low
