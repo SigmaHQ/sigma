@@ -3,12 +3,7 @@
 
 name: Sigma Rule Tests
 
-on:
-  push:
-  pull_request:
-    types: [opened, edited, synchronize, reopened]
-  merge_group:
-  workflow_dispatch:
+on: [push, pull_request, merge_group, workflow_dispatch]
 
 permissions:
   contents: read
@@ -33,65 +28,18 @@ jobs:
         persona: pedantic
         advanced-security: false # plain log output + fail, works on fork PRs without security-events: write
 
-  pr-template:
-    name: pr-template
-    if: github.event_name == 'pull_request'
+  test-pr-template-checker:
+    name: test-pr-template-checker
+    needs: yamllint
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     steps:
-    - name: Check the pull request body against the template
-      env:
-        PR_BODY: ${{ github.event.pull_request.body }}
-      run: |
-        python3 - <<'PY'
-        import os
-        import re
-        import sys
-
-        headings = (
-            "Summary of the Pull Request",
-            "Changelog",
-            "Example Log Event",
-            "Fixed Issues",
-            "SigmaHQ Rule Creation Conventions",
-        )
-        body = os.environ.get("PR_BODY") or ""
-        # The template ships with instructions inside HTML comments: ignore them,
-        # otherwise an untouched template would pass as a filled one.
-        body = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
-        errors = []
-
-        def section(title):
-            pattern = rf"^###\s+{re.escape(title)}\s*$(.*?)(?=^###\s|\Z)"
-            match = re.search(pattern, body, re.MULTILINE | re.DOTALL)
-            return match.group(1).strip() if match else None
-
-        for title in headings:
-            if section(title) is None:
-                errors.append(f"missing section: ### {title}")
-
-        summary = section("Summary of the Pull Request")
-        if summary is not None and not summary:
-            errors.append("section 'Summary of the Pull Request' is empty")
-
-        changelog = section("Changelog")
-        if changelog is not None:
-            entries = re.findall(
-                r"^\s*(?:new|update|fix|remove|chore):\s*\S+", changelog, re.MULTILINE
-            )
-            if not entries:
-                errors.append(
-                    "section 'Changelog' needs at least one "
-                    "new:/update:/fix:/remove:/chore: line"
-                )
-
-        if errors:
-            print("The pull request body does not follow .github/PULL_REQUEST_TEMPLATE.md:")
-            for error in errors:
-                print(f"- {error}")
-            sys.exit(1)
-        print("Pull request body follows .github/PULL_REQUEST_TEMPLATE.md")
-        PY
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Test the pull request template checker
+      run: python3 tests/test_pr_template_checker.py
 
   yamllint:
     name: yamllint

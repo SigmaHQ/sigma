@@ -1,0 +1,85 @@
+name: Pull Request Template
+
+# PR-body-only validation: no checkout, no token, no pull_request_target. The body is
+# passed through env so it is never interpolated into the run block (template injection).
+# This runs on the PR: a body edited after enqueue is not rechecked at merge time.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: pr-template-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  pr-template:
+    name: pr-template
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+    - name: Check the pull request body against the template
+      env:
+        PR_BODY: ${{ github.event.pull_request.body }}
+      run: |
+        python3 - <<'PY'
+        import os
+        import re
+        import sys
+
+        headings = (
+            "Summary of the Pull Request",
+            "Changelog",
+            "Example Log Event",
+            "Fixed Issues",
+            "SigmaHQ Rule Creation Conventions",
+        )
+        body = os.environ.get("PR_BODY") or ""
+        # Fenced code and HTML comments are invisible text. Replace them with a
+        # newline, not an empty string, so they cannot splice a heading or a tag.
+        body = re.sub(r"```.*?```", "\n", body, flags=re.DOTALL)
+        body = re.sub(r"<!--.*?-->", "\n", body, flags=re.DOTALL)
+        errors = []
+
+        def section(title):
+            pattern = rf"^###[ \t]+{re.escape(title)}[ \t]*$(.*?)(?=^###[ \t]|\Z)"
+            match = re.search(pattern, body, re.MULTILINE | re.DOTALL)
+            return match.group(1).strip() if match else None
+
+        for title in headings:
+            if section(title) is None:
+                errors.append(f"missing section: ### {title}")
+
+        summary = section("Summary of the Pull Request")
+        if summary is not None and not summary:
+            errors.append("section 'Summary of the Pull Request' is empty")
+
+        entry = (
+            r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*"
+            r"(?:new|update|fix|remove|chore):[ \t]*\S+"
+        )
+        changelog = section("Changelog")
+        if changelog is not None:
+            if not re.findall(entry, changelog, re.MULTILINE):
+                errors.append(
+                    "section 'Changelog' needs at least one "
+                    "new:/update:/fix:/remove:/chore: line"
+                )
+            fix = r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*fix:[ \t]*\S+"
+            if re.search(fix, changelog, re.MULTILINE):
+                log_event = section("Example Log Event")
+                if log_event is not None and not log_event:
+                    errors.append("section 'Example Log Event' is empty for a fix:")
+
+        conventions = section("SigmaHQ Rule Creation Conventions")
+        if conventions is not None and not conventions:
+            errors.append("section 'SigmaHQ Rule Creation Conventions' is empty")
+
+        if errors:
+            print("The pull request body does not follow .github/PULL_REQUEST_TEMPLATE.md:")
+            for error in errors:
+                print(f"- {error}")
+            sys.exit(1)
+        print("Pull request body follows .github/PULL_REQUEST_TEMPLATE.md")
+        PY
