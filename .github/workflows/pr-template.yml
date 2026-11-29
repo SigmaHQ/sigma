@@ -36,6 +36,9 @@ jobs:
             "SigmaHQ Rule Creation Conventions",
         )
         body = os.environ.get("PR_BODY") or ""
+        # The API can hand back a body with CRLF line endings; $ in MULTILINE
+        # would then leave \r on the heading line and no section would match.
+        body = body.replace("\r\n", "\n").replace("\r", "\n")
         # Fenced code and HTML comments are invisible text. Replace them with a
         # newline, not an empty string, so they cannot splice a heading or a tag.
         body = re.sub(r"```.*?```", "\n", body, flags=re.DOTALL)

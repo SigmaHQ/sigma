@@ -88,6 +88,10 @@ class TestPrTemplateChecker(unittest.TestCase):
         result = self.run_checker(VALID)
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_crlf_body_passes(self):
+        result = self.run_checker(VALID.replace("\n", "\r\n"))
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_untouched_template_fails(self):
         result = self.run_checker(TEMPLATE.read_text(encoding="utf-8"))
         self.assertEqual(result.returncode, 1, result.stdout)
