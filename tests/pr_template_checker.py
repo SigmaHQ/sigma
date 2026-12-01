@@ -33,9 +33,28 @@ def check_body(body):
     # The API can hand back a body with CRLF line endings; $ in MULTILINE
     # would then leave \r on the heading line and no section would match.
     body = body.replace("\r\n", "\n").replace("\r", "\n")
-    # Fenced code and HTML comments are invisible text. Replace them with a
-    # newline, not an empty string, so they cannot splice a heading or a tag.
-    body = re.sub(r"```.*?```", "\n", body, flags=re.DOTALL)
+    # Mask fenced headings and tags, but let nonempty code count as content.
+    lines = []
+    fence = None
+    for line in body.splitlines():
+        if fence is not None:
+            closing = rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*"
+            if re.fullmatch(closing, line):
+                fence = None
+                lines.append("")
+            else:
+                lines.append("[code block]" if line.strip() else "")
+            continue
+        opening = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
+        if opening and (
+            opening.group(1).startswith("~") or "`" not in opening.group(2)
+        ):
+            fence = opening.group(1)
+            lines.append("")
+        else:
+            lines.append(line)
+    body = "\n".join(lines)
+    # Remove HTML comments without splicing a heading or changelog tag.
     body = re.sub(r"<!--.*?-->", "\n", body, flags=re.DOTALL)
     errors = []
 
