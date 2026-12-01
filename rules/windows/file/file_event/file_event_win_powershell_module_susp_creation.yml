@@ -7,6 +7,7 @@ references:
     - https://learn.microsoft.com/en-us/powershell/scripting/developer/module/understanding-a-windows-powershell-module?view=powershell-7.3
 author: Nasreddine Bencherchali (Nextron Systems)
 date: 2023-05-09
+modified: 2026-12-01
 tags:
     - attack.persistence
 logsource:
@@ -14,10 +15,8 @@ logsource:
     product: windows
 detection:
     selection:
-        TargetFilename|endswith:
-            # Note: Don't include PowerShell 7 as it has default modules that don't follow this logic
-            - '\\WindowsPowerShell\\Modules\\*\.ps'
-            - '\\WindowsPowerShell\\Modules\\*\.dll'
+        # Note: Don't include PowerShell 7 as it has default modules that don't follow this logic
+        TargetFilename|re|i: '\\WindowsPowerShell\\Modules\\[^\\]+\\[^\\]+\.(dll|ps1|ps1xml|psd1|psm1)$'
     condition: selection
 falsepositives:
     - False positive rate will vary depending on the environments. Additional filters might be required to make this logic usable in production.
