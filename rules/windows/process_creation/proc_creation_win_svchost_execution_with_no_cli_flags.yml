@@ -6,7 +6,7 @@ references:
     - https://web.archive.org/web/20180718061628/https://securitybytes.io/blue-team-fundamentals-part-two-windows-processes-759fe15965e2
 author: David Burkett, @signalblur
 date: 2019-12-28
-modified: 2022-06-27
+modified: 2026-12-01
 tags:
     - attack.privilege-escalation
     - attack.stealth
@@ -16,7 +16,11 @@ logsource:
     product: windows
 detection:
     selection:
-        CommandLine|endswith: 'svchost.exe'
+        CommandLine|endswith:
+            - 'svchost.exe'
+            - 'svchost.exe"'
+            - 'svchost.exe '
+            - 'svchost.exe" '
         Image|endswith: '\svchost.exe'
     filter:
         - ParentImage|endswith:
@@ -25,5 +29,6 @@ detection:
         - CommandLine: null  # no CommandLine value available
     condition: selection and not filter
 falsepositives:
+    - Microsoft Defender Antivirus (MsMpEng.exe) starting svchost.exe without arguments
     - Rpcnet.exe / rpcnetp.exe which is a lojack style software. https://www.blackhat.com/docs/us-14/materials/us-14-Kamlyuk-Kamluk-Computrace-Backdoor-Revisited.pdf
 level: high
