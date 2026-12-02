@@ -4,9 +4,16 @@ related:
     - id: 1a17ce75-ff0d-4f02-9709-2b7bb5618cf0
       type: derived
 status: test
-description: Detects usage of Metasploit SMB PsExec (exploit/windows/smb/psexec) and Impacket psexec.py by triggering on specific service installation
+description: |
+    Detects usage of Metasploit SMB PsExec (exploit/windows/smb/psexec) or Impacket psexec.py by triggering on specific service installation.
+    Both tools achieve remote code execution by uploading a randomly named executable (8-character name) to the target's %SystemRoot% directory via SMB,
+    then registering it as a Windows service with a randomly generated name (4, 8, or 16 characters) set to on-demand start (type 0x10 = own process).
+    The service is started to execute the payload, then immediately deleted to reduce forensic traces.
+    This service installation event is therefore a strong indicator of lateral movement or remote execution via SMB PsExec-style tooling.
 references:
     - https://bczyz1.github.io/2021/01/30/psexec.html
+    - https://github.com/rapid7/metasploit-framework/blob/3ed0ac59f338b566f0f03759507c03b41f9a342e/lib/msf/core/exploit/remote/smb/client/psexec.rb#L334
+    - https://github.com/fortra/impacket/blob/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/examples/serviceinstall.py#L185
 author: Bartlomiej Czyz, Relativity
 date: 2021-01-21
 modified: 2026-12-01
