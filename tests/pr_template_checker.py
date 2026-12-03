@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Validate a pull request body against .github/PULL_REQUEST_TEMPLATE.md.
 
-.github/workflows/pr-template.yml supplies the body through PR_BODY. For an
-offline check, pass a file holding the body, or pipe the body on stdin:
+.github/workflows/pr-template.yml pipes the body on stdin from the event file,
+so a large body never enters the environment and is never interpolated into a
+run block. For an offline check, pass a file holding the body, set PR_BODY, or
+pipe the body on stdin:
 
     python3 tests/pr_template_checker.py path/to/body.md
     PR_BODY="$(cat path/to/body.md)" python3 tests/pr_template_checker.py
+    python3 tests/pr_template_checker.py < path/to/body.md
 """
 
 import os
@@ -21,21 +24,34 @@ HEADINGS = (
     "SigmaHQ Rule Creation Conventions",
 )
 
+PLACEHOLDER = re.compile(r"(?i)\s*(?:not applicable|none|n/?a)[.!]?\s*")
+INDENTED_CODE = re.compile(r"^(?: {4,}|\t)")
+FENCE_OPEN = re.compile(r" {0,3}(`{3,}|~{3,})(.*)$")
+ENTRY = re.compile(
+    r"^ {0,3}(?:[-*+]|\d+[.)])?[ \t]*"
+    r"(?:new|update|fix|remove|chore):[ \t]*\S+",
+    re.MULTILINE,
+)
+FIX_ENTRY = re.compile(r"^ {0,3}(?:[-*+]|\d+[.)])?[ \t]*fix:[ \t]*\S+", re.MULTILINE)
 
-def section(body, title):
-    pattern = rf"^###[ \t]+{re.escape(title)}[ \t]*$(.*?)(?=^###[ \t]|\Z)"
-    match = re.search(pattern, body, re.MULTILINE | re.DOTALL)
-    return match.group(1).strip() if match else None
 
+def mask(body):
+    """Hide comments and code so their structure cannot satisfy a check.
 
-def check_body(body):
-    """Return the list of template violations in body (empty when valid)."""
-    # The API can hand back a body with CRLF line endings; $ in MULTILINE
-    # would then leave \r on the heading line and no section would match.
-    body = body.replace("\r\n", "\n").replace("\r", "\n")
-    # Mask fenced headings and tags, but let nonempty code count as content.
+    Comment characters disappear without adding a line break: text joined
+    across an inline comment must not turn into a heading or a changelog tag.
+    A comment left open masks through the end of the input. Fenced and
+    indented code keep one ``[code block]`` marker per nonempty line, so a
+    real example log still counts as content without exposing its headings
+    or tags.
+
+    Comments and code are tracked in one pass: a fence marker inside a
+    comment must not open a fence, and a comment marker inside inline code
+    must not hide the rest of the body.
+    """
     lines = []
     fence = None
+    comment = False
     for line in body.splitlines():
         if fence is not None:
             closing = rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*"
@@ -45,17 +61,64 @@ def check_body(body):
             else:
                 lines.append("[code block]" if line.strip() else "")
             continue
-        opening = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
+        out = []
+        inline = False
+        i = 0
+        while i < len(line):
+            if comment:
+                if line.startswith("-->", i):
+                    comment = False
+                    i += 3
+                else:
+                    i += 1
+                continue
+            if inline:
+                if line[i] == "`":
+                    inline = False
+                out.append(line[i])
+                i += 1
+                continue
+            if line.startswith("<!--", i):
+                comment = True
+                i += 4
+                continue
+            if line[i] == "`":
+                inline = True
+                out.append(line[i])
+                i += 1
+                continue
+            out.append(line[i])
+            i += 1
+        masked = "".join(out)
+        opening = FENCE_OPEN.match(masked)
         if opening and (
             opening.group(1).startswith("~") or "`" not in opening.group(2)
         ):
             fence = opening.group(1)
             lines.append("")
+        elif INDENTED_CODE.match(masked):
+            lines.append("[code block]" if masked.strip() else "")
         else:
-            lines.append(line)
-    body = "\n".join(lines)
-    # Remove HTML comments without splicing a heading or changelog tag.
-    body = re.sub(r"<!--.*?-->", "\n", body, flags=re.DOTALL)
+            lines.append(masked)
+    return "\n".join(lines)
+
+
+def section(body, title):
+    """Return the content of a level-three section, or None when absent.
+
+    A heading of the same or a higher level ends the section; a level-four
+    subheading stays inside it.
+    """
+    pattern = rf"^###[ \t]+{re.escape(title)}[ \t]*$(.*?)(?=^#{{1,3}}[ \t]|\Z)"
+    match = re.search(pattern, body, re.MULTILINE | re.DOTALL)
+    return match.group(1).strip() if match else None
+
+
+def check_body(body):
+    """Return the list of template violations in body (empty when valid)."""
+    # The API can hand back a body with CRLF line endings; $ in MULTILINE
+    # would then leave \r on the heading line and no section would match.
+    body = mask(body.replace("\r\n", "\n").replace("\r", "\n"))
     errors = []
 
     for title in HEADINGS:
@@ -66,22 +129,21 @@ def check_body(body):
     if summary is not None and not summary:
         errors.append("section 'Summary of the Pull Request' is empty")
 
-    entry = (
-        r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*"
-        r"(?:new|update|fix|remove|chore):[ \t]*\S+"
-    )
     changelog = section(body, "Changelog")
     if changelog is not None:
-        if not re.findall(entry, changelog, re.MULTILINE):
+        if not ENTRY.findall(changelog):
             errors.append(
                 "section 'Changelog' needs at least one "
                 "new:/update:/fix:/remove:/chore: line"
             )
-        fix = r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*fix:[ \t]*\S+"
-        if re.search(fix, changelog, re.MULTILINE):
+        if FIX_ENTRY.search(changelog):
             log_event = section(body, "Example Log Event")
-            if log_event is not None and not log_event:
-                errors.append("section 'Example Log Event' is empty for a fix:")
+            if log_event is not None and (
+                not log_event or PLACEHOLDER.fullmatch(log_event)
+            ):
+                errors.append(
+                    "section 'Example Log Event' needs an example event for a fix:"
+                )
 
     conventions = section(body, "SigmaHQ Rule Creation Conventions")
     if conventions is not None and not conventions:
