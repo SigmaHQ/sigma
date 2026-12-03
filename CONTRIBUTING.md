@@ -6,7 +6,7 @@ The following guidelines will help you understand how to contribute effectively.
 
 ## 📝 Reporting False Positives Or Proposing New Detection Rule Ideas 🔎
 
-If you find a false positive or would like to propose a new detection rule idea but do not have the time to create one, please create a new issue on the [GitHub repository](https://github.com/SigmaHQ/sigma/issues/new/choose) by selecting one of the available templates.
+If you find a false positive or would like to propose a new detection rule idea but do not have the time to create one, please create a new issue on the [GitHub repository](https://github.com/SigmaHQ/sigma/issues/new/choose) by selecting one of the available templates. The templates for issues and pull requests are stored in the [`.github` directory](https://github.com/SigmaHQ/sigma/tree/master/.github); if you do not use the web interface (for example the GitHub CLI or the API), please follow them as well.
 
 ## 🛠️ Submitting Pull Requests (PRs)
 
