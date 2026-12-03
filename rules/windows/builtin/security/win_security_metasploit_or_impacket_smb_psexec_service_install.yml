@@ -36,9 +36,9 @@ detection:
         ServiceStartType: 3  # on-demand start, see https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventID=4697
         ServiceType: '0x10'
     selection_svc_1:
-        ServiceFileName|re|i: '^(%systemroot%|[a-zA-Z]:)\\[a-zA-Z]{8}\.exe$' # ADMIN$ (%SystemRoot%) or drive-letter share (e.g. C$) -> C:\<8alpha>.exe (Metasploit/Impacket)
+        ServiceFileName|re|i: '^(%systemroot%|[a-zA-Z]:)\\[a-zA-Z]{8}\.exe$'  # ADMIN$ paths (both tools) or local drive-letter share paths (Metasploit only)
     selection_svc_2:
-        ServiceFileName|re: '^\\\\[^\\]{1,64}\\[^\\]{1,32}\\([^\\]*\\)*[a-zA-Z]{8}\.exe$' # UNC share with optional configured subpaths or an empty prefix (Metasploit/Impacket) UNC share -> \\server\share\[subfolder\]<8alpha>.exe
+        ServiceFileName|re: '^\\\\[^\\]{1,64}\\[^\\]+\\([^\\]*\\)*[a-zA-Z]{8}\.exe$'  # UNC paths with optional configured subfolders or an empty prefix (Metasploit/Impacket)
     filter_main_psexesvc:
         ServiceName: 'PSEXESVC'
     condition: selection_eid and 1 of selection_svc_* and not 1 of filter_main_*
