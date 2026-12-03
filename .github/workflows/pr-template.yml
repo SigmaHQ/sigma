@@ -7,16 +7,19 @@ name: Pull Request Template
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+  # Report the required check in the merge queue; the body-only job is skipped there.
+  merge_group:
 
 permissions: {}
 
 concurrency:
-  group: pr-template-${{ github.event.pull_request.number }}
+  group: pr-template-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
   pr-template:
     name: pr-template
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
