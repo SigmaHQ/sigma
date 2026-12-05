@@ -32,14 +32,14 @@ detection:
         ScriptBlockText|contains:
             - 'Invoke-RestMethod'
             - 'Invoke-WebRequest'
-            - ' irm '
-            - ' iwr '
             - 'Net.WebClient'
             - 'Net.Http.HttpClient'
             - 'UploadFile'
             - 'UploadString'
             - 'UploadValues'
-    condition: all of selection_*
+    selection_request_alias: # Aliases anchored on a separator, so 'Confirm ' or 'firm ' do not match
+        ScriptBlockText|re: '(?i)(^|[\s(=|;{&,])(irm|iwr)\s'
+    condition: selection_url and 1 of selection_request*
 falsepositives:
     - Legitimate automation, monitoring or CI/CD scripts that post notifications to Slack, Microsoft Teams, Discord or Telegram channels
 level: medium
