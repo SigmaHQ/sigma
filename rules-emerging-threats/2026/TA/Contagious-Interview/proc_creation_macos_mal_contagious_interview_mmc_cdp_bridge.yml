@@ -1,0 +1,29 @@
+title: Contagious Interview Wallet Module Headless Browser Bridge - MacOS
+id: 96fe8a27-349a-4d36-890c-3da75afdfde5
+status: experimental
+description: |
+    Detects the headless Chrome or Brave instance the OtterCandy wallet module of the DPRK "Contagious Interview" campaign starts on macOS to read and write the real browser profile without triggering privacy prompts for node.
+    It launches 'open -g -n -a "Google Chrome" --args --user-data-dir=/tmp/mmc-cdp-chrome-<ms> --remote-debugging-port=19221 --headless=new --allow-file-access-from-files' (Brave on port 19222),
+    then has a page fetch() file:// URLs in the profile and writes the patched files back through Page.setDownloadBehavior.
+references:
+    - https://n4uu.github.io/2026/ottercandy-polygon-address-book/#macos-let-the-browser-do-it
+author: n4uu
+date: 2026-12-05
+tags:
+    - attack.collection
+    - attack.t1005
+    - attack.credential-access
+    - attack.t1555.003
+    - detection.emerging-threats
+logsource:
+    category: process_creation
+    product: macos
+detection:
+    selection:
+        CommandLine|contains|all:
+            - '--user-data-dir=/tmp/mmc-cdp-'
+            - '--remote-debugging-port='
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high
