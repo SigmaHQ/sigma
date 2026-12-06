@@ -1,10 +1,12 @@
 title: HackTool - Koadic Execution
 id: 5cddf373-ef00-4112-ad72-960ac29bac34
 status: test
-description: Detects command line parameters used by Koadic hack tool
+description: |
+    Detects Koadic C2 implant command execution via cmd.exe, where it silentlyruns commands
+    by chaining a codepage switch (chcp) with output redirection to a temporary file.
 references:
     - https://unit42.paloaltonetworks.com/unit42-sofacy-groups-parallel-attacks/
-    - https://github.com/offsecginger/koadic/blob/457f9a3ff394c989cdb4c599ab90eb34fb2c762c/data/stager/js/stdlib.js
+    - https://github.com/offsecginger/koadic/blob/457f9a3ff394c989cdb4c599ab90eb34fb2c762c/data/stager/js/stdlib.js#L955
     - https://blog.f-secure.com/hunting-for-koadic-a-com-based-rootkit/
 author: wagga, Jonhnathan Ribeiro, oscd.community
 date: 2020-01-12
@@ -21,11 +23,13 @@ detection:
     selection_img:
         - Image|endswith: '\cmd.exe'
         - OriginalFileName: 'Cmd.Exe'
+    # Example: cmd.exe /q /c chcp 437 & whoami 1> C:\Users\Public\tmp1A2B.txt 2>&1
     selection_cli:
         CommandLine|contains|all:
-            - ' /q '
-            - ' /c '
-            - 'chcp'
+            - ' /q /c '
+            - 'chcp '
+            - ' & '
+            - ' 1> '
     condition: all of selection_*
 falsepositives:
     - Unknown
