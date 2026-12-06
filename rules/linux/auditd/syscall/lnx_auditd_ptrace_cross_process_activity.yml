@@ -1,0 +1,40 @@
+title: Cross-Process Ptrace Attach or Memory Write
+id: f8d94f45-0ad2-411a-8ef5-a5c606901d9f
+status: experimental
+description: |
+    Detects a successful ptrace syscall that attaches to another process or writes to its memory or registers.
+    Cross-process ptrace is the primitive behind ptrace-based process injection and in-memory credential theft, for example reading secrets out of sshd or sudo.
+    Requires an audit rule that logs the ptrace syscall, for example "-a always,exit -F arch=b64 -S ptrace -k tracing".
+references:
+    - https://man7.org/linux/man-pages/man2/ptrace.2.html
+    - https://www.akamai.com/blog/security-research/the-definitive-guide-to-linux-process-injection
+    - https://github.com/blendin/3snake
+    - https://github.com/Neo23x0/auditd/blob/master/audit.rules
+author: vahid malekmohammadi
+date: 2026-12-06
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055.008
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: 'SYSCALL'
+        SYSCALL: 'ptrace'
+        success: 'yes'
+        a0:
+            - '10' # PTRACE_ATTACH
+            - '4206' # PTRACE_SEIZE
+            - '4' # PTRACE_POKETEXT
+            - '5' # PTRACE_POKEDATA
+            - '6' # PTRACE_POKEUSER
+            - 'd' # PTRACE_SETREGS
+            - 'f' # PTRACE_SETFPREGS
+            - '4205' # PTRACE_SETREGSET
+    condition: selection
+falsepositives:
+    - Debuggers and tracers such as gdb, lldb, strace and ltrace
+    - Crash handlers and container runtimes
+level: medium

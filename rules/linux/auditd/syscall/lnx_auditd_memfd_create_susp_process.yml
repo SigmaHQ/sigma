@@ -1,0 +1,50 @@
+title: Potential Fileless Execution Via Memfd_create Syscall
+id: 00e45140-380c-4768-9217-64d16c7acede
+status: experimental
+description: |
+    Detects a successful memfd_create syscall made by a script interpreter, a shell, or a binary running from a user-writable location.
+    Adversaries use memfd_create to hold an ELF payload in an anonymous in-memory file and execute it without writing an executable to disk.
+    Requires an audit rule that logs the memfd_create syscall, for example "-a always,exit -F arch=b64 -S memfd_create -k anon_file_create".
+references:
+    - https://man7.org/linux/man-pages/man2/memfd_create.2.html
+    - https://www.elastic.co/security-labs/linux-detection-engineering-with-auditd
+    - https://github.com/Neo23x0/auditd/blob/master/audit.rules
+author: vahid malekmohammadi
+date: 2026-12-06
+tags:
+    - attack.stealth
+    - attack.t1620
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_syscall:
+        type: 'SYSCALL'
+        SYSCALL: 'memfd_create'
+        success: 'yes'
+    selection_exe_location:
+        exe|startswith:
+            - '/dev/shm/'
+            - '/home/'
+            - '/root/'
+            - '/run/user/'
+            - '/tmp/'
+            - '/var/tmp/'
+    selection_exe_interpreter:
+        - exe|contains:
+              - '/lua'
+              - '/node'
+              - '/perl'
+              - '/php'
+              - '/python'
+              - '/ruby'
+        - exe|endswith:
+              - '/bash'
+              - '/dash'
+              - '/pwsh'
+              - '/sh'
+              - '/zsh'
+    condition: selection_syscall and 1 of selection_exe_*
+falsepositives:
+    - Legitimate scripts and applications that use memfd_create for shared memory or sealed buffers
+level: medium
