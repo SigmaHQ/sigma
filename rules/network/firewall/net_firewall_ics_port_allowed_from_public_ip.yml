@@ -1,0 +1,51 @@
+title: Allowed Inbound Connection to an Industrial Control Port From a Public IP
+id: f6071db2-6fc1-5383-8dbf-29383b08693e
+status: experimental
+description: |
+    Detects an allowed connection from a public IP address to a port used by PLCs, RTUs or OPC servers.
+    A controller that answers the internet can be reprogrammed by anyone with the vendor's engineering software.
+    In 2026 Iranian-affiliated actors (tracked by Unit 42 as CyberAv3ngers / TGR-STA-1128) reached exposed Rockwell, Siemens and Schneider PLCs this way and changed their logic, with no malware on the victim side.
+    Port 2222 (EtherNet/IP I/O) is left out because it runs over UDP and TCP 2222 is a common alternate SSH port.
+references:
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a
+    - https://unit42.paloaltonetworks.com/cyberav3ngers-ics-attacks/
+    - https://vorant.io/research/hunt-note-4-cyberav3ngers-plcs/
+author: Josh Jenkins (Vorant)
+date: 2026-12-06
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - detection.threat-hunting
+logsource:
+    category: firewall
+detection:
+    selection_port:
+        dst_port:
+            - 102    # ISO-TSAP / S7comm (Siemens S7)
+            - 502    # Modbus/TCP
+            - 4840   # OPC UA
+            - 9600   # Omron FINS
+            - 20000  # DNP3
+            - 20256  # Unitronics PCOM
+            - 44818  # EtherNet/IP (CIP)
+    selection_allow1:
+        action:
+            - forward
+            - accept
+            - 2
+    selection_allow2:
+        blocked: 'false' # not all firewalls set an action value
+    filter_main_private:
+        src_ip|cidr:
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '100.64.0.0/10'
+            - '127.0.0.0/8'
+            - '169.254.0.0/16'
+    condition: selection_port and 1 of selection_allow* and not 1 of filter_main_*
+falsepositives:
+    - Vendor or integrator remote support that reaches the controller directly. This is still an exposure worth closing.
+    - Internet scanners such as Shodan or Censys whose probes were allowed through. These show the device answers the internet.
+level: medium
