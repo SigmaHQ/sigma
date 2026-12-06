@@ -1,16 +1,20 @@
 title: Proxy Execution Via Mscopilot.EXE GPU-Launcher
 id: 6acb22bc-6287-4afd-9b57-9c4d6bc2e215
+related:
+    - id: 378a05d8-963c-46c9-bcce-13c7657eac99
+      type: similar
 status: experimental
 description: |
     Detects abuse of the signed Microsoft Copilot Electron binary via the "--gpu-launcher" argument to proxy-execute an arbitrary command.
     The legitimate value points to the GPU process; attackers set it to a shell command for signed-binary proxy execution.
 references:
     - https://lolbas-project.github.io/lolbas/OtherMSBinaries/Mscopilot/
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/Mscopilot_proxy/
 author: EinLamYe
 date: 2026-06-29
 tags:
     - attack.stealth
-    - attack.t1218
+    - attack.t1218.015
 logsource:
     category: process_creation
     product: windows
@@ -20,7 +24,9 @@ detection:
             - '\mscopilot.exe'
             - '\mscopilot_proxy.exe'
     selection_launcher:
-        CommandLine|contains: '--gpu-launcher='
+        CommandLine|contains:
+            - '--gpu-launcher='
+            - '--gpu-launcher '
     selection_susp:
         CommandLine|contains:
             - 'cmd'
