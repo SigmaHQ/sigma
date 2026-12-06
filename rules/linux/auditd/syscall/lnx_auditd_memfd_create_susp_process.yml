@@ -18,10 +18,13 @@ logsource:
     product: linux
     service: auditd
 detection:
-    selection_syscall:
+    selection_type:
         type: 'SYSCALL'
-        SYSCALL: 'memfd_create'
         success: 'yes'
+    selection_syscall:
+        # Raw enriched logs carry the name in SYSCALL, interpreted logs (ausearch -i) in syscall
+        - SYSCALL: 'memfd_create'
+        - syscall: 'memfd_create'
     selection_exe_location:
         exe|startswith:
             - '/dev/shm/'
@@ -44,7 +47,7 @@ detection:
               - '/pwsh'
               - '/sh'
               - '/zsh'
-    condition: selection_syscall and 1 of selection_exe_*
+    condition: selection_type and selection_syscall and 1 of selection_exe_*
 falsepositives:
     - Legitimate scripts and applications that use memfd_create for shared memory or sealed buffers
 level: medium
