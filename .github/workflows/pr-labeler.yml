@@ -1,9 +1,11 @@
+# The privileged labelling step lives in pr-labeler-apply.yml. This workflow
+# only records the pull request number with a read-only token.
+name: PR Labeler Workflow
+
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
-
-name: PR Labeler Workflow
 
 permissions: {}
 
@@ -12,12 +14,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  triage:
-    name: triage
+  collect:
+    name: Record pull request number
     if: github.repository_owner == 'SigmaHQ'
-    permissions:
-      contents: read # read the labeler config
-      pull-requests: write # add labels to the PR
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/labeler@634933edcd8ababfe52f92936142cc22ac488b1b # v6.0.1
+      - name: Save pull request number
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: printf '%s\n' "$PR_NUMBER" > pr-number.txt
+      - name: Upload pull request number
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-number
+          path: pr-number.txt
+          retention-days: 1

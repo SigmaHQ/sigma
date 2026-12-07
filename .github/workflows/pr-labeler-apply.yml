@@ -1,0 +1,57 @@
+# Runs in the base repository context with a write token. Never checks out or
+# executes code from the pull request; the artifact is validated as data only.
+name: PR Labeler Apply
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] no PR code is checked out or executed
+    workflows:
+      - PR Labeler Workflow
+    types:
+      - completed
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    name: Apply labels
+    if: >-
+      github.repository_owner == 'SigmaHQ' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read # download the artifact from the unprivileged run
+      contents: read # read .github/labeler.yml via the API
+      pull-requests: write # add labels to the pull request
+    steps:
+      - name: Download pull request number
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-number
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pr
+      - name: Validate pull request number
+        id: validate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          number=$(tr -d '[:space:]' < pr/pr-number.txt)
+          [[ "$number" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid pull request number' >&2; exit 1; }
+          gh api "repos/$REPOSITORY/pulls/$number" > pr.json
+          jq -e --arg sha "$HEAD_SHA" --arg repo "$HEAD_REPOSITORY" \
+            '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo' pr.json > /dev/null
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Apply labels
+        uses: actions/labeler@634933edcd8ababfe52f92936142cc22ac488b1b # v6.0.1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ steps.validate.outputs.number }}

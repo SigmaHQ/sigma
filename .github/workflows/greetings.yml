@@ -1,7 +1,9 @@
+# Issue greetings keep using the issues event. Pull request greetings are
+# collected below with a read-only token and applied in greetings-pr.yml.
 name: Greet First-Time Contributors
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout of PR code, only posts a greeting
+  pull_request:
     types:
       - opened
   issues:
@@ -16,11 +18,10 @@ concurrency:
 
 jobs:
   greeting:
-    name: Greet First-Time Contributors
+    name: Greet First-Time Issue Authors
+    if: github.event_name == 'issues'
     permissions:
       issues: write # comment on new issues
-      pull-requests: write # comment on new PRs
-    if: github.event_name == 'issues' || (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     steps:
       # Reverted from actions/first-interaction@v3 back to v1 due to a known upstream bug
@@ -45,17 +46,18 @@ jobs:
 
             👉 [Join our Discord server](https://discord.gg/CZhaX3ygdt)
 
-          pr-message: |
-            Welcome @${{ github.actor }} :wave:
-
-            It looks like this is your first pull request on the Sigma rules repository!
-
-            Please read the [SigmaHQ conventions](https://github.com/SigmaHQ/sigma-specification/blob/main/sigmahq/) to ensure your contribution adheres to best practices and includes all the necessary elements for a successful review.
-
-            Also check [CONTRIBUTING.md](https://github.com/SigmaHQ/sigma/blob/main/CONTRIBUTING.md) for more information on how to contribute to the Sigma rules repository, specifically proper testing and validation of your rules.
-
-            Thanks again, and welcome to the Sigma community! :smiley:
-
-            If you want to engage more with the community for official support, general discussions or announcements:
-
-            👉 [Join our Discord server](https://discord.gg/CZhaX3ygdt)
+  collect-pr:
+    name: Record pull request for greeting
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Save pull request number
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: printf '%s\n' "$PR_NUMBER" > pr-number.txt
+      - name: Upload pull request number
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-number
+          path: pr-number.txt
+          retention-days: 1

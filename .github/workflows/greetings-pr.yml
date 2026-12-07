@@ -1,0 +1,87 @@
+# Privileged half of the first-time pull request greeting. Runs in the base
+# repository context and never checks out or executes code from the PR.
+# Fork PR workflows from first-time contributors may need maintainer approval
+# before the collector runs, so the greeting can be delayed until then.
+name: Greet First-Time PR Authors
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] no PR code is checked out or executed
+    workflows:
+      - Greet First-Time Contributors
+    types:
+      - completed
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  greeting:
+    name: Greet First-Time PR Authors
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository != null &&
+      github.event.workflow_run.head_repository.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read # download the artifact from the unprivileged run
+      pull-requests: write # post the greeting on the pull request
+    steps:
+      - name: Download pull request number
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-number
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pr
+      - name: Greet first-time contributor
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          REPOSITORY: ${{ github.repository }}
+          MESSAGE: |
+            Welcome @%AUTHOR% :wave:
+
+            It looks like this is your first pull request on the Sigma rules repository!
+
+            Please read the [SigmaHQ conventions](https://github.com/SigmaHQ/sigma-specification/blob/main/sigmahq/) to ensure your contribution adheres to best practices and includes all the necessary elements for a successful review.
+
+            Also check [CONTRIBUTING.md](https://github.com/SigmaHQ/sigma/blob/main/CONTRIBUTING.md) for more information on how to contribute to the Sigma rules repository, specifically proper testing and validation of your rules.
+
+            Thanks again, and welcome to the Sigma community! :smiley:
+
+            If you want to engage more with the community for official support, general discussions or announcements:
+
+            👉 [Join our Discord server](https://discord.gg/CZhaX3ygdt)
+        run: |
+          set -euo pipefail
+          number=$(tr -d '[:space:]' < pr/pr-number.txt)
+          [[ "$number" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid pull request number' >&2; exit 1; }
+          gh api "repos/$REPOSITORY/pulls/$number" > pr.json
+          jq -e --arg sha "$HEAD_SHA" --arg repo "$HEAD_REPOSITORY" \
+            '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo' pr.json > /dev/null
+          author=$(jq -r '.user.login' pr.json)
+          [[ "$author" =~ ^[A-Za-z0-9-]+(\[bot\])?$ ]] || { echo 'Invalid author login' >&2; exit 1; }
+          first=true
+          for page in {1..100}; do
+            gh api "repos/$REPOSITORY/pulls?state=all&per_page=100&page=$page" > page.json
+            count=$(jq 'length' page.json)
+            if jq -e --arg author "$author" --argjson number "$number" \
+              'any(.[]; .user.login == $author and .number < $number)' page.json > /dev/null; then
+              first=false
+              break
+            fi
+            if (( count < 100 )); then break; fi
+          done
+          if [[ "$first" != true ]]; then
+            echo 'Not the first contribution, skipping greeting'
+            exit 0
+          fi
+          body=${MESSAGE//%AUTHOR%/$author}
+          gh api -X POST "repos/$REPOSITORY/pulls/$number/reviews" \
+            -f event=COMMENT \
+            -f body="$body"
