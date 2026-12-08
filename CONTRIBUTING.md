@@ -38,7 +38,7 @@ git checkout -b your-feature-branch
    python tests/test_rules.py
    ```
 
-   3.4. **Sigma CLI validation** - runs schema and validation checks using Sigma CLI. Run this if you have the [sigma-cli](https://github.com/SigmaHQ/sigma-cli) and [pySigma-validators-sigmahq](https://github.com/SigmaHQ/pySigma-validators) Python packages installed:
+   3.4. **Sigma CLI validation** - runs schema and validation checks using Sigma CLI. Run this if you have the [sigma-cli](https://github.com/SigmaHQ/sigma-cli) and [pySigma-validators-sigmahq](https://github.com/SigmaHQ/pySigma-validators-sigmahq) Python packages installed:
 
    ```bash
    sigma check --fail-on-error --fail-on-issues --validation-config tests/sigma_cli_conf.yml rules/ rules-emerging-threats/ rules-threat-hunting/ rules-compliance/
