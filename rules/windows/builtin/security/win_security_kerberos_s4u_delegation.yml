@@ -1,0 +1,35 @@
+title: Kerberos Service Ticket Request With Transited Services
+id: 7c1a9f4e-2b6d-4c0e-9a51-3f8d2e6b4a17
+status: test
+description: |
+    Detects Kerberos service ticket requests (EventID 4769) that carry transited
+    services information, which is the observable footprint of S4U2Self/S4U2Proxy
+    delegation. Attackers abuse delegation to impersonate privileged users and
+    obtain service tickets for targets they cannot authenticate to directly.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
+    - https://adsecurity.org/?p=1667
+    - https://posts.specterops.io/hunting-in-active-directory-delegation-577b1d8b3f22
+author: wonzt
+date: 2026-12-09
+tags:
+    - attack.credential-access
+    - attack.lateral-movement
+    - attack.t1558.003
+    - attack.t1550.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        TransitedServices|exists: true
+    filter_empty:
+        TransitedServices:
+            - '-'
+            - ''
+    condition: selection and not filter_empty
+falsepositives:
+    - Legitimate constrained delegation (web applications authenticating to backend services)
+    - Kerberos delegation used by administrative tooling and monitoring agents
+level: medium
