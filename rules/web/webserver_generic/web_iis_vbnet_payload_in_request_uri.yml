@@ -2,13 +2,11 @@ title: VB.NET Code Tokens Embedded in IIS Request URI
 id: 393cbf61-8f9a-4e76-bcf6-4d71a48b5c66
 status: experimental
 description: |
-    Detects web requests that contain programming code (VB.NET) hidden inside the URL path sent to a Microsoft IIS web server.
-    Normally, URL paths contain only page names and directory names — not programming language keywords. When an attacker
-    smuggles code keywords (such as "End Sub", "Shared Sub New", or "HttpContext") into a URL alongside special invisible
-    Unicode characters that act as line breaks, it is a strong indicator that they are attempting to trick the web server
-    into compiling and running their code. If successful, the attacker can execute arbitrary commands on the server without
-    needing a username or password. This technique was first seen actively used in CVE-2026-142748 (NemesIIS), a critical
-    pre-authentication remote code execution vulnerability affecting Microsoft IIS.
+    Detects HTTP requests containing VB.NET compiler directives and code tokens in the URI path.
+    Attackers inject keywords such as "End Sub", "Shared Sub New", or "#Const" into the URL alongside
+    Unicode line separator characters (U+2028/U+2029) to break compiler directive boundaries and trigger
+    ASP.NET dynamic compilation of attacker-controlled code. This technique is the core mechanism of
+    CVE-2026-142748 (NemesIIS), a critical pre-authentication RCE vulnerability in Microsoft IIS.
 references:
     - https://www.slcyber.io/research/nemesiis-writeup
     - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/
@@ -23,28 +21,31 @@ tags:
 logsource:
     category: webserver
 detection:
-    selection_linesep:
+    selection:
         cs-uri-stem|contains:
-            - '%E2%80%A8' # U+2028 LINE SEPARATOR — primary newline used in PoC
-            - '%E2%80%A9' # U+2029 PARAGRAPH SEPARATOR — also valid VB.NET line terminator, alternate form
-    selection_vbnet_tokens:
-        cs-uri-stem|contains:
-            - 'End%20Sub'
+            - 'End Sub'
             - 'End+Sub'
-            - 'Shared%20Sub'
+            - 'End%20Sub'
+            - 'Shared Sub'
             - 'Shared+Sub'
-            - 'Sub%20New'
+            - 'Shared%20Sub'
+            - 'Sub New'
             - 'Sub+New'
-            - 'End%20With'
+            - 'Sub%20New'
+            - 'End With'
             - 'End+With'
-            - '%23If'
-            - '%23Const'
-            - 'Net.WebClient'
-            - 'DownloadString'
-            - 'HttpContext'
-            - 'WebRequest'
-            - 'WebProxy'
-    condition: all of selection_*
+            - 'End%20With'
+            - 'Dim '
+            - 'Dim+'
+            - 'Dim%20'
+            - '#Const+'
+            - '#Const '
+            - '#EndIf'
+            - '%23Const+'
+            - '%23Const%20'
+            - '%23EndIf'
+            - '=HttpContext.'
+    condition: selection
 falsepositives:
-    - Unlikely
-level: high
+    - String mismatch
+level: medium
