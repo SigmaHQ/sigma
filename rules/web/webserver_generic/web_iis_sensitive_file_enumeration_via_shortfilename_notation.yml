@@ -1,0 +1,41 @@
+title: IIS Sensitive File Enumeration via Short Filename Notation
+id: d085e936-dded-43df-a242-13f073f3655a
+status: experimental
+description: |
+    Detects HTTP requests using Windows 8.3 short filename notation (tilde-numeric suffix) to
+    enumerate sensitive configuration and source files on Microsoft IIS. When Windows generates
+    8.3 aliases for long filenames, attackers can probe these predictable short names to discover
+    files whose full names are blocked or unknown — bypassing deny rules that only protect the
+    canonical filename. Against IIS this commonly targets web.config (WEB~1.CON), global.asax
+    (GLOBAL~1.ASA), and ASP.NET source files that expose application secrets, connection strings,
+    or deployment paths useful for follow-on attacks. This technique is not tied to any specific
+    vulnerability and applies broadly wherever IIS serves an application on a filesystem with 8.3
+    name generation enabled (the Windows default). It was notably observed in iis2bleed
+    (CVE-2026-145705) enumeration activity preceding NemesIIS RCE exploitation.
+
+    Example request paths:
+        /WEB~1.CON        (web.config)
+        /GLOBAL~1.ASA     (global.asax)
+        /APP_~1/WEB~2.CON (nested web.config)
+        /ASPNET~1.CFG     (ASP.NET configuration)
+references:
+    - https://iis2bleed.com/
+    - https://github.com/Scorp10N/iis-fortigate-ips-signatures
+    - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+date: 2026-12-09
+tags:
+    - attack.reconnaissance
+    - attack.t1083
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-145705
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem|re|i: '~[0-9]\.(CON|ASA|ASP|HTM|CFG|INI|CS|VB)$'
+    condition: selection
+falsepositives:
+    - Legacy applications that expose short filename aliases in URL paths (rare in modern deployments)
+level: medium

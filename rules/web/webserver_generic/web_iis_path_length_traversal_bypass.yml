@@ -1,0 +1,32 @@
+title: Successful IIS Path Traversal Attempt
+id: ddf4cb84-49d1-4c5c-9210-3e61a21a6786
+status: experimental
+description: |
+    Detects HTTP requests that indicate a successful path traversal attempt on Microsoft IIS.
+    A match indicates that the traversal reached a handler, suggesting successful exploitation.
+    It indicates successful exploitation of the path traversal vulnerability on the target IIS server.
+references:
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://www.vulncheck.com/blog/cve-2026-142748-nemesiis
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+date: 2026-12-09
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem:
+            - '/.../.../'  # triple-dot; ASP.NET LegacyNormalizePath treats '...' as parent dir — IIS/ASP.NET specific (NemesIIS Gadget A)
+            - '/..%20/'    # dot-dot + encoded space; Windows resolves '.. ' as parent dir at kernel level
+            - '/..%2520/'  # dot-dot + double-encoded space; survives an extra decode pass in IIS ARR or upstream proxy before kernel resolution
+            - '/%2e%2e/'   # URL-encoded '../'; IIS decodes percent-encoding before passing path to the filesystem
+            - '/..%5c'     # dot-dot + encoded backslash; IIS on Windows accepts \ as a path separator after URL decoding — not applicable to non-Windows servers
+        sc-status|startswith: '20'  # 2xx — IIS processed the request; traversal reached a handler
+    condition: selection
+falsepositives:
+    - Unknown
+level: high
