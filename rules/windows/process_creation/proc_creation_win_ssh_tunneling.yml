@@ -1,4 +1,4 @@
-title: SSH Tunneling via SSH Client on Windows
+title: Potential SSH Tunneling via SSH Client on Windows
 id: 5d0f9e4a-1b6c-4f3e-a8d7-9e0f1a2b3c4d
 related:
     - id: 327f48c1-a6db-4eb8-875a-f6981f1b0183 # ssh.exe port forwarding covers -R
@@ -8,17 +8,15 @@ related:
 status: experimental
 description: |
     Detects the use of SSH clients on Windows (PuTTY, OpenSSH) to create SSH tunnels, a technique
-    commonly abused to relay traffic into a network, expose internal services to a remote host, or
-    pivot into an otherwise unreachable segment.
+    commonly abused to relay traffic into a network or pivot into an otherwise unreachable segment.
 references:
-    - https://www.elastic.co/guide/en/security/current/prebuilt-rule-8-19-29-potential-ssh-reverse-port-forwarding.html
     - https://man.openbsd.org/ssh.1#-L
 author: Louise Lalanne
 date: 2026-12-09
 tags:
     - attack.command-and-control
-    - attack.t1572
     - attack.t1090.001
+    - attack.t1572
 logsource:
     category: process_creation
     product: windows
@@ -35,7 +33,12 @@ detection:
         CommandLine|contains:
             - ' -L'
             - ' -D'
-    condition: selection_putty or selection_openssh
+    selection_openssh_config:
+        Image|endswith: '\ssh.exe'
+        CommandLine|contains:
+            - ' -o LocalForward='
+            - ' -o DynamicForward='
+    condition: selection_putty or selection_openssh or selection_openssh_config
 falsepositives:
     - Legitimate SSH tunneling by system administrators or developers
 level: medium
