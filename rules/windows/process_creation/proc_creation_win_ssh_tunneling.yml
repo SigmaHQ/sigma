@@ -1,5 +1,10 @@
 title: SSH Tunneling via SSH Client on Windows
 id: 5d0f9e4a-1b6c-4f3e-a8d7-9e0f1a2b3c4d
+related:
+    - id: 327f48c1-a6db-4eb8-875a-f6981f1b0183 # ssh.exe port forwarding covers -R
+      type: similar
+    - id: 48a61b29-389f-4032-b317-b30de6b95314 # plink port forwarding covers -R
+      type: similar
 status: experimental
 description: |
     Detects the use of SSH clients on Windows (PuTTY, OpenSSH) to create SSH tunnels, a technique
@@ -9,7 +14,7 @@ references:
     - https://www.elastic.co/guide/en/security/current/prebuilt-rule-8-19-29-potential-ssh-reverse-port-forwarding.html
     - https://man.openbsd.org/ssh.1#-L
 author: Louise Lalanne
-date: 2026-09-30
+date: 2026-12-09
 tags:
     - attack.command-and-control
     - attack.t1572
@@ -24,13 +29,11 @@ detection:
             - '\plink.exe'
         CommandLine|contains:
             - ' -L'
-            - ' -R'
             - ' -D'
     selection_openssh:
         Image|endswith: '\ssh.exe'
         CommandLine|contains:
             - ' -L'
-            - ' -R'
             - ' -D'
     condition: selection_putty or selection_openssh
 falsepositives:
