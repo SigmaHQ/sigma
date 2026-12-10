@@ -1,10 +1,20 @@
 import unittest
 from ipaddress import ip_network
 
-from reference_mapping import firewall_verdict, source_fields
+from reference_mapping import destination_port, firewall_verdict, source_fields
 
 
 class ReferenceMappingTests(unittest.TestCase):
+    def test_destination_port_preserves_one_whole_value(self):
+        for raw, expected in [(0, 0), (502, 502), ("00502", 502), (502.0, 502), ("65535", 65535)]:
+            with self.subTest(raw=raw):
+                self.assertEqual(destination_port(raw), expected)
+                self.assertIs(type(destination_port(raw)), int)
+        for raw in (None, False, True, "", -1, 65536, "65536", "9" * 5000, "５０２",
+                    502.9, "502.9", float("nan"), float("inf"), [], [502], [501, 503], [502, 503], {}):
+            with self.subTest(raw=raw):
+                self.assertIsNone(destination_port(raw))
+
     def test_well_known_nat64_uses_embedded_scope_and_retains_ipv6(self):
         ranges = [
             (ip_network("64:ff9b::/96"), True),

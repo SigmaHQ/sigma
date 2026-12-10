@@ -52,3 +52,19 @@ def firewall_verdict(action, blocked):
     if action is None and flag in ("false", "0"):
         return "allow"
     return "unknown"
+
+
+def destination_port(value):
+    """Return one losslessly parsed TCP/UDP port, or None to omit dst_port."""
+    if isinstance(value, str):
+        if not value.isascii() or not value.isdecimal():
+            return None
+        digits = value.lstrip("0") or "0"
+        if len(digits) > 5:
+            return None
+        value = int(digits)
+    elif isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if type(value) is int and 0 <= value <= 65535:
+        return value
+    return None
