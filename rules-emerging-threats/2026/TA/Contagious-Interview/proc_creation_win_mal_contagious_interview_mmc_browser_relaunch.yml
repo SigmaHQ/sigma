@@ -1,0 +1,35 @@
+title: Contagious Interview Wallet Module Browser Relaunch By Node.js
+id: 8ad16e41-d882-404d-b3d0-2fb396f3d1be
+status: experimental
+description: |
+    Detects node.exe starting Chrome or Brave with "--restore-last-session" and "--hide-crash-restore-bubble".
+    The OtterCandy wallet module of the DPRK "Contagious Interview" campaign kills the browser, patches a wallet extension in the profile's service worker cache so that it posts the unlock password,
+    marks the profile as cleanly closed in its Preferences file and starts the browser again this way, so the user sees the tabs come back without a crash prompt.
+references:
+    - https://n4uu.github.io/2026/ottercandy-polygon-address-book/#the-wallet-module
+author: n4uu
+date: 2026-12-05
+tags:
+    - attack.persistence
+    - attack.t1176.001
+    - attack.execution
+    - attack.t1059.007
+    - detection.emerging-threats
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\node.exe'
+    selection_img:
+        Image|endswith:
+            - '\brave.exe'
+            - '\chrome.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - '--restore-last-session'
+            - '--hide-crash-restore-bubble'
+    condition: all of selection_*
+falsepositives:
+    - Node.js tooling that restarts the user's own browser profile after modifying it
+level: high
