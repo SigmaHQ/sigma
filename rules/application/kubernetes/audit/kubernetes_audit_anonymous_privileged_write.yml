@@ -48,7 +48,10 @@ detection:
     filter_readonly_events:
         verb: 'create'
         objectRef.resource: 'events'
-    condition: selection_anonymous and selection_verb and selection_resource and not filter_readonly_events
+    selection_success:
+        responseStatus.code|gte: 200
+        responseStatus.code|lt: 400
+    condition: selection_anonymous and selection_verb and selection_resource and not filter_readonly_events and selection_success
 falsepositives:
     - Health-probe or monitoring endpoints that legitimately use unauthenticated access (they should not write)
 level: high
