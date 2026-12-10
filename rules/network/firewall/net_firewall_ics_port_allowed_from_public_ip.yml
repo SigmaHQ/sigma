@@ -2,15 +2,15 @@ title: Allowed Inbound Connection to an Industrial Control Port From a Public IP
 id: f6071db2-6fc1-5383-8dbf-29383b08693e
 status: experimental
 description: |
-    Detects an allowed connection from a public IP address to a port used by PLCs, RTUs or OPC servers.
-    A controller that answers the internet can be reprogrammed by anyone with the vendor's engineering software.
-    In 2026 Iranian-affiliated actors (tracked by Unit 42 as CyberAv3ngers / TGR-STA-1128) reached exposed Rockwell, Siemens and Schneider PLCs this way and changed their logic, with no malware on the victim side.
-    Port 2222 (EtherNet/IP I/O) is left out because it runs over UDP and TCP 2222 is a common alternate SSH port.
+    Detects a perimeter firewall permitting inbound traffic from a public unicast source to a port and transport used by industrial control services.
+    Confirm the destination asset and look for return traffic or application logs to establish whether a service answered.
 references:
     - https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a
     - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a
     - https://unit42.paloaltonetworks.com/cyberav3ngers-ics-attacks/
     - https://vorant.io/research/hunt-note-4-cyberav3ngers-plcs/
+    - https://www.iana.org/assignments/iana-ipv4-special-registry/
+    - https://www.iana.org/assignments/iana-ipv6-special-registry/
 author: Josh Jenkins (Vorant)
 date: 2026-12-06
 modified: 2026-12-10
@@ -20,23 +20,45 @@ tags:
     - detection.threat-hunting
 logsource:
     category: firewall
+    definition: |
+        Map direction to inbound only for internet-facing ingress toward the protected network. Map transport to tcp or udp.
+        Parse src_ip as a single IP address, unwrap IPv4-mapped IPv6, and use canonical text on string backends.
+        Derive src_ip_scope from that same address. Set it to public only for global unicast sources, accounting for IANA special-purpose ranges and their more-specific exceptions.
+        Leave invalid or missing IPs unclassified. Map vendor permit actions to allow, accept, forward, or the documented numeric permit code 2.
+        Map absent verdict fields to null and normalize blocked to a Boolean. Preserve unrecognized verdicts as unknown.
 detection:
-    selection_port:
+    selection_ingress:
+        direction: inbound
+        src_ip_scope: public
+    selection_service_tcp:
+        transport: tcp
         dst_port:
             - 102    # ISO-TSAP / S7comm (Siemens S7)
             - 502    # Modbus/TCP
+            - 20256  # Unitronics PCOM default TCP listener
+    selection_service_shared:
+        transport:
+            - tcp
+            - udp
+        dst_port:
             - 4840   # OPC UA
             - 9600   # Omron FINS
             - 20000  # DNP3
-            - 20256  # Unitronics PCOM
             - 44818  # EtherNet/IP (CIP)
-    selection_allow1:
+    selection_permit:
         action:
+            - allow
             - forward
             - accept
             - 2
-    selection_allow2:
-        blocked: 'false' # not all firewalls set an action value
+    selection_unblocked:
+        blocked: false
+    selection_action_missing:
+        action: null
+    selection_blocked_missing:
+        blocked: null
+    filter_main_missing_source:
+        src_ip: null
     filter_main_private:
         src_ip|cidr:
             - '10.0.0.0/8'
@@ -48,8 +70,11 @@ detection:
             - 'fc00::/7'
             - 'fe80::/10'
             - '::1/128'
-    condition: selection_port and 1 of selection_allow* and not 1 of filter_main_*
+    condition: >
+        selection_ingress and 1 of selection_service_* and not 1 of filter_main_* and
+        ((selection_permit and selection_blocked_missing) or (selection_unblocked and (selection_action_missing or selection_permit)))
 falsepositives:
-    - Vendor or integrator remote support that reaches the controller directly. This is still an exposure worth closing.
-    - Internet scanners such as Shodan or Censys whose probes were allowed through. These show the device answers the internet.
+    - Authorized vendor or integrator remote support.
+    - Internet scanner traffic permitted by the firewall, including probes to unused ports or unrelated services.
 level: medium
+regression_tests_path: regression_data/rules/network/firewall/net_firewall_ics_port_allowed_from_public_ip/info.yml
