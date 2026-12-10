@@ -1,0 +1,50 @@
+title: DPAPI Credential Unprotection via PowerShell ProtectedData
+id: bd994fbc-422e-47b6-880e-cf380ba0a824
+status: test
+description: |
+    Detects PowerShell processes that call the Windows DPAPI decryption primitives
+    (CryptUnprotectData via the .NET ProtectedData class, or a P/Invoke declaration
+    in the command line) to decrypt DPAPI-protected blobs such as Credential Manager
+    entries, browser master keys and scheduled task passwords. This is the generic,
+    tool-agnostic counterpart to the existing mimikatz command line rules and covers
+    scripted DPAPI harvesting that never drops a known tool.
+references:
+    - https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.protecteddata
+    - https://blog.harmj0y.net/redteaming/operational-guidance-for-offensive-user-dpapi-abuse/
+    - https://github.com/gentilkiwi/mimikatz/wiki/module-~-dpapi
+author: wonzt
+date: 2026-12-10
+tags:
+    - attack.credential-access
+    - attack.t1555.004
+    - attack.t1059.001
+logsource:
+    product: windows
+    service: security
+    definition: |
+        Requires "Audit Process Creation" success auditing plus the "Include command
+        line in process creation events" policy (ProcessCreationIncludeCmdLine_Enabled),
+        otherwise EventID 4688 carries no CommandLine and the rule cannot fire.
+detection:
+    selection_img:
+        - Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        - OriginalFileName:
+            - 'PowerShell.EXE'
+            - 'pwsh.dll'
+    selection_api:
+        CommandLine|contains:
+            - 'System.Security.Cryptography.ProtectedData'
+            - '[ProtectedData]::Unprotect'
+            - 'CryptUnprotectData'
+    condition: all of selection_*
+fields:
+    - EventID
+    - Image
+    - CommandLine
+    - ParentImage
+falsepositives:
+    - Administrative scripts and installers that unprotect machine-scope DPAPI data
+    - Development or troubleshooting tooling around ProtectedData
+level: medium
