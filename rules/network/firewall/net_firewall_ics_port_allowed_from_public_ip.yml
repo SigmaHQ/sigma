@@ -1,0 +1,82 @@
+title: Allowed Inbound Connection to an Industrial Control Port From a Public IP
+id: f6071db2-6fc1-5383-8dbf-29383b08693e
+status: experimental
+description: |
+    Detects a perimeter firewall permitting inbound traffic from a public unicast source to a port and transport used by industrial control services.
+    Confirm the destination asset and look for return traffic or application logs to establish whether a service answered.
+references:
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a
+    - https://unit42.paloaltonetworks.com/cyberav3ngers-ics-attacks/
+    - https://vorant.io/research/hunt-note-4-cyberav3ngers-plcs/
+    - https://www.iana.org/assignments/iana-ipv4-special-registry/
+    - https://www.iana.org/assignments/iana-ipv6-special-registry/
+    - https://www.rfc-editor.org/rfc/rfc6052#section-3.1
+author: Josh Jenkins (Vorant)
+date: 2026-12-06
+modified: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - detection.threat-hunting
+logsource:
+    category: firewall
+    definition: |
+        Map direction to inbound only for internet-facing ingress toward the protected network. Map transport to tcp or udp.
+        Before indexing, set dst_port only for one whole-number port from 0 to 65535. Omit it for arrays, fractions or invalid values.
+        Parse src_ip as a single IP address, unwrap IPv4-mapped IPv6, and use canonical text on string backends.
+        Derive src_ip_scope from that same address. Set it to public only for global unicast sources, accounting for IANA special-purpose ranges and their more-specific exceptions.
+        For the well-known NAT64 prefix 64:ff9b::/96, classify the embedded IPv4 address. Leave invalid or missing IPs unclassified.
+        Derive the keyword firewall_verdict from raw action and blocked values before indexing. An explicit deny or block suppresses the permit.
+        Set allow for a known permit action with an absent or clear block flag, or a clear flag with no action. An unrecognized value cannot establish a permit.
+detection:
+    selection_ingress:
+        direction: inbound
+        src_ip_scope: public
+        firewall_verdict: allow
+    selection_tcp:
+        transport: tcp
+    selection_tcp_udp:
+        transport:
+            - tcp
+            - udp
+    # Equal bounds select one exact port and generate numeric comparisons on EQL integer fields.
+    selection_tcp_ports:
+        - dst_port|gte: 102    # ISO-TSAP / S7comm
+          dst_port|lte: 102
+        - dst_port|gte: 502    # Modbus/TCP
+          dst_port|lte: 502
+        - dst_port|gte: 20256  # Unitronics PCOM
+          dst_port|lte: 20256
+    selection_tcp_udp_ports:
+        - dst_port|gte: 4840   # OPC UA
+          dst_port|lte: 4840
+        - dst_port|gte: 9600   # Omron FINS
+          dst_port|lte: 9600
+        - dst_port|gte: 20000  # DNP3
+          dst_port|lte: 20000
+        - dst_port|gte: 44818  # EtherNet/IP
+          dst_port|lte: 44818
+    filter_main_missing_source:
+        src_ip: null
+    filter_main_missing_port:
+        dst_port: null
+    filter_main_private:
+        src_ip|cidr:
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '100.64.0.0/10'
+            - '127.0.0.0/8'
+            - '169.254.0.0/16'
+            - 'fc00::/7'
+            - 'fe80::/10'
+            - '::1/128'
+    condition: >
+        selection_ingress and not 1 of filter_main_*
+        and ((selection_tcp and selection_tcp_ports) or (selection_tcp_udp and selection_tcp_udp_ports))
+falsepositives:
+    - Authorized vendor or integrator remote support.
+    - Internet scanner traffic permitted by the firewall, including probes to unused ports or unrelated services.
+level: medium
+regression_tests_path: regression_data/rules/network/firewall/net_firewall_ics_port_allowed_from_public_ip/info.yml
