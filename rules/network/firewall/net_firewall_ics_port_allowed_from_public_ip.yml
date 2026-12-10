@@ -11,6 +11,7 @@ references:
     - https://vorant.io/research/hunt-note-4-cyberav3ngers-plcs/
     - https://www.iana.org/assignments/iana-ipv4-special-registry/
     - https://www.iana.org/assignments/iana-ipv6-special-registry/
+    - https://www.rfc-editor.org/rfc/rfc6052#section-3.1
 author: Josh Jenkins (Vorant)
 date: 2026-12-06
 modified: 2026-12-10
@@ -24,12 +25,14 @@ logsource:
         Map direction to inbound only for internet-facing ingress toward the protected network. Map transport to tcp or udp.
         Parse src_ip as a single IP address, unwrap IPv4-mapped IPv6, and use canonical text on string backends.
         Derive src_ip_scope from that same address. Set it to public only for global unicast sources, accounting for IANA special-purpose ranges and their more-specific exceptions.
-        Leave invalid or missing IPs unclassified. Map vendor permit actions to allow, accept, forward, or the documented numeric permit code 2.
-        Map absent verdict fields to null and normalize blocked to a Boolean. Preserve unrecognized verdicts as unknown.
+        For the well-known NAT64 prefix 64:ff9b::/96, classify the embedded IPv4 address. Leave invalid or missing IPs unclassified.
+        Derive the keyword firewall_verdict from raw action and blocked values before indexing. An explicit deny or block suppresses the permit.
+        Set allow for a known permit action with an absent or clear block flag, or a clear flag with no action. An unrecognized value cannot establish a permit.
 detection:
     selection_ingress:
         direction: inbound
         src_ip_scope: public
+        firewall_verdict: allow
     selection_service_tcp:
         transport: tcp
         dst_port:
@@ -45,18 +48,6 @@ detection:
             - 9600   # Omron FINS
             - 20000  # DNP3
             - 44818  # EtherNet/IP (CIP)
-    selection_permit:
-        action:
-            - allow
-            - forward
-            - accept
-            - 2
-    selection_unblocked:
-        blocked: false
-    selection_action_missing:
-        action: null
-    selection_blocked_missing:
-        blocked: null
     filter_main_missing_source:
         src_ip: null
     filter_main_private:
@@ -70,9 +61,7 @@ detection:
             - 'fc00::/7'
             - 'fe80::/10'
             - '::1/128'
-    condition: >
-        selection_ingress and 1 of selection_service_* and not 1 of filter_main_* and
-        ((selection_permit and selection_blocked_missing) or (selection_unblocked and (selection_action_missing or selection_permit)))
+    condition: selection_ingress and 1 of selection_service_* and not 1 of filter_main_*
 falsepositives:
     - Authorized vendor or integrator remote support.
     - Internet scanner traffic permitted by the firewall, including probes to unused ports or unrelated services.
