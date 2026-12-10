@@ -1,0 +1,54 @@
+title: VB.NET Code Tokens Embedded in IIS Request URI
+id: 393cbf61-8f9a-4e76-bcf6-4d71a48b5c66
+status: experimental
+description: |
+    Detects HTTP requests containing VB.NET compiler directives and code tokens in the URI path.
+    Attackers inject keywords such as "End Sub", "Shared Sub New", or "#Const" into the URL
+    to break compiler directive boundaries and trigger ASP.NET dynamic compilation of attacker-controlled code.
+    This technique is the core mechanism of CVE-2026-142748 (NemesIIS), a critical pre-authentication
+    RCE vulnerability in Microsoft IIS.
+references:
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/
+    - https://www.vulncheck.com/blog/cve-2026-142748-nemesiis
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+date: 2026-12-09
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem|contains:
+            - '#Const+'
+            - '#Const%20'
+            - '#End+ExternalSource'
+            - '#End%20ExternalSource'
+            - '#End+If'
+            - '#End%20If'
+            - '#EndIf'
+            - '%23Const+'
+            - '%23Const%20'
+            - '%23End+ExternalSource'
+            - '%23End%20ExternalSource'
+            - '%23End+If'
+            - '%23End%20If'
+            - '%23EndIf'
+            - '=HttpContext.'
+            - 'Dim+'
+            - 'Dim%20'
+            - 'End+Sub'
+            - 'End%20Sub'
+            - 'End+With'
+            - 'End%20With'
+            - 'Shared+Sub'
+            - 'Shared%20Sub'
+            - 'Sub+New'
+            - 'Sub%20New'
+    condition: selection
+falsepositives:
+    - Application paths that legitimately contain short VB.NET keywords such as "Dim" or "End" etc. as path segments
+level: medium

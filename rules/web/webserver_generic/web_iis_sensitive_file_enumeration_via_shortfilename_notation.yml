@@ -1,0 +1,30 @@
+title: IIS Sensitive File Enumeration via Short Filename Notation
+id: d085e936-dded-43df-a242-13f073f3655a
+status: experimental
+description: |
+    Detects HTTP requests using Windows 8.3 short filename notation (tilde-numeric suffix) to enumerate
+    sensitive configuration and source files on Microsoft IIS. Attackers probe predictable 8.3 aliases
+    to discover files whose full names are blocked or unknown, bypassing deny rules that only protect the
+    canonical filename. This technique applies broadly wherever IIS serves an application on a filesystem
+    with 8.3 name generation enabled (the Windows default).
+references:
+    - https://iis2bleed.com/
+    - https://github.com/Scorp10N/nemesiis-iis2bleed/blob/169335bd79bfac54019b1e322194c8d86ab5f003/tests/test_signatures.py
+    - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+date: 2026-12-09
+tags:
+    - attack.discovery
+    - attack.t1083
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-145705
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem|re|i: '(~|%7e|%u007e)[0-9]+(\.|%2e|%u002e)(CON|ASA|ASP|HTM|CFG|INI|CS|VB)$'
+    condition: selection
+falsepositives:
+    - Legacy applications that expose short filename aliases in URL paths (rare in modern deployments)
+level: medium
