@@ -22,7 +22,7 @@ tags:
 logsource:
     category: firewall
     definition: |
-        Map direction to inbound only for internet-facing ingress toward the protected network. Map transport to tcp or udp.
+        Map direction to inbound only for internet-facing ingress toward the protected network. Map transport to tcp or udp and dst_port to an integer.
         Parse src_ip as a single IP address, unwrap IPv4-mapped IPv6, and use canonical text on string backends.
         Derive src_ip_scope from that same address. Set it to public only for global unicast sources, accounting for IANA special-purpose ranges and their more-specific exceptions.
         For the well-known NAT64 prefix 64:ff9b::/96, classify the embedded IPv4 address. Leave invalid or missing IPs unclassified.
@@ -33,23 +33,33 @@ detection:
         direction: inbound
         src_ip_scope: public
         firewall_verdict: allow
-    selection_service_tcp:
+    selection_tcp:
         transport: tcp
-        dst_port:
-            - 102    # ISO-TSAP / S7comm (Siemens S7)
-            - 502    # Modbus/TCP
-            - 20256  # Unitronics PCOM default TCP listener
-    selection_service_shared:
+    selection_tcp_udp:
         transport:
             - tcp
             - udp
-        dst_port:
-            - 4840   # OPC UA
-            - 9600   # Omron FINS
-            - 20000  # DNP3
-            - 44818  # EtherNet/IP (CIP)
+    # Equal bounds select one exact port and generate numeric comparisons on EQL integer fields.
+    selection_tcp_ports:
+        - dst_port|gte: 102    # ISO-TSAP / S7comm
+          dst_port|lte: 102
+        - dst_port|gte: 502    # Modbus/TCP
+          dst_port|lte: 502
+        - dst_port|gte: 20256  # Unitronics PCOM
+          dst_port|lte: 20256
+    selection_tcp_udp_ports:
+        - dst_port|gte: 4840   # OPC UA
+          dst_port|lte: 4840
+        - dst_port|gte: 9600   # Omron FINS
+          dst_port|lte: 9600
+        - dst_port|gte: 20000  # DNP3
+          dst_port|lte: 20000
+        - dst_port|gte: 44818  # EtherNet/IP
+          dst_port|lte: 44818
     filter_main_missing_source:
         src_ip: null
+    filter_main_missing_port:
+        dst_port: null
     filter_main_private:
         src_ip|cidr:
             - '10.0.0.0/8'
@@ -61,7 +71,9 @@ detection:
             - 'fc00::/7'
             - 'fe80::/10'
             - '::1/128'
-    condition: selection_ingress and 1 of selection_service_* and not 1 of filter_main_*
+    condition: >
+        selection_ingress and not 1 of filter_main_*
+        and ((selection_tcp and selection_tcp_ports) or (selection_tcp_udp and selection_tcp_udp_ports))
 falsepositives:
     - Authorized vendor or integrator remote support.
     - Internet scanner traffic permitted by the firewall, including probes to unused ports or unrelated services.
