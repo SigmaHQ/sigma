@@ -1,0 +1,40 @@
+title: PAM Configuration File Modification
+id: 997f9d39-3465-4e25-9ae7-67fd8eed8acb
+status: experimental
+description: |
+    Detects creation, modification or deletion of PAM configuration files under /etc/pam.d/ and /etc/security/, or of /etc/pam.conf.
+    Adversaries modify the PAM stack to backdoor authentication, for example by adding "auth sufficient pam_permit.so" or a malicious module.
+    Requires write watches such as "-w /etc/pam.d/ -p wa -k pam" and "-w /etc/security/ -p wa -k pam". If read access to these files is also audited, read events will match as well.
+references:
+    - https://github.com/zephrax/linux-pam-backdoor
+    - https://www.group-ib.com/blog/pam-backdoor/
+    - https://github.com/Neo23x0/auditd/blob/master/audit.rules
+author: vahid malekmohammadi
+date: 2026-12-06
+tags:
+    - attack.persistence
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.t1556.003
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_type:
+        type: 'PATH'
+        nametype:
+            - 'CREATE'
+            - 'DELETE'
+            - 'NORMAL'
+    selection_name:
+        - name|startswith:
+              - '/etc/pam.d/'
+              - '/etc/security/'
+        - name: '/etc/pam.conf'
+    condition: all of selection_*
+falsepositives:
+    - Package installation and upgrades
+    - Tools such as pam-auth-update and authselect
+    - Password changes, which rewrite /etc/security/opasswd when password history is enabled
+    - Configuration management and legitimate administrative changes
+level: medium
