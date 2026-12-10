@@ -3,10 +3,10 @@ id: 393cbf61-8f9a-4e76-bcf6-4d71a48b5c66
 status: experimental
 description: |
     Detects HTTP requests containing VB.NET compiler directives and code tokens in the URI path.
-    Attackers inject keywords such as "End Sub", "Shared Sub New", or "#Const" into the URL alongside
-    Unicode line separator characters (U+2028/U+2029) to break compiler directive boundaries and trigger
-    ASP.NET dynamic compilation of attacker-controlled code. This technique is the core mechanism of
-    CVE-2026-142748 (NemesIIS), a critical pre-authentication RCE vulnerability in Microsoft IIS.
+    Attackers inject keywords such as "End Sub", "Shared Sub New", or "#Const" into the URL
+    to break compiler directive boundaries and trigger ASP.NET dynamic compilation of attacker-controlled code.
+    This technique is the core mechanism of CVE-2026-142748 (NemesIIS), a critical pre-authentication
+    RCE vulnerability in Microsoft IIS.
 references:
     - https://www.slcyber.io/research/nemesiis-writeup
     - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/
@@ -23,41 +23,32 @@ logsource:
 detection:
     selection:
         cs-uri-stem|contains:
-            - '#Const '
             - '#Const+'
-            - '#End ExternalSource'
-            - '#End If'
-            - '#End%20ExternalSource'
-            - '#End%20If'
+            - '#Const%20'
             - '#End+ExternalSource'
+            - '#End%20ExternalSource'
             - '#End+If'
+            - '#End%20If'
             - '#EndIf'
-            - '%23Const%20'
             - '%23Const+'
-            - '%23End ExternalSource'
-            - '%23End If'
-            - '%23End%20ExternalSource'
-            - '%23End%20If'
+            - '%23Const%20'
             - '%23End+ExternalSource'
+            - '%23End%20ExternalSource'
             - '%23End+If'
+            - '%23End%20If'
             - '%23EndIf'
             - '=HttpContext.'
-            - 'Dim '
-            - 'Dim%20'
             - 'Dim+'
-            - 'End Sub'
-            - 'End With'
-            - 'End%20Sub'
-            - 'End%20With'
+            - 'Dim%20'
             - 'End+Sub'
+            - 'End%20Sub'
             - 'End+With'
-            - 'Shared Sub'
-            - 'Shared%20Sub'
+            - 'End%20With'
             - 'Shared+Sub'
-            - 'Sub New'
-            - 'Sub%20New'
+            - 'Shared%20Sub'
             - 'Sub+New'
+            - 'Sub%20New'
     condition: selection
 falsepositives:
-    - String mismatch
+    - Application paths that legitimately contain short VB.NET keywords such as "Dim" or "End" etc. as path segments
 level: medium

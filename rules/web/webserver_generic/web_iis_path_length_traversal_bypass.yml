@@ -1,10 +1,11 @@
-title: Successful IIS Path Traversal Attempt
+title: IIS Path Traversal Bypass Attempt
 id: ddf4cb84-49d1-4c5c-9210-3e61a21a6786
 status: experimental
 description: |
-    Detects HTTP requests containing IIS-specific path traversal bypass sequences that received a successful
-    response, indicating the traversal reached an ASP.NET handler rather than being blocked. These
-    techniques exploit Windows and IIS path normalization quirks to escape the web root.
+    Detects HTTP requests containing path traversal bypass sequences typically used against IIS that
+    received a 2xx response. These techniques exploit Windows and IIS path normalization quirks to
+    escape the web root. On a generic webserver logsource this is an attempt indicator, since legitimate
+    clients and proxies may forward paths that the server normalizes successfully.
 references:
     - https://www.slcyber.io/research/nemesiis-writeup
     - https://www.vulncheck.com/blog/cve-2026-142748-nemesiis
@@ -20,14 +21,15 @@ logsource:
 detection:
     selection:
         cs-uri-stem|contains:
+            - '/%2e%2e/'
             - '/.. /'
-            - '/.../.../'
-            - '/../'
-            - '/..\'
             - '/..%20/'
             - '/..%2520/'
             - '/..%5c'
-            - '/%2e%2e/'
+            - '/.../'
+            - '/../'
+            - '/..+/'
+            - '/..\'
         sc-status|startswith: '20'
     condition: selection
 falsepositives:
