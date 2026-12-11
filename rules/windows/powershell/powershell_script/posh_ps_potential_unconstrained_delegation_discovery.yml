@@ -1,12 +1,14 @@
 title: Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock
 id: cdfa73b6-3c9d-4bb8-97f8-ddbd8921f5c5
 status: experimental
-description: Detects the use of the "Get-ADComputer" cmdlet in order to identify systems which are configured for unconstrained delegation.
+description: Detects the use of the "Get-ADComputer" cmdlet or the PowerView cmdlets "Get-DomainComputer" / "Get-NetComputer" in order to identify systems which are configured for unconstrained or constrained delegation.
 references:
     - https://pentestlab.blog/2022/03/21/unconstrained-delegation/
     - https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer?view=windowsserver2022-ps
+    - https://powersploit.readthedocs.io/en/latest/Recon/Get-DomainComputer/
 author: frack113
 date: 2025-03-05
+modified: 2026-12-01
 tags:
     - attack.reconnaissance
     - attack.discovery
@@ -19,14 +21,25 @@ logsource:
     category: ps_script
     definition: 'Requirements: Script Block Logging must be enable'
 detection:
-    selection:
+    selection_adcomputer:
         ScriptBlockText|contains:
             - '-Properties*TrustedForDelegation'
             - '-Properties*TrustedToAuthForDelegation'
             - '-Properties*msDS-AllowedToDelegateTo'
             - '-Properties*PrincipalsAllowedToDelegateToAccount'
             - '-LDAPFilter*(userAccountControl:1.2.840.113556.1.4.803:=524288)'
-    condition: selection
+    selection_powerview_cmdlet:
+        ScriptBlockText|contains:
+            - 'Get-DomainComputer'
+            - 'Get-NetComputer'
+    selection_powerview_flag:
+        ScriptBlockText|contains:
+            - '-Unconstrained'
+            - '-TrustedToAuth'
+    filter_main_powerview_source:
+        # Script blocks containing the PowerView source code itself (the help texts contain these command lines as examples)
+        ScriptBlockText|contains: '.EXAMPLE'
+    condition: selection_adcomputer or (all of selection_powerview_* and not filter_main_powerview_source)
 falsepositives:
     - Legitimate use of the library for administrative activity
 level: medium
