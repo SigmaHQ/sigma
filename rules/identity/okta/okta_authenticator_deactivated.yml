@@ -1,0 +1,33 @@
+title: Okta Authenticator Deactivated
+id: 55a39f4f-0860-4bed-99ae-b236f978bd11
+status: experimental
+description: |
+    Detects when an Okta authenticator, or one of its methods (for example the Okta Verify push method), is deactivated.
+    Deactivating an authenticator removes a factor that users and policies rely on and can be used to weaken MFA before an attack on user accounts.
+    Org-level deactivation is logged as security.authenticator.lifecycle.deactivate.
+    Method-level changes are logged as security.authenticator.lifecycle.update with the display message "Authenticator updated", whether the method was activated or deactivated.
+    The direction is only visible in the request URI, so the rule matches on the "/lifecycle/deactivate" suffix.
+references:
+    - https://developer.okta.com/docs/reference/api/event-types/
+    - https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Authenticator/
+author: Alex @sifex
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556.006
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection_authenticator:
+        eventType: security.authenticator.lifecycle.deactivate
+    selection_method:
+        eventType: security.authenticator.lifecycle.update
+        debugContext.debugData.requestUri|endswith: '/lifecycle/deactivate'
+    condition: 1 of selection_*
+falsepositives:
+    - Administrators retiring an authenticator or authenticator method as part of a planned migration, for example moving users from SMS or security questions to Okta Verify
+    - Infrastructure as code tools that manage authenticator settings
+level: medium
