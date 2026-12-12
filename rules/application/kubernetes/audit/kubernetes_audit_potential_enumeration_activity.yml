@@ -11,6 +11,7 @@ references:
     - https://github.com/corneliusweig/rakkess
 author: uniqu3-us3r
 date: 2026-04-28
+modified: 2026-12-12
 tags:
     - attack.execution
     - attack.discovery
@@ -20,8 +21,6 @@ logsource:
     product: kubernetes
     service: audit
 detection:
-    selection_status:
-        responseStatus.code: 'ALLOW'
     selection_request_uri:
         requestURI|contains:
             # Shells Encoded
@@ -56,7 +55,11 @@ detection:
             - 'trufflehog'     # Secret scanning tool
             - 'azurehound'     # Azure/Cloud discovery
             - 'micro-scanner'  # Vulnerability scanning
-    condition: selection_status and 1 of selection_request_*
+    filter_main_denied:
+        responseStatus.code:
+            - 401 # Unauthorized
+            - 403 # Forbidden
+    condition: 1 of selection_request_* and not 1 of filter_main_*
 falsepositives:
     - Authorized administrative maintenance via kubectl
     - Automated internal infrastructure monitoring and certificate rotation
