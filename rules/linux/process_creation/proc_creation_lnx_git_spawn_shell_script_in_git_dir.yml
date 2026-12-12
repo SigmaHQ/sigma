@@ -1,0 +1,49 @@
+title: Git Executes Shell Script Stored Inside Git Directory - Linux
+id: fca15d3d-5c3a-4e93-a523-d8c3d20041ab
+related:
+    - id: a25905e6-379b-45ff-84bd-b2cc2bcea6ce
+      type: similar
+status: experimental
+description: |
+    Detects Git starting a shell that runs a script stored inside a ".git" directory outside of the hooks folder.
+    This is how a clean or smudge filter defined in ".git/config" and pointing into ".git" is executed, for example 'filter.ltr.clean = .git/ltr'.
+    Such filters are used in malicious repositories delivered as archives: read-only commands such as "git status" or "git diff" are enough to run them.
+references:
+    - https://jp.security.ntt/insights_resources/tech_blog/waterplum_git_clean_en
+    - https://radar.securityalliance.org/tracing-contagious-interviews-git-and-clickfix-attacks-to-the-same-ottercandy-infrastructure/
+    - https://git-scm.com/docs/gitattributes#_filter
+author: Martin Monperrus
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        ParentImage|endswith: '/git'
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+        CommandLine|contains:
+            - ' .git/'
+            - '/.git/'
+    filter_main_hooks:
+        CommandLine|contains: '/hooks/'
+    filter_main_editor:
+        CommandLine|contains:
+            - 'COMMIT_EDITMSG'
+            - 'MERGE_MSG'
+            - 'TAG_EDITMSG'
+            - 'SQUASH_MSG'
+            - 'git-rebase-todo'
+            - 'ADD_EDIT.patch'
+            - 'addp-hunk-edit.diff'
+            - 'EDIT_DESCRIPTION'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Custom Git filters or drivers deliberately stored inside the ".git" directory
+level: medium
