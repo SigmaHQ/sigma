@@ -9,6 +9,7 @@ references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1012/T1012.md
 author: frack113
 date: 2023-07-02
+modified: 2026-12-12
 tags:
     - attack.discovery
     - attack.t1012
@@ -20,9 +21,9 @@ logsource:
     definition: 'Requirements: Script Block Logging must be enabled'
 detection:
     selection:
-        # TODO: switch to |re|i: after sigma specification v2 is released
-        ScriptBlockText|re: '(Get-Item|gci|Get-ChildItem).{1,64}-Path.{1,64}\\(currentcontrolset\\services|CurrentVersion\\Policies\\Explorer\\Run|CurrentVersion\\Run|CurrentVersion\\ShellServiceObjectDelayLoad|CurrentVersion\\Windows\winlogon)\\'
+        ScriptBlockText|re|i: '(Get-Item|gci|Get-ChildItem).{1,64}-Path.{1,64}\\(currentcontrolset\\services|CurrentVersion\\Policies\\Explorer\\Run|CurrentVersion\\Run|CurrentVersion\\ShellServiceObjectDelayLoad|CurrentVersion\\Windows|CurrentVersion\\Winlogon)\\'
     condition: selection
 falsepositives:
     - Due to the nature of the script block, the matching of the string could sometimes result in a false positive. Use this rule to hunt for potential malicious or suspicious scripts.
 level: medium
+regression_tests_path: regression_data/rules-threat-hunting/windows/powershell/powershell_script/posh_ps_registry_reconnaissance/info.yml
