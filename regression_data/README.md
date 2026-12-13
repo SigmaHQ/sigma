@@ -82,6 +82,7 @@ pipelines:                                   # optional, fallback for test_cases
     - regression_data/pipelines/process_creation_fieldmapping.yml
 rules:
     - id: 7dbbcac2-57a0-45ac-b306-ff30a8bd2981   # resolved against --rules-paths
+      title: Windows AMSI Related Registry Tampering Via CommandLine
 test_cases:
     - name: Positive Detection Test
       type: evtx
@@ -103,7 +104,9 @@ own `pipelines`; a test case's `pipelines` always take precedence.
 (`json`/`ndjson`/`jsonl`), since they feed the `sigma convert` step. EVTX tests
 run the rule directly via `evtx-sigma-checker` and ignore both fields.
 
-Each entry in `rules` needs an `id` (looked up against `--rules-paths`).
+Each entry in `rules` needs an `id` (looked up against `--rules-paths`). The
+optional `title` is kept for readability during the migration; it is not used
+to bind the test case to a rule.
 
 Fields per entry in `test_cases`:
 
