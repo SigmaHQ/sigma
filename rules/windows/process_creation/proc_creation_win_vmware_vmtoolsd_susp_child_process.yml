@@ -8,7 +8,7 @@ references:
     - https://github.com/vmware/open-vm-tools/blob/master/open-vm-tools/tools.conf
 author: bohops, Bhabesh Raj
 date: 2021-10-08
-modified: 2023-07-25
+modified: 2026-12-13
 tags:
     - attack.execution
     - attack.persistence
@@ -39,6 +39,9 @@ detection:
               - 'RUNDLL32.EXE'
               - 'wscript.exe'
     filter_main_vmwaretools_script:
+        Image|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
         Image|endswith: '\cmd.exe'
         CommandLine|contains:
             - '\VMware\VMware Tools\poweron-vm-default.bat'
@@ -46,9 +49,15 @@ detection:
             - '\VMware\VMware Tools\resume-vm-default.bat'
             - '\VMware\VMware Tools\suspend-vm-default.bat'
     filter_main_empty:
+        Image|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
         Image|endswith: '\cmd.exe'
         CommandLine: ''
     filter_main_null:
+        Image|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
         Image|endswith: '\cmd.exe'
         CommandLine: null
     condition: all of selection* and not 1 of filter_main_*
