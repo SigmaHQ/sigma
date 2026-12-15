@@ -7,7 +7,7 @@ references:
     - https://svch0st.medium.com/stats-from-hunting-cobalt-strike-beacons-c17e56255f9b
 author: Florian Roth (Nextron Systems)
 date: 2022-03-21
-modified: 2026-12-13
+modified: 2026-12-15
 tags:
     - attack.stealth
     - attack.t1036
@@ -29,18 +29,22 @@ detection:
             - '\calc.exe'
             - '\notepad.exe'
     filter_special:
-        Image|startswith:
-            - 'C:\Windows\System32\'
-            - 'C:\Windows\SysWOW64\'
+        Image:
+            - 'C:\Windows\System32\WerFault.exe'
+            - 'C:\Windows\SysWOW64\WerFault.exe'
+            - 'C:\Windows\System32\wermgr.exe'
+            - 'C:\Windows\SysWOW64\wermgr.exe'
+            - 'C:\Windows\System32\conhost.exe' # csrss.exe, certutil.exe
+            - 'C:\Windows\System32\mmc.exe'     # eventvwr.exe
+            - 'C:\Windows\SysWOW64\mmc.exe'
+            - 'C:\Windows\System32\win32calc.exe' # calc.exe
+            - 'C:\Windows\SysWOW64\win32calc.exe'
             - 'C:\Windows\notepad.exe'
-            - 'C:\Program Files\WindowsApps\Microsoft.WindowsNotepad_'
-        Image|endswith:
-            - '\WerFault.exe'
-            - '\wermgr.exe'
-            - '\conhost.exe' # csrss.exe, certutil.exe
-            - '\mmc.exe'     # eventvwr.exe
-            - '\win32calc.exe' # calc.exe
-            - '\notepad.exe'
+            - 'C:\Windows\System32\notepad.exe'
+            - 'C:\Windows\SysWOW64\notepad.exe'
+    filter_special_notepad_store:
+        Image|startswith: 'C:\Program Files\WindowsApps\Microsoft.WindowsNotepad_'
+        Image|endswith: '\Notepad.exe'
     filter_null:
         Image: null
     condition: selection or ( selection_special and not 1 of filter_* )
