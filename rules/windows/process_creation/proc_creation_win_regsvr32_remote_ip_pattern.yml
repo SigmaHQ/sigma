@@ -13,7 +13,7 @@ references:
     - https://github.com/SuperKieran/WooyunDrops/blob/gh-pages/static/drops/1161.Use%20SCT%20to%20Bypass%20Application%20Whitelisting%20Protection.html
 author: Florian Roth (Nextron Systems)
 date: 2022-01-11
-modified: 2026-10-18
+modified: 2026-12-16
 tags:
     - attack.stealth
     - attack.t1218.010
@@ -28,9 +28,11 @@ detection:
         CommandLine|contains|windash:
             - ' /i'
             - ' /s'
-    selection_ip:
-        CommandLine|re: '(https?|ftp)://[1-9]|\"?\\\\[1-9]'
-    condition: all of selection_*
+    selection_ip_url:
+        CommandLine|re: '(https?|ftp)://[1-9]'
+    selection_ip_unc:
+        CommandLine|re: '"?\\\\[1-9]'
+    condition: selection_img and ((selection_cli_flag and selection_ip_url) or selection_ip_unc)
 falsepositives:
     - FQDNs that start with a number such as "7-Zip"
 level: high
