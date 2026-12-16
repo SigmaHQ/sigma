@@ -1,6 +1,8 @@
 title: Clear PowerShell History - PowerShell
 id: 26b692dc-1722-49b2-b496-a8258aa6371d
 related:
+    - id: bde47d4b-9987-405c-94c7-b080410e8ea7
+      type: obsolete
     - id: f99276ad-d122-4989-a09a-d00904a5f9d2
       type: similar
     - id: 8b1f125c-c933-46d0-a510-1ab15cc45326
@@ -12,7 +14,7 @@ references:
     - https://securelist.ru/tr/hacking-cat/117062/
 author: Ilyas Ochkov, Jonhnathan Ribeiro, Daniil Yugoslavskiy, oscd.community
 date: 2022-01-25
-modified: 2026-10-02
+modified: 2026-12-16
 tags:
     - attack.stealth
     - attack.t1070.003
@@ -21,6 +23,8 @@ logsource:
     category: ps_script
     definition: 'Requirements: Script Block Logging must be enabled'
 detection:
+    selection_history_clear:
+        ScriptBlockText|contains: 'Clear-History'
     selection_del_cmdlet:
         ScriptBlockText|contains:
             - 'del '
@@ -30,12 +34,13 @@ detection:
         ScriptBlockText|contains:
             - '(Get-PSReadlineOption).HistorySavePath'
             - 'ConsoleHost_history.txt'
-    selection_disable_history:
+    selection_history_disable:
         ScriptBlockText|contains|all:
             - 'Set-PSReadlineOption'
             - 'HistorySaveStyle'
             - 'SaveNothing'
-    condition: all of selection_del_* or selection_disable_history
+    condition: 1 of selection_history_* or all of selection_del_*
 falsepositives:
     - Legitimate PowerShell scripts
 level: medium
+regression_tests_path: regression_data/rules/windows/powershell/powershell_script/posh_ps_clear_powershell_history/info.yml

@@ -30,12 +30,14 @@ detection:
         Payload|contains:
             - '(Get-PSReadlineOption).HistorySavePath'
             - 'ConsoleHost_history.txt'
-    selection_disable_history:
+    selection_history_disable:
         Payload|contains|all:
             - 'Set-PSReadlineOption'
             - 'HistorySaveStyle'
             - 'SaveNothing'
-    condition: all of selection_del_* or selection_disable_history
+    selection_history_clear:
+        Payload|contains: 'Clear-History'
+    condition: all of selection_del_* or 1 of selection_history_*
 falsepositives:
     - Legitimate PowerShell scripts
 level: medium
