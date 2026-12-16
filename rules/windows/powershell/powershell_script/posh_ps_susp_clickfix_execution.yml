@@ -1,0 +1,49 @@
+title: Potential ClickFix/FileFix Execution Pattern - PowerShell
+id: 56e7a683-19a7-4769-a803-d62901f26dd3
+status: experimental
+description: |
+    Detects PowerShell script block execution containing social engineering lure keywords after a comment character (#),
+    commonly used in ClickFix, TerminalFix, or FileFix campaigns where users are tricked into pasting malicious commands directly into Windows Terminal or PowerShell.
+references:
+    - https://www.microsoft.com/en-us/security/blog/2026/08/28/terminalfix-campaign-deploys-reverse-tunnel-through-multistage-intrusion/
+    - https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/
+author: Sheetal Reddy (@sheetalreddy25)
+date: 2026-12-13
+tags:
+    - attack.execution
+    - attack.t1204
+    - attack.t1059
+logsource:
+    product: windows
+    category: ps_script
+    definition: Requirements: Script Block Logging must be enabled
+detection:
+    selection_comment:
+        ScriptBlockText|contains: '#'
+    selection_lure:
+        ScriptBlockText|contains:
+            - 'captcha'
+            - 'cloudflare'
+            - 'human'
+            - 'not a robot'
+            - 'verification'
+            - 'verify'
+    selection_exec:
+        ScriptBlockText|contains:
+            - 'curl'
+            - 'DownloadFile'
+            - 'DownloadString'
+            - 'FromBase64String'
+            - 'http://'
+            - 'https://'
+            - 'iex'
+            - 'Invoke-'
+            - 'irm'
+            - 'iwr'
+            - 'mshta'
+            - 'Start-Process'
+            - 'wget'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate administrative or developer PowerShell scripts containing comments alongside social engineering-like words and web requests.
+level: medium
