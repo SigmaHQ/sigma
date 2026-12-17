@@ -4,12 +4,21 @@ related:
     - id: 1a17ce75-ff0d-4f02-9709-2b7bb5618cf0
       type: derived
 status: test
-description: Detects usage of Metasploit SMB PsExec (exploit/windows/smb/psexec) and Impacket psexec.py by triggering on specific service installation
+description: |
+    Detects usage of Metasploit SMB PsExec (exploit/windows/smb/psexec) or Impacket psexec.py by triggering on specific service installation.
+    Both tools achieve remote code execution by uploading a randomly named executable (8-character name) to the target via SMB,
+    then registering it as a Windows service with a randomly generated name (4 characters for Impacket, 8 characters for Metasploit) set to on-demand start (type 0x10 = own process).
+    When ADMIN$ is available the binary lands in %SystemRoot%; when using a drive-letter share (e.g. C$) it goes to the root of that drive;
+    for other shares Metasploit uses a UNC path with an optional random subfolder, and Impacket uses a UNC path directly.
+    The service is started to execute the payload, then immediately deleted to reduce forensic traces.
+    This service installation event is therefore a strong indicator of lateral movement or remote execution via SMB PsExec-style tooling.
 references:
     - https://bczyz1.github.io/2021/01/30/psexec.html
-author: Bartlomiej Czyz, Relativity
+    - https://github.com/rapid7/metasploit-framework/blob/3ed0ac59f338b566f0f03759507c03b41f9a342e/lib/msf/core/exploit/remote/smb/client/psexec.rb#L334
+    - https://github.com/fortra/impacket/blob/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/examples/serviceinstall.py#L185
+author: Bartlomiej Czyz, Relativity, Swachchhanda Shrawan Poudel (Nextron Systems)
 date: 2021-01-21
-modified: 2022-10-05
+modified: 2026-12-02
 tags:
     - attack.lateral-movement
     - attack.t1021.002
@@ -19,17 +28,20 @@ tags:
 logsource:
     product: windows
     service: security
-    definition: The 'System Security Extension' audit subcategory need to be enabled to log the EID 4697
+    definition: The 'System Security Extension' audit subcategory needs to be enabled to log the EID 4697
 detection:
-    selection:
+    selection_eid:
         EventID: 4697
-        ServiceFileName|re: '^%systemroot%\\[a-zA-Z]{8}\.exe$'
-        ServiceName|re: '(^[a-zA-Z]{4}$)|(^[a-zA-Z]{8}$)|(^[a-zA-Z]{16}$)'
+        ServiceName|re: '(^[a-zA-Z]{4}$)|(^[a-zA-Z]{8}$)'  # 4=Impacket, 8=Metasploit
         ServiceStartType: 3  # on-demand start, see https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventID=4697
         ServiceType: '0x10'
-    filter:
+    selection_svc_1:
+        ServiceFileName|re|i: '^(%systemroot%|[a-zA-Z]:)\\[a-zA-Z]{8}\.exe$'  # ADMIN$ paths (both tools) or local drive-letter share paths (Metasploit only)
+    selection_svc_2:
+        ServiceFileName|re: '^\\\\[^\\]{1,64}\\[^\\]+\\([^\\]*\\)*[a-zA-Z]{8}\.exe$'  # UNC paths with optional configured subfolders or an empty prefix (Metasploit/Impacket)
+    filter_main_psexesvc:
         ServiceName: 'PSEXESVC'
-    condition: selection and not filter
+    condition: selection_eid and 1 of selection_svc_* and not 1 of filter_main_*
 falsepositives:
-    - Possible, different agents with a 8 character binary and a 4, 8 or 16 character service name
+    - Legitimate software that installs a service with an 8-character binary name and a 4 or 8-character service name via any share type
 level: high
