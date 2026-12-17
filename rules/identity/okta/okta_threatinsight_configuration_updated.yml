@@ -1,0 +1,30 @@
+title: Okta ThreatInsight Configuration Updated
+id: fba8e368-5286-41fa-a5e4-73250781fa2f
+status: experimental
+description: |
+    Detects when the Okta ThreatInsight configuration is updated by a user or an API client.
+    ThreatInsight evaluates sign-in requests against Okta's threat intelligence and can log or block requests from malicious IP addresses, such as credential stuffing and password spraying sources.
+    Changing its action or its excluded network zones can leave the org without this protection.
+    The event does not record the previous or new action, so review the change in the Admin Console or through the ThreatInsight API.
+references:
+    - https://developer.okta.com/docs/reference/api/event-types/
+    - https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ThreatInsight/
+author: Alex @sifex
+date: 2026-12-11
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType: security.threat.configuration.update
+    filter_main_system:
+        actor.alternateId: 'system@okta.com'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrators changing the ThreatInsight action or its excluded network zones
+    - Infrastructure as code tools that manage the ThreatInsight configuration
+level: medium
+regression_tests_path: regression_data/rules/okta/okta_threatinsight_configuration_updated/info.yml
