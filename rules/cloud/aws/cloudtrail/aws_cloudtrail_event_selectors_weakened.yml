@@ -24,10 +24,18 @@ detection:
         eventSource: cloudtrail.amazonaws.com
         eventName: PutEventSelectors
     selection_no_management:
+        requestParameters.eventSelectors.includeManagementEvents: false
+    selection_no_management_pascal:
         requestParameters.eventSelectors.IncludeManagementEvents: false
     selection_read_only:
+        requestParameters.eventSelectors.readWriteType: ReadOnly
+    selection_read_only_pascal:
         requestParameters.eventSelectors.ReadWriteType: ReadOnly
     selection_basic_exclude_sources:
+        requestParameters.eventSelectors.excludeManagementEventSources:
+            - kms.amazonaws.com
+            - rdsdata.amazonaws.com
+    selection_basic_exclude_sources_pascal:
         requestParameters.eventSelectors.ExcludeManagementEventSources:
             - kms.amazonaws.com
             - rdsdata.amazonaws.com
@@ -37,12 +45,9 @@ detection:
     selection_adv_exclude_source:
         requestParameters.advancedEventSelectors.fieldSelectors.field: eventSource
         requestParameters.advancedEventSelectors.fieldSelectors.notEquals|exists: true
-    filter_failed:
+    filter_main_failed:
         errorCode|exists: true
-    condition: >-
-        selection and (selection_no_management or selection_read_only or
-        selection_basic_exclude_sources or selection_adv_readonly or
-        selection_adv_exclude_source) and not filter_failed
+    condition: selection and 1 of selection_* and not 1 of filter_main_*
 falsepositives:
     - Approved trail redesign that intentionally narrows a non-production trail
     - Temporary troubleshooting with a documented change ticket
