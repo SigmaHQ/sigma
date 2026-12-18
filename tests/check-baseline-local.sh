@@ -94,7 +94,7 @@ OS="Windows 7 32-bit"
     wget --quiet https://github.com/NextronSystems/evtx-baseline/releases/latest/download/win7-x86.tgz
     tar xzf win7-x86.tgz
     echo "  Checking for Sigma matches in $OS baseline"
-    ./evtx-sigma-checker --log-source "${SIGMA}"/tests/thor.yml --evtx-path win7_x86/ --rule-path windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings-win7.json
+    ./evtx-sigma-checker --log-source "${SIGMA}"/tests/thor.yml --evtx-path win7-x86/ --rule-path windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings-win7.json
     echo "  Finished Checking for Sigma matches in $OS baseline"
 }&
 pids+=($!)
