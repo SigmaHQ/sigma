@@ -1,0 +1,27 @@
+title: Silent Process Exit Monitor Triggered
+id: d3bf17ca-b14e-4b06-8b66-9eb94b5879b8
+status: experimental
+description: Detects the event of the Process Exit Monitor that is written when a process with configured silent process exit monitoring terminates. The monitor process that is configured in the registry is then started, which is abused for persistence and for dumping LSASS.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.credential-access
+- attack.t1546.012
+- attack.t1003.001
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Provider_Name: Microsoft-Windows-ProcessExitMonitor
+        EventID:
+        - 3000
+        - 3001
+    condition: selection
+falsepositives:
+- Developers and administrators that debug process terminations
+level: medium

@@ -1,0 +1,25 @@
+title: AWS STS Repeated Denied AssumeRole Calls
+id: aa2ccd56-2337-4287-ba67-8049a4d009bf
+status: experimental
+description: Detects five or more denied AssumeRole calls by one identity within ten minutes, which indicates brute forcing of role names or trust policies.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.credential-access
+- attack.t1580
+- attack.t1110
+correlation:
+    type: event_count
+    rules:
+    - aws_cloudtrail_sts_assume_role_denied_multiple_base
+    group-by:
+    - userIdentity.arn
+    timespan: 10m
+    condition:
+        gte: 5
+falsepositives:
+- Misconfigured applications
+level: medium

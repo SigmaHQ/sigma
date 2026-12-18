@@ -1,0 +1,28 @@
+title: Multiple Failed MFA Challenges For One User
+id: 3c1ea82c-42cc-4098-ace6-576c3ab23ed6
+status: experimental
+description: Detects ten or more sign-ins that failed during the MFA challenge for one user within ten minutes. An attacker with a valid password triggers many push notifications until the user accepts one (MFA fatigue).
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.stealth
+- attack.persistence
+- attack.privilege-escalation
+- attack.initial-access
+- attack.t1621
+- attack.t1078.004
+correlation:
+    type: event_count
+    rules:
+    - azure_signin_mfa_failed_multiple_base
+    group-by:
+    - properties.userPrincipalName
+    timespan: 10m
+    condition:
+        gte: 10
+falsepositives:
+- Users without access to their MFA device, mistyped codes
+level: high

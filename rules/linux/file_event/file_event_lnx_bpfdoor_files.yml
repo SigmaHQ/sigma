@@ -1,0 +1,39 @@
+title: BPFDoor Runtime File Creation
+id: a24b38c4-8eeb-4662-b978-f10085509201
+status: experimental
+description: Detects the creation of the PID and lock files of the BPFDoor backdoor or file creations by a process that runs from /dev/shm with the name that BPFDoor uses.
+references:
+- https://www.sandflysecurity.com/blog/bpfdoor-an-evasive-linux-backdoor-technical-analysis/
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.stealth
+- attack.command-and-control
+- attack.t1014
+- attack.t1205.002
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+    - TargetFilename:
+      - /run/haldrund.pid
+      - /var/run/haldrund.pid
+      - /run/kdevrund.pid
+      - /var/run/kdevrund.pid
+      - /run/xinetd.lock
+      - /var/run/xinetd.lock
+      - /run/hald-smartd.pid
+      - /var/run/hald-smartd.pid
+      - /dev/shm/kdmtmpflush
+      - /dev/shm/kdumpflush
+      - /dev/shm/kdumpdb
+    - Image:
+      - /dev/shm/kdmtmpflush
+      - /dev/shm/kdumpflush
+      - /dev/shm/kdumpdb
+    condition: selection
+falsepositives:
+- Unlikely
+level: critical

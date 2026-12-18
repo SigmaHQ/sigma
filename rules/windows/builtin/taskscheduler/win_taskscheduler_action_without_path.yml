@@ -1,0 +1,37 @@
+title: Scheduled Task Started Action Without Path
+id: 91ad7019-7356-4bcb-991e-2ba723872c7d
+status: experimental
+description: Detects that the task scheduler launched an action whose program is specified without a path. Tasks of Windows and of installed software specify the full path or use COM handlers. Tasks that are created ad hoc with schtasks /tr often contain only the file name.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1053.005
+logsource:
+    product: windows
+    service: taskscheduler
+detection:
+    selection:
+        EventID: 200
+        ActionName|endswith:
+        - .exe
+        - .cmd
+        - .bat
+        - .ps1
+        - .vbs
+        - .js
+        - .com
+        - .scr
+    filter_main_path:
+        ActionName|contains:
+        - \
+        - /
+        - '%'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Tasks of administrators that rely on the search path
+level: low

@@ -1,0 +1,27 @@
+title: Microsoft 365 Repeated SSO Artifact Logon Errors From One Source
+id: fa269653-c62f-4642-8e19-28ae40ccd581
+status: experimental
+description: Detects five or more logon events with an invalid or expired single sign-on artifact from one source within thirty minutes. This can indicate the replay of stolen session artifacts or a manipulated federation.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.defense-impairment
+- attack.persistence
+- attack.lateral-movement
+- attack.t1556
+- attack.t1550
+correlation:
+    type: event_count
+    rules:
+    - microsoft365_sso_logon_errors_excessive_base
+    group-by:
+    - ActorIpAddress
+    timespan: 30m
+    condition:
+        gte: 5
+falsepositives:
+- Expired sessions
+level: medium

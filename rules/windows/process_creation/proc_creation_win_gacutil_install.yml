@@ -1,0 +1,33 @@
+title: Assembly Installed To Global Assembly Cache Via Gacutil
+id: 192a187d-a877-46c9-b016-5ed6f5460b1b
+status: experimental
+description: Detects the installation of an assembly into the global assembly cache with gacutil. Attackers install malicious assemblies into the GAC to persist, e.g. as IIS module or to hijack the load of assemblies by .NET applications.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.stealth
+- attack.execution
+- attack.t1505.004
+- attack.t1574
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \gacutil.exe
+    - OriginalFileName: gacutil.exe
+    selection_cli:
+        CommandLine|contains:
+        - ' /i '
+        - ' -i '
+        - ' /if '
+        - ' -if '
+        - ' /il '
+        - ' -il '
+    condition: all of selection_*
+falsepositives:
+- Software development and deployment
+level: medium

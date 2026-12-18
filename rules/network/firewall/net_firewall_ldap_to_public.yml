@@ -1,0 +1,38 @@
+title: LDAP Connection To Public Address
+id: e28d66da-ef24-43d4-8d9d-1f3fcecec88e
+status: experimental
+description: Detects LDAP connections to a public IP address. Outbound LDAP is the callback channel of JNDI injection exploits like Log4Shell and is otherwise rare.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.command-and-control
+- attack.t1190
+- attack.t1071
+logsource:
+    category: firewall
+detection:
+    selection:
+        dst_port:
+        - 389
+        - 636
+        - 1389
+        - 3268
+        - 3269
+    filter_main_private_destination:
+        dst_ip|cidr:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+        - 127.0.0.0/8
+        - 169.254.0.0/16
+        - 100.64.0.0/10
+        - fc00::/7
+        - fe80::/10
+        - ::1/128
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Use of external directory services
+level: medium

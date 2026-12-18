@@ -1,0 +1,22 @@
+title: DRSUAPI Replication Request From Non Domain Controller
+id: cc7e5f96-808d-4ae5-989b-3d898d5cc499
+status: experimental
+description: Detects the DRSGetNCChanges operation of the directory replication service in Zeek DCE/RPC logs. Domain controllers use it for replication, from any other source it is a DCSync attack that reads password hashes. The addresses of the domain controllers have to be excluded as sources.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1003.006
+logsource:
+    product: zeek
+    service: dce_rpc
+detection:
+    selection:
+        endpoint: drsuapi
+        operation: DRSGetNCChanges
+    condition: selection
+falsepositives:
+- Replication between domain controllers, Entra Connect servers
+level: medium

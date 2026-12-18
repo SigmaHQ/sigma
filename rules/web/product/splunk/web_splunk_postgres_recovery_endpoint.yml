@@ -1,0 +1,23 @@
+title: Splunk Postgres Recovery Endpoint Request
+id: 4fd2662a-878b-4d4a-be88-6bb52bc7c823
+status: experimental
+description: Detects POST requests to the backup and restore endpoints of the Postgres recovery API of Splunk, which were used for remote code execution in vulnerable versions.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-method: POST
+        cs-uri-query|contains:
+        - /v1/postgres/recovery/backup
+        - /v1/postgres/recovery/restore
+    condition: selection
+falsepositives:
+- Administrators running a backup or restore
+level: medium

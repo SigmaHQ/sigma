@@ -1,0 +1,26 @@
+title: AMSI Bypass With Concatenated Strings
+id: 3219f3ec-26da-4048-8fc8-1754e75df12b
+status: experimental
+description: Detects the AMSI bypass via the field amsiInitFailed where the class and field names are split into concatenated strings to evade the detection of the plain names.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_reflect:
+        ScriptBlockText|contains|all:
+        - .Assembly.GetType(
+        - .GetField(
+        - .SetValue(
+    selection_parts:
+        ScriptBlockText|re: (?i)(am'\s*\+\s*'si|a'\s*\+\s*'msi|ams'\s*\+\s*'i|si'\s*\+\s*'Ut|siIni'\s*\+\s*'t|Fai'\s*\+\s*'led|NonP'\s*\+\s*'ublic)
+    condition: all of selection_*
+falsepositives:
+- Unlikely
+level: high

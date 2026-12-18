@@ -1,0 +1,32 @@
+title: Kernel Module Utility Executed
+id: 8142fc6d-460f-4587-bff4-2fbf3211ffa0
+status: experimental
+description: Detects the execution of the kernel module utilities modprobe, insmod, rmmod and lsmod in SYSCALL records.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.discovery
+- attack.t1547.006
+- attack.t1082
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: SYSCALL
+        comm:
+        - modprobe
+        - insmod
+        - rmmod
+        - lsmod
+        exe|endswith: /kmod
+    condition: selection
+falsepositives:
+- System start
+- Hardware changes
+- Administrative activity
+level: low

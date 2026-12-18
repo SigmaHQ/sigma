@@ -1,0 +1,30 @@
+title: JetBrains TeamCity Authentication Bypass Request
+id: 3b8a0d63-21de-4baa-85c6-a1cb2297b823
+status: experimental
+description: Detects requests that exploit authentication bypasses of JetBrains TeamCity, namely the RPC2 suffix on the token endpoint (CVE-2023-42793) and the jsp parameter with a path parameter suffix (CVE-2024-27198).
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.t1190
+- cve.2023-42793
+- cve.2024-27198
+logsource:
+    category: webserver
+detection:
+    selection_rpc2:
+        cs-uri-query|contains|all:
+        - '/app/rest/users/id:'
+        - /tokens/RPC2
+    selection_jsp:
+        cs-uri-query|contains|all:
+        - jsp=/app/rest/
+        - ;.jsp
+    selection_diag:
+        cs-uri-query|contains: /../admin/diagnostic.jsp
+    condition: 1 of selection_*
+falsepositives:
+- Vulnerability scanners
+level: high

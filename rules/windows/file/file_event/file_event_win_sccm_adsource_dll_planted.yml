@@ -1,0 +1,33 @@
+title: SCCM Adsource DLL Planted In SMS Provider Directory
+id: b8bc727d-7d9e-432b-a622-f5d698435bd4
+status: experimental
+description: Detects the creation of a file named adsource.dll in the binary directory of Microsoft Configuration Manager. The DLL is loaded by the site server service, planting it leads to code execution with the privileges of the site server.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1574.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains: \Microsoft Configuration Manager\bin\
+        TargetFilename|endswith:
+        - \adsource.dll
+        - \adsource_original.dll
+    filter_main_setup:
+        Image|endswith:
+        - \msiexec.exe
+        - \setup.exe
+        - \setupwpf.exe
+        - \TiWorker.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Configuration Manager updates
+level: high

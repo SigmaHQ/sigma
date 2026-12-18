@@ -1,0 +1,34 @@
+title: PowerShell Method Name Obfuscation Via String Reversal
+id: 1f1d4196-0aae-4a1c-902d-ef025ff01f49
+status: experimental
+description: Detects script blocks that build a method name from a reversed string and call it, e.g. ('gnirtS46esaBmorF'[-1..-16] -join ''). This is used by batch file crypters that deliver AsyncRAT and other malware.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1027
+- attack.t1140
+- attack.t1059.001
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_re:
+        ScriptBlockText|re: \[-1\.\.-\d+\]\s*-join\s*''
+    selection_known:
+        ScriptBlockText|contains:
+        - gnirtS46esaBmorF
+        - txeTllAdaeR
+        - setyBllAdaeR
+        - daoL
+        - tnioPyrtnE
+        - ekovnI
+        - rotpyrceDetaerC
+        - kcolBlaniFmrofsnarT
+    condition: selection_re and selection_known
+falsepositives:
+- Unlikely
+level: high

@@ -1,0 +1,33 @@
+title: Event Log Channel Security Descriptor Modified
+id: d8ba4495-7c86-4e44-be93-29a446525465
+status: experimental
+description: Detects modifications of the access control of event log channels via the values ChannelAccess and CustomSD. A changed descriptor can prevent the reading of or writing to the log. The existing SigmaHQ rule only matches descriptors with deny entries for specific groups.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1685.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_channel:
+        TargetObject|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\
+        TargetObject|endswith: \ChannelAccess
+    selection_classic:
+        TargetObject|contains: \Services\EventLog\
+        TargetObject|endswith: \CustomSD
+    filter_main_system:
+        Image|endswith:
+        - \TiWorker.exe
+        - \svchost.exe
+        - \services.exe
+        - \msiexec.exe
+        - \poqexec.exe
+        - \wevtutil.exe
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+- Installation of event manifests by software installers
+level: medium

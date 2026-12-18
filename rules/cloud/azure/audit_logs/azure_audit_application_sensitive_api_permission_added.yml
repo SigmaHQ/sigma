@@ -1,0 +1,31 @@
+title: Sensitive API Permission Added To Application
+id: d76e24c2-be0c-4553-834e-dbb589320536
+status: experimental
+description: Detects the addition of highly privileged application permissions to an application registration, identified by the permission id. Covered are Exchange full_access_as_app, Graph Mail.Read, Mail.ReadWrite and Mail.Send as well as Application.ReadWrite.All, AppRoleAssignment.ReadWrite.All and RoleManagement.ReadWrite.Directory.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1098.002
+- attack.t1098.003
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection:
+        operationName: Update application
+        properties.targetResources|contains:
+        - dc890d15-9560-4a4c-9b7f-a736ec74ec40
+        - 810c84a8-4a9e-49e6-bf7d-12d183f40d01
+        - e2a3a72e-5f79-4c64-b1b1-878b674786c9
+        - b633e1c5-b582-4048-a93e-9f11b44c7e96
+        - 1bfefb4e-e0b5-418b-a88f-73c46d2cc8e9
+        - 06b708a9-e830-4db3-a914-8e69da51d44f
+        - 9e3f62cf-ca93-4989-b6ce-bf83c28f9fe8
+    condition: selection
+falsepositives:
+- Applications that legitimately need these permissions
+level: high

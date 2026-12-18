@@ -1,0 +1,31 @@
+title: Compressed And Base64 Encoded Script Decoded In PowerShell
+id: 5a64ef4c-ca33-484e-8e39-64de08115983
+status: experimental
+description: Detects script blocks that decode a Base64 string, decompress it with DeflateStream or GzipStream and read the result with a StreamReader. This is the standard pattern of many PowerShell loaders (e.g. Invoke-Obfuscation, Empire, Cobalt Strike).
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1027
+- attack.t1140
+- attack.t1059.001
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_stream:
+        ScriptBlockText|contains:
+        - IO.Compression.DeflateStream
+        - IO.Compression.GzipStream
+    selection_other:
+        ScriptBlockText|contains|all:
+        - FromBase64String
+        - StreamReader
+        - Decompress
+    condition: all of selection_*
+falsepositives:
+- Legitimate scripts that embed compressed data, e.g. some management agents
+level: medium

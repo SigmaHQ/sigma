@@ -1,0 +1,32 @@
+title: Recycle Bin Behavior Changed By Uncommon Process
+id: e514ed9d-53bd-4c82-86d2-de9a0f24787d
+status: experimental
+description: Detects that the "NukeOnDelete" setting of the recycle bin is written by a process other than the Windows shell. Ransomware like LockBit changes the recycle bin configuration so that deleted files can't be restored.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.persistence
+- attack.t1490
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: \Explorer\BitBucket\
+        TargetObject|endswith: \NukeOnDelete
+    filter_main_shell:
+        Image|endswith:
+        - \explorer.exe
+        - \svchost.exe
+        - \DllHost.exe
+        - \SystemSettings.exe
+        - \LogonUI.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- System tuning tools
+level: medium

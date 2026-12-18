@@ -1,0 +1,31 @@
+title: Command Output Processed In Cmd.EXE For Loop
+id: 8160edf9-1e44-4cee-9c06-306c7fb77c6e
+status: experimental
+description: Detects the usage of a "for /f" loop in cmd.exe that iterates over the output of a command. This construct is used by malware and offensive tools to execute commands indirectly and to process their output.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.t1059.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_cmd:
+    - CommandLine|contains|all:
+      - for /f
+      - ' in ('''
+      - ' do '
+    - ParentCommandLine|contains|all:
+      - for /f
+      - ' in ('''
+      - ' do '
+    selection_img:
+    - Image|endswith: \cmd.exe
+    - ParentImage|endswith: \cmd.exe
+    condition: all of selection_*
+falsepositives:
+- Administrative scripts and software installers
+level: low

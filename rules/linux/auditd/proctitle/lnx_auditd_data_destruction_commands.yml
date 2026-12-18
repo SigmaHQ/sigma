@@ -1,0 +1,53 @@
+title: Data Destruction Commands
+id: f78db315-18e3-47ce-a21b-99a2246e7146
+status: experimental
+description: Detects command lines that overwrite files with dd from /dev/zero or /dev/urandom, that use shred with deletion or that call rm with the option --no-preserve-root.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.t1485
+- attack.t1561
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_dd:
+        type: PROCTITLE
+        proctitle|contains|all:
+        - 'dd '
+        - of=
+        proctitle|contains:
+        - if=/dev/zero
+        - if=/dev/urandom
+        - if=/dev/random
+    selection_shred:
+        type: PROCTITLE
+        proctitle|startswith:
+        - 'shred '
+        - 'sudo shred '
+        proctitle|contains:
+        - ' -u'
+        - ' -z'
+        - ' --remove'
+        - ' -n '
+    selection_rm:
+        type: PROCTITLE
+        proctitle|contains|all:
+        - 'rm '
+        - --no-preserve-root
+    selection_rm_execve:
+        type: EXECVE
+        a0: rm
+        a3: --no-preserve-root
+    selection_rm_execve2:
+        type: EXECVE
+        a0: rm
+        a2: --no-preserve-root
+    condition: 1 of selection_*
+falsepositives:
+- Creation of swap files and disk images with dd
+- Secure deletion by administrators
+level: medium

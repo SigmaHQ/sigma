@@ -1,0 +1,30 @@
+title: LDAP Client Library Loaded By Script Host
+id: aec564a6-3be7-4fbd-bcb2-6c5dfbe4f433
+status: experimental
+description: Detects the load of the ADSI LDAP provider or the LDAP client library by a Windows script host or mshta. Script based malware like the JavaScript backdoors of FIN7 query the Active Directory for reconnaissance.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.execution
+- attack.t1087.002
+- attack.t1069.002
+- attack.t1059.007
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+        ImageLoaded|endswith:
+        - \adsldp.dll
+        - \adsldpc.dll
+    condition: selection
+falsepositives:
+- Logon and administration scripts that query the Active Directory via ADSI
+level: low

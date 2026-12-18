@@ -1,0 +1,35 @@
+title: DPAPI Master Key Or Credential Directory Enumerated Via PowerShell
+id: 7363b2e6-fdca-47f0-92d0-376990160545
+status: experimental
+description: Detects the listing or reading of the DPAPI master key directory or the Windows credential directories in a script block.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1555.004
+- attack.t1552.001
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_cmd:
+        ScriptBlockText|contains:
+        - Get-ChildItem
+        - 'gci '
+        - 'dir '
+        - 'ls '
+        - Get-Content
+        - Copy-Item
+    selection_path:
+        ScriptBlockText|contains:
+        - \AppData\Local\Microsoft\Protect
+        - \AppData\Roaming\Microsoft\Protect
+        - \AppData\Local\Microsoft\Credentials
+        - \AppData\Roaming\Microsoft\Credentials
+        - \Microsoft\Vault
+    condition: all of selection_*
+falsepositives:
+- Backup scripts
+level: medium

@@ -1,0 +1,28 @@
+title: Windows Update Related Service Disabled
+id: 83efee4e-f0c7-42a4-a6ee-fbeae9a3fb2d
+status: experimental
+description: Detects that the start type of the Windows Update service, the Update Orchestrator or the Windows Update Medic Service is changed to disabled. Observed with RedLine Stealer and other malware.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1685
+- attack.t1489
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7040
+        param4:
+        - wuauserv
+        - UsoSvc
+        - WaaSMedicSvc
+        param3: disabled
+    condition: selection
+falsepositives:
+- Environments that manage updates with third party tools
+level: medium

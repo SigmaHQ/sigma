@@ -1,0 +1,25 @@
+title: Microsoft 365 Failed Logins For One User To Multiple Applications
+id: a81bdff0-934d-4048-9c32-fbc7135b0a52
+status: experimental
+description: Detects failed logins for one user to three or more different applications within five minutes. Tools like MFASweep try a credential against many Microsoft services and client applications to find a path without MFA.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.discovery
+- attack.t1110
+correlation:
+    type: value_count
+    rules:
+    - microsoft365_login_failed_multiple_applications_base
+    group-by:
+    - UserId
+    timespan: 5m
+    condition:
+        field: ApplicationId
+        gte: 3
+falsepositives:
+- Users mistyping passwords
+level: medium

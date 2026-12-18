@@ -1,0 +1,138 @@
+title: Shell Escape Via Additional GTFOBins Binaries
+id: 6fb057af-0448-4bb4-bd4b-4d4eea4589a8
+status: experimental
+description: Detects command lines of interpreters, build tools and utilities that are used to spawn a shell or to execute commands, as documented in GTFOBins. Attackers use these when the binary can be executed with sudo or has the SUID bit set. Covers binaries that are not part of the existing SigmaHQ GTFOBins rules.
+references:
+- https://gtfobins.github.io/
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.execution
+- attack.t1548.003
+- attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_c89_c99:
+        CommandLine|contains|all:
+        - ' -wrapper '
+        - ',-s'
+    selection_busybox:
+        ParentImage|endswith: /sudo
+        Image|endswith: /busybox
+        CommandLine|endswith:
+        - ' sh'
+        - ' ash'
+        - ' bash'
+    selection_composer:
+        CommandLine|contains|all:
+        - composer
+        - run-script
+        CommandLine|contains:
+        - 'sudo '
+        - --working-dir=/tmp/
+    selection_cpulimit:
+        Image|endswith: /cpulimit
+        CommandLine|contains:
+        - ' -f '
+        - ' -b '
+        CommandLine|endswith:
+        - /sh
+        - /bash
+        - /dash
+        - /zsh
+    selection_csvtool:
+        CommandLine|contains: 'csvtool call '
+    selection_emacs:
+        CommandLine|contains|all:
+        - emacs
+        - --eval
+        - '(term '
+    selection_gdb:
+        CommandLine|contains|all:
+        - gdb
+        - ' -ex '
+        CommandLine|contains:
+        - '!sh'
+        - '!/bin/'
+        - '!bash'
+        - python import os
+    selection_gem:
+        CommandLine|contains|all:
+        - gem open
+        - ' -e '
+        - /bin/
+    selection_make:
+        CommandLine|contains|all:
+        - make
+        - --eval=
+    selection_mysql:
+        CommandLine|contains|all:
+        - mysql
+        - ' -e '
+        - \!
+    selection_node:
+        CommandLine|contains|all:
+        - node
+        - ' -e '
+        - child_process
+    selection_octave:
+        CommandLine|contains|all:
+        - octave
+        - --eval
+        - system(
+    selection_openvpn:
+        CommandLine|contains|all:
+        - openvpn
+        - --script-security
+        - '--up '
+        CommandLine|contains:
+        - /sh
+        - /bash
+        - ' sh'
+        - ' bash'
+    selection_puppet:
+        CommandLine|contains|all:
+        - puppet apply
+        - ' -e '
+        - exec
+    selection_rpm:
+        CommandLine|contains|all:
+        - rpm
+        - --eval
+        - lua:os.execute
+    selection_ruby:
+        CommandLine|contains|all:
+        - ruby
+        - ' -e '
+        - 'exec '
+        CommandLine|contains:
+        - /bin/sh
+        - /bin/bash
+    selection_sqlite3:
+        CommandLine|contains|all:
+        - sqlite3
+        - '.shell '
+    selection_php:
+        CommandLine|contains|all:
+        - php
+        - ' -r '
+        CommandLine|contains:
+        - system(
+        - exec(
+        - passthru(
+        - popen(
+        - pcntl_exec(
+        CommandLine|endswith:
+        - /sh');
+        - /bash');
+        - /sh");
+        - /bash");
+        - /sh')
+        - /sh")
+    condition: 1 of selection_*
+falsepositives:
+- Administrators and developers that use these features legitimately, e.g. build scripts with make --eval
+level: medium

@@ -1,0 +1,25 @@
+title: Default RDP File Created By Uncommon Process
+id: c9dcae36-27f1-4253-a2bd-995a22718086
+status: experimental
+description: Detects the creation of a "Default.rdp" file by a process other than the Remote Desktop client. The file is normally written by mstsc.exe into the documents folder of the user. Creation by other processes or in other locations can indicate staging of a manipulated connection file or tampering with RDP artifacts.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.t1021.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith: \default.rdp
+    filter_main_mstsc:
+        Image|endswith: \mstsc.exe
+    filter_optional_explorer:
+        Image|endswith: \explorer.exe
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+- Backup, synchronization or profile migration software
+level: low

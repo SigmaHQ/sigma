@@ -1,0 +1,24 @@
+title: Process Started Via Special Administration Console
+id: be250bcf-1f11-42e5-a798-284811a55b75
+status: experimental
+description: Detects processes started by sacsess.exe, the session process of the Special Administration Console (SAC) of the Emergency Management Services. A command prompt channel of the SAC is reachable via the serial console, e.g. the serial console of cloud virtual machines, and gives SYSTEM level access outside of the usual remote access paths.
+references:
+- https://www.mandiant.com/resources/blog/sim-swapping-abuse-azure-serial
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.execution
+- attack.t1059.003
+- attack.t1505
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: \sacsess.exe
+    condition: selection
+falsepositives:
+- Legitimate emergency administration via the serial console
+level: medium

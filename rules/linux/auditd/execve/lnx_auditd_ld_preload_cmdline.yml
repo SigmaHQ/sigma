@@ -1,0 +1,29 @@
+title: LD_PRELOAD Set In Command Line
+id: 74648e5a-262f-43fb-8872-600a6c1f0797
+status: experimental
+description: Detects commands that are started with the variable LD_PRELOAD in the argument list, e.g. via sudo or env. The library is loaded into the started process and can hook its functions.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1574.006
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_type:
+        type: EXECVE
+    selection_arg:
+    - a0|startswith: LD_PRELOAD=
+    - a1|startswith: LD_PRELOAD=
+    - a2|startswith: LD_PRELOAD=
+    - a3|startswith: LD_PRELOAD=
+    condition: all of selection_*
+falsepositives:
+- Debugging and profiling with preloaded libraries like libfaketime or jemalloc
+level: medium

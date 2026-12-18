@@ -1,0 +1,28 @@
+title: Stored Credentials Deleted Via Cmdkey.EXE
+id: c44e13c1-cbaa-4584-a4ed-4af00eaf5a5c
+status: experimental
+description: Detects the deletion of stored credentials with cmdkey.exe. Attackers remove the credentials they added for lateral movement to cover their tracks, destructive malware deletes them to interrupt access to other systems.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.stealth
+- attack.t1070
+- attack.t1555
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \cmdkey.exe
+    - OriginalFileName: cmdkey.exe
+    selection_cli:
+        CommandLine|contains:
+        - /delete
+        - -delete
+    condition: all of selection_*
+falsepositives:
+- Logon and cleanup scripts
+level: low

@@ -1,0 +1,24 @@
+title: Microsoft 365 Multiple Mailboxes Accessed By One Application Via API
+id: d59834c9-dd08-44d1-bddc-bc5b1b4225f1
+status: experimental
+description: Detects one application that accesses mail items of five or more mailboxes through Exchange Web Services or the Graph API within ten minutes.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1114.002
+correlation:
+    type: value_count
+    rules:
+    - microsoft365_exchange_mail_accessed_by_app_via_api_base
+    group-by:
+    - ClientAppId
+    timespan: 10m
+    condition:
+        field: MailboxOwnerUPN
+        gte: 5
+falsepositives:
+- Mail clients and integrations that use EWS or Graph, which are common
+level: medium

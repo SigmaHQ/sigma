@@ -1,0 +1,45 @@
+title: DNS Query To AI Platform API By Script Interpreter
+id: b6b705c8-73d4-4cf5-9676-4576e64274c3
+status: experimental
+description: Detects DNS queries for the API endpoints of AI platforms and model hubs by script interpreters. Malware like LameHug uses large language model APIs to generate the commands it executes at run time.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.command-and-control
+- attack.t1102
+- attack.t1071.004
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        QueryName|endswith:
+        - api.openai.com
+        - api.anthropic.com
+        - huggingface.co
+        - api.mistral.ai
+        - api.deepseek.com
+        - openrouter.ai
+        - api.groq.com
+        - generativelanguage.googleapis.com
+        - api.cohere.ai
+        - api.together.xyz
+        - api.x.ai
+        - api.perplexity.ai
+        Image|endswith:
+        - \python.exe
+        - \pythonw.exe
+        - \powershell.exe
+        - \pwsh.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+        - \cmd.exe
+        - \rundll32.exe
+        - \regsvr32.exe
+    condition: selection
+falsepositives:
+- Developers and data scientists working with AI platforms
+level: low

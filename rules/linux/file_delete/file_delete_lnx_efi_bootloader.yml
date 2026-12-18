@@ -1,0 +1,35 @@
+title: EFI Bootloader File Deleted
+id: e1c644a7-b331-46eb-bfec-5dfa694f38bb
+status: experimental
+description: Detects the deletion of files in the EFI system partition. The deletion of the bootloader makes the system unbootable.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.stealth
+- attack.persistence
+- attack.t1542
+- attack.t1485
+- attack.t1529
+logsource:
+    category: file_delete
+    product: linux
+detection:
+    selection:
+        TargetFilename|startswith: /boot/efi/EFI/
+        TargetFilename|endswith: .efi
+    filter_main_pkg:
+        Image|endswith:
+        - /dpkg
+        - /rpm
+        - /grub-install
+        - /grub2-install
+        - /bootctl
+        - /fwupdmgr
+        - /fwupd
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Manual maintenance of the boot configuration
+level: high

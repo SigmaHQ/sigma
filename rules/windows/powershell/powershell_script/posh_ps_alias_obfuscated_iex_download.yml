@@ -1,0 +1,32 @@
+title: Obfuscated Download Cradle With Alias And String Concatenation
+id: 00d2a5d5-2d0e-46f9-ab02-3c3088830dc2
+status: experimental
+description: Detects script blocks that define an alias for a command name that is built at runtime and that contain a download cradle whose class and method names are split into concatenated strings. Observed in Agent Tesla infection chains that start from CHM files.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.command-and-control
+- attack.stealth
+- attack.t1027
+- attack.t1059.001
+- attack.t1105
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_concat:
+        ScriptBlockText|re: (?i)(Down'\s*\+\s*'load|load'\s*\+\s*'Str|Ne'\s*\+\s*'t\.We|bCli'\s*\+\s*'ent|Obje'\s*\+\s*'ct|We'\s*\+\s*'bCl|Str'\s*\+\s*'ing|http'\s*\+\s*'|https'\s*\+\s*'://)
+    selection_exec:
+        ScriptBlockText|contains:
+        - 'sal '
+        - Set-Alias
+        - CallByname
+        - iex
+        - Invoke-Expression
+    condition: all of selection_*
+falsepositives:
+- Unlikely
+level: high

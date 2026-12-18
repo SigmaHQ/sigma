@@ -1,0 +1,27 @@
+title: Phantom DLL Phoneinfo.DLL Created In System Directory
+id: 86726128-a05a-47e5-9357-f4ecb7cfdfdb
+status: experimental
+description: Detects the creation of the file phoneinfo.dll in the System32 directory. This DLL doesn't exist on a default installation but is loaded by the Windows Error Reporting service, which makes it a target for DLL hijacking to gain code execution as SYSTEM.
+references:
+- http://waleedassar.blogspot.com/2013/01/wow64logdll.html
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1574.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith:
+        - :\Windows\System32\phoneinfo.dll
+        - :\Windows\SysWOW64\phoneinfo.dll
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

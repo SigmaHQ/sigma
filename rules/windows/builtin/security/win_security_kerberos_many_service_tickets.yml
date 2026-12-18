@@ -1,0 +1,27 @@
+title: Kerberos Service Ticket Requested - Base Rule
+id: 4c035be1-9bce-4a04-960d-5ece7d2aa642
+name: win_security_kerberos_many_service_tickets_base
+status: experimental
+description: Detects a successful Kerberos service ticket request. Used as base rule for the detection of requests for many different services.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.discovery
+- attack.t1558.003
+- attack.t1135
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        Status: '0x0'
+    filter_main_krbtgt:
+        ServiceName: krbtgt
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Regular Kerberos authentication
+level: informational

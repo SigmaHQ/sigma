@@ -1,0 +1,31 @@
+title: Archive Created From Administrative Share Path
+id: 7d3692e2-5e4e-4b60-be41-c74f3a4dae4e
+status: experimental
+description: Detects the usage of 7-Zip, WinRAR or tar to add files to an archive that are addressed via an administrative share of a host. This was described in the leaked Conti playbooks for the collection of data from remote systems.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1560.001
+- attack.t1039
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+        - \7z.exe
+        - \7za.exe
+        - \7zr.exe
+        - \rar.exe
+        - \winrar.exe
+        - \tar.exe
+    selection_cli:
+        CommandLine|contains: ' a '
+        CommandLine|re: \\\\[^\\\s]+\\[A-Za-z]\$\\
+    condition: all of selection_*
+falsepositives:
+- Backup scripts of administrators
+level: medium

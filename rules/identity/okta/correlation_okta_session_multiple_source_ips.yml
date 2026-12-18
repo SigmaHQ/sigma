@@ -1,0 +1,24 @@
+title: Okta Session Used From Multiple Source IP Addresses
+id: 3f56cb81-4428-4623-a06e-9bc4d94a5d2f
+status: experimental
+description: Detects one Okta session that is used from two or more source IP addresses within ten minutes, which indicates a stolen session cookie.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1539
+correlation:
+    type: value_count
+    rules:
+    - okta_session_multiple_source_ips_base
+    group-by:
+    - authenticationContext.externalSessionId
+    timespan: 10m
+    condition:
+        field: client.ipAddress
+        gte: 2
+falsepositives:
+- Normal usage
+level: medium

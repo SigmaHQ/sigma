@@ -1,0 +1,28 @@
+title: Kubernetes NodePort Service Created
+id: bb3549d5-930c-4cf0-abfd-d79b7193374e
+status: experimental
+description: Detects the creation of a service of type NodePort, which exposes a workload on a port of every node. Attackers use it to make a backdoor pod reachable from outside the cluster.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.command-and-control
+- attack.execution
+- attack.initial-access
+- attack.t1204
+- attack.t1133
+logsource:
+    category: application
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        verb: create
+        objectRef.resource: services
+        requestObject.spec.type: NodePort
+    condition: selection
+falsepositives:
+- Clusters that use NodePort services by design, for example behind external load balancers
+level: low

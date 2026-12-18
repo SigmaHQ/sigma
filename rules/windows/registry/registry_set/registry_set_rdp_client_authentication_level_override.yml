@@ -1,0 +1,25 @@
+title: RDP Client Server Authentication Check Disabled
+id: 6fe2eb35-812c-417b-b44a-45ad2da6eeea
+status: experimental
+description: Detects that the value "AuthenticationLevelOverride" of the RDP client is set to zero. This disables the server authentication warning of the RDP client, which allows connections to untrusted servers without user notice.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.defense-impairment
+- attack.persistence
+- attack.t1112
+- attack.t1021.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: \Terminal Server Client\AuthenticationLevelOverride
+        Details: DWORD (0x00000000)
+    condition: selection
+falsepositives:
+- Administrators disabling the certificate warning in lab environments
+level: medium

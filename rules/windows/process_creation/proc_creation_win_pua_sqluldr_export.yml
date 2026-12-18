@@ -1,0 +1,30 @@
+title: PUA - SQLULDR2 Oracle Data Export Tool Execution
+id: 03d545e9-50a7-4864-bebf-5cdfd88dd6ac
+status: experimental
+description: Detects the execution of SQLULDR2, a command line tool for the fast export of Oracle database tables to text files, which was used by attackers for the mass collection of database content.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1119
+- attack.t1005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+        - \sqluldr.exe
+        - \sqluldr2.exe
+        - \sqluldr264.exe
+    selection_cli:
+        CommandLine|contains|all:
+        - user=
+        - query=
+        - charset=
+    condition: 1 of selection_*
+falsepositives:
+- Database administrators
+level: medium

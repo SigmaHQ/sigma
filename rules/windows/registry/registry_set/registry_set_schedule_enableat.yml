@@ -1,0 +1,27 @@
+title: Legacy AT Scheduler Enabled Via Registry
+id: eabceee8-16a3-459d-8341-c20f1313da21
+status: experimental
+description: Detects that the value EnableAt of the task scheduler configuration is set, which enables the legacy at.exe interface and the WMI class Win32_ScheduledJob.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1053.002
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: \Schedule\Configuration\EnableAt
+    filter_main_disable:
+        Details:
+        - 0
+        - DWORD (0x00000000)
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Unlikely
+level: medium

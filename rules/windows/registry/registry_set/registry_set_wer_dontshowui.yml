@@ -1,0 +1,29 @@
+title: Windows Error Reporting UI Disabled Via Registry
+id: b46f2f79-179e-4d5b-bfea-78cecdf4d157
+status: experimental
+description: Detects that the value "DontShowUI" of Windows Error Reporting is enabled. Malware sets this value to suppress crash dialogs which could reveal its presence, e.g. after failed process injection.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.persistence
+- attack.t1112
+- attack.t1685
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: \Windows Error Reporting\DontShowUI
+        Details: DWORD (0x00000001)
+    filter_main_gpo:
+        Image|endswith:
+        - \svchost.exe
+        - \wermgr.exe
+        - \WerFault.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Hardening and unattended setup scripts
+level: low

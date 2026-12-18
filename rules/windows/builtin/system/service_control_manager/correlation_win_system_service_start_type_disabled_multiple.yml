@@ -1,0 +1,26 @@
+title: Multiple Services Disabled In Short Time
+id: 08b92c81-c81a-4245-bf39-d586ac74470f
+status: experimental
+description: Detects that the start type of services is set to disabled ten times or more within ten minutes on a host. Malware and ransomware disable security, backup and update services before the main payload is executed.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1685
+- attack.t1489
+correlation:
+    type: event_count
+    rules:
+    - win_system_service_start_type_disabled_multiple_base
+    group-by:
+    - Computer
+    timespan: 10m
+    condition:
+        gte: 10
+falsepositives:
+- Operating system installation and feature updates, which disable many services at once
+- Hardening scripts
+level: low

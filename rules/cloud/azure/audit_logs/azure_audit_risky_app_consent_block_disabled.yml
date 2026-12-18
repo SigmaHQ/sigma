@@ -1,0 +1,22 @@
+title: Block Of User Consent For Risky Applications Disabled
+id: b9a18282-422c-4e75-ad6a-85ece4680aab
+status: experimental
+description: Detects a change of the authorization policy that allows user consent for applications that Microsoft classified as risky.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection:
+        operationName: Update authorization policy
+        properties.targetResources|re: AllowUserConsentForRiskyApps.{1,10}oldValue.{1,30}newValue.{1,10}true
+    condition: selection
+falsepositives:
+- Unknown
+level: high

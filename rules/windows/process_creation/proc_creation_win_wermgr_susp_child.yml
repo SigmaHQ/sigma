@@ -1,0 +1,39 @@
+title: Console Host Or LOLBin Started By Wermgr.EXE
+id: 2cce4aef-e346-46c7-bb88-3ce932c6f69e
+status: experimental
+description: Detects console hosts, command line interpreters and LOLBins started by the Windows Error Reporting manager. Wermgr.exe doesn't start such processes, which indicates process injection or the exploitation of the error reporting service.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.stealth
+- attack.t1055
+- attack.t1068
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: \wermgr.exe
+        Image|endswith:
+        - \conhost.exe
+        - \cmd.exe
+        - \powershell.exe
+        - \pwsh.exe
+        - \rundll32.exe
+        - \regsvr32.exe
+        - \mshta.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \net.exe
+        - \net1.exe
+        - \whoami.exe
+        - \ipconfig.exe
+        - \nltest.exe
+        - \schtasks.exe
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

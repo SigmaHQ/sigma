@@ -1,0 +1,26 @@
+title: IIS Native Module Installed Via PowerShell
+id: 7d7a21ae-f1a1-4be2-973d-9365d865eb47
+status: experimental
+description: Detects the installation or activation of a native IIS module with the cmdlets New-WebGlobalModule, Enable-WebGlobalModule or Set-WebGlobalModule. Malicious native modules are used as backdoors.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.t1505.004
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection:
+        ScriptBlockText|contains:
+        - New-WebGlobalModule
+        - Enable-WebGlobalModule
+        - Set-WebGlobalModule
+    filter_main_help:
+        ScriptBlockText|contains: 'Get-Help '
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Installation of legitimate IIS modules
+level: medium

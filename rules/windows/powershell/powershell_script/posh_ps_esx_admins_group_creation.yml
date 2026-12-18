@@ -1,0 +1,33 @@
+title: ESX Admins Group Created Via PowerShell
+id: f76ccbd1-3ac6-4328-a66a-da9563bc2c69
+status: experimental
+description: Detects the creation of a group with the name "ESX Admins" or the addition of members to it with PowerShell. Domain joined ESXi hypervisors grant full administrative access to the members of this group (CVE-2024-37085).
+references:
+- https://www.microsoft.com/en-us/security/blog/2024/07/29/ransomware-operators-exploit-esxi-hypervisor-vulnerability-for-mass-encryption/
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1136.002
+- attack.t1098
+- cve.2024-37085
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains:
+        - New-ADGroup
+        - Add-ADGroupMember
+        - New-LocalGroup
+        - net group
+        - net1 group
+    selection_group:
+        ScriptBlockText|contains:
+        - ESX Admins
+        - ESXi Admins
+    condition: all of selection_*
+falsepositives:
+- Legitimate creation of the group by VMware administrators
+level: high

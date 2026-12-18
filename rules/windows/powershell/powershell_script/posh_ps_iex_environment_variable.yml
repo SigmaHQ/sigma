@@ -1,0 +1,23 @@
+title: Invoke-Expression Of Environment Variable Content
+id: 4aee1970-2326-4420-8f52-0c2fb4b8f468
+status: experimental
+description: Detects that the content of an environment variable is executed with Invoke-Expression. Attackers store the payload in an environment variable to keep it out of the command line and of files.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1059.001
+- attack.t1027.011
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection:
+        ScriptBlockText|re: '(?i)(^|[;|&({\s])(iex|invoke-expression)\s*\(?\s*\$env:'
+    condition: selection
+falsepositives:
+- Rare installation scripts
+level: high

@@ -1,0 +1,50 @@
+title: Network Configuration And Connection Discovery Via Built-in Tools
+id: 40f52264-1164-404a-9580-a134c7a568eb
+status: experimental
+description: Detects the built-in tools netstat, arp, route, ipconfig and netsh with arguments that display connections, neighbours, routes, the DNS cache or the interface configuration.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.t1049
+- attack.t1016
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_netstat:
+        Image|endswith: \netstat.exe
+        CommandLine|contains:
+        - ' -a'
+        - ' -n'
+        - ' -o'
+        - ' -b'
+        - ' /a'
+        - ' /n'
+    selection_arp:
+        Image|endswith: \arp.exe
+        CommandLine|contains:
+        - ' -a'
+        - ' /a'
+        - ' -g'
+    selection_route:
+        Image|endswith: \route.exe
+        CommandLine|contains: ' print'
+    selection_ipconfig:
+        Image|endswith: \ipconfig.exe
+        CommandLine|contains:
+        - /displaydns
+        - -displaydns
+    selection_netsh:
+        Image|endswith: \netsh.exe
+        CommandLine|contains|all:
+        - interface
+        - show
+    condition: 1 of selection_* and not 1 of filter_main_*
+    filter_main_azure_agent:
+        ParentImage|contains: \WindowsAzure\GuestAgent
+falsepositives:
+- Administrators and troubleshooting scripts, very common in most environments
+level: low

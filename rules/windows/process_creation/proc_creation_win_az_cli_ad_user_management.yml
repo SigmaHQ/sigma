@@ -1,0 +1,35 @@
+title: Entra ID User Or Credential Management Via Azure CLI
+id: 8bdb0485-acd1-4e65-bd87-1effd219a6e1
+status: experimental
+description: Detects the usage of the Azure CLI to create users, to reset credentials of applications and service principals or to add role assignments. Attackers with access to a workstation of an administrator use the existing session of the CLI to create persistent access to the tenant.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1136.003
+- attack.t1098.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_az:
+        CommandLine|contains:
+        - az.cmd
+        - 'az '
+        - azure-cli
+        - \CLI2\
+    selection_action:
+        CommandLine|contains:
+        - ' ad user create'
+        - ' ad sp create'
+        - ' ad sp credential reset'
+        - ' ad app credential reset'
+        - ' role assignment create'
+        - ' ad app create'
+    condition: all of selection_*
+falsepositives:
+- Administrators and automation that manage Entra ID with the Azure CLI
+level: medium

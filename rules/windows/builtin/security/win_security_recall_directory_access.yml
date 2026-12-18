@@ -1,0 +1,30 @@
+title: Windows Recall Data Accessed By Uncommon Process
+id: 97c5f3ae-bf2e-4230-9833-93438acedc44
+status: experimental
+description: Detects audited access to the data directory of Windows Recall by a process that is not part of Windows. The directory contains the screenshots and the database with the extracted text of the user activity.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1119
+- attack.t1113
+- attack.t1005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|contains: \AppData\Local\CoreAIPlatform.00\UKP\
+    filter_main_system:
+        ProcessName|startswith:
+        - C:\Windows\System32\
+        - C:\Windows\SystemApps\
+        - C:\Windows\explorer.exe
+        - C:\Program Files\WindowsApps\
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Backup software
+level: high

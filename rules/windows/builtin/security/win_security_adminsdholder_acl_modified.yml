@@ -1,0 +1,27 @@
+title: AdminSDHolder Security Descriptor Modified
+id: ac404d38-8a8a-4aef-a1be-caaaf39d18b3
+status: experimental
+description: Detects the modification of the security descriptor of the AdminSDHolder object. The descriptor is applied periodically to all protected accounts and groups, an additional entry gives an attacker persistent control over these objects.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1546
+- attack.t1098
+- attack.t1222.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        ObjectDN|startswith: CN=AdminSDHolder,CN=System,
+        AttributeLDAPDisplayName: nTSecurityDescriptor
+    condition: selection
+falsepositives:
+- Rare intended changes by domain administrators
+level: high

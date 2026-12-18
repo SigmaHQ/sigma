@@ -1,0 +1,34 @@
+title: Hardware Discovery Via WMIC
+id: 26420088-e3fb-4f92-9eb8-33377c54854b
+status: experimental
+description: Detects WMIC queries for disk drives, memory chips and network adapter configuration, which are used by malware for sandbox detection and system profiling (e.g. LameHug).
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.stealth
+- attack.t1082
+- attack.t1016
+- attack.t1497.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \wmic.exe
+    - OriginalFileName: wmic.exe
+    selection_cli:
+        CommandLine|contains:
+        - diskdrive
+        - memorychip
+        - nicconfig
+        - baseboard
+        - cpu get
+        - bios get
+        - path win32_VideoController
+    condition: all of selection_*
+falsepositives:
+- Inventory scripts
+level: low

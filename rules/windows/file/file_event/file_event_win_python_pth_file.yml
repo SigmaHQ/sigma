@@ -1,0 +1,37 @@
+title: Python Path Configuration File Created In Site-Packages
+id: 160bb076-9f90-426d-9bff-b149480bc257
+status: experimental
+description: Detects the creation of a path configuration file (.pth) in a Python site-packages directory. Lines of such a file that start with "import" are executed at every start of the interpreter, which is abused by malicious packages for persistence and code execution. Well known files of packaging tools are excluded.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.initial-access
+- attack.privilege-escalation
+- attack.t1546.018
+- attack.t1195.002
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains: \site-packages\
+        TargetFilename|endswith: .pth
+    filter_main_known:
+        TargetFilename|endswith:
+        - \distutils-precedence.pth
+        - \_virtualenv.pth
+        - \easy-install.pth
+        - \setuptools.pth
+        - \pywin32.pth
+        - \matplotlib-nspkg.pth
+        - -nspkg.pth
+        - \a1_coverage.pth
+    filter_main_editable:
+        TargetFilename|contains: \__editable__
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Legitimate packages that install path configuration files
+level: low

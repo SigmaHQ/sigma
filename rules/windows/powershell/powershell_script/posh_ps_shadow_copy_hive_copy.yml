@@ -1,0 +1,29 @@
+title: Registry Hive Or NTDS Copied From Shadow Copy Via PowerShell
+id: a073d591-a2f3-4ee1-8480-af28f6097643
+status: experimental
+description: Detects access to the SAM, SYSTEM or SECURITY hive or to ntds.dit in a volume shadow copy from a PowerShell script block, e.g. with [System.IO.File]::Copy as used for HiveNightmare/SeriousSAM (CVE-2021-36934).
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1003.002
+- attack.t1003.003
+- cve.2021-36934
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_shadow:
+        ScriptBlockText|contains: HarddiskVolumeShadowCopy
+    selection_target:
+        ScriptBlockText|contains:
+        - \config\SAM
+        - \config\SYSTEM
+        - \config\SECURITY
+        - \NTDS\ntds.dit
+    condition: all of selection_*
+falsepositives:
+- Backup and forensic scripts
+level: high

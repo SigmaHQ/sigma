@@ -1,0 +1,30 @@
+title: Alternate Data Stream Written Via Share From Localhost
+id: df902486-3aba-41fe-842f-805798f390b4
+status: experimental
+description: Detects write access to an alternate data stream of a file through a network share from the local host. Accessing local files through the loopback share bypasses the monitoring of some security products and was used in the exploitation of privilege escalation vulnerabilities.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.stealth
+- attack.t1564.004
+- attack.t1068
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5145
+        IpAddress:
+        - 127.0.0.1
+        - ::1
+        RelativeTargetName|re: '[^\\:]:[^\\:]+$'
+        AccessMask: '0x2'
+    filter_optional_zone:
+        RelativeTargetName|endswith: :Zone.Identifier
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+- Unknown
+level: high

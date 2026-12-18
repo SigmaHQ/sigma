@@ -1,0 +1,27 @@
+title: Service Tickets For Many Different Services Requested By Same Account
+id: a21b100f-953d-4ac5-a99e-8a5bed52f7af
+status: experimental
+description: Detects that the same account requests Kerberos service tickets for a high number of different services from the same source within a short time. This is caused by Kerberoasting and by tools that connect to many hosts to enumerate shares and sessions.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.discovery
+- attack.t1558.003
+- attack.t1135
+correlation:
+    type: value_count
+    rules:
+    - win_security_kerberos_many_service_tickets_base
+    group-by:
+    - TargetUserName
+    - IpAddress
+    timespan: 10m
+    condition:
+        field: ServiceName
+        gte: 20
+falsepositives:
+- Regular Kerberos authentication
+level: medium

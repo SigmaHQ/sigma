@@ -1,0 +1,27 @@
+title: Exchange Mailbox Import Export Role Assignment
+id: f2c926c3-04ae-4fbe-b294-ba1994dae8b9
+status: experimental
+description: Detects the assignment of the Exchange role "Mailbox Import Export" with PowerShell. The role is required for New-MailboxExportRequest, which was abused in the ProxyShell attack chain to write web shells.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.collection
+- attack.privilege-escalation
+- attack.t1098
+- attack.t1505.003
+- attack.t1114.002
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+        - New-ManagementRoleAssignment
+        - Mailbox Import Export
+    condition: selection
+falsepositives:
+- Exchange administrators that prepare a mailbox export
+level: medium

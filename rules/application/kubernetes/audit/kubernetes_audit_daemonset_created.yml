@@ -1,0 +1,27 @@
+title: Kubernetes DaemonSet Created
+id: 4d69190d-ad9f-4c18-aa93-9adbfcccd47e
+status: experimental
+description: Detects the creation of a DaemonSet. A DaemonSet starts a pod on every node and is used by attackers to deploy miners or backdoors on the whole cluster.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.persistence
+- attack.t1204
+- attack.t1610
+logsource:
+    category: application
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        verb: create
+        objectRef.resource: daemonsets
+    filter_system:
+        user.username|startswith: 'system:'
+    condition: selection and not filter_system
+falsepositives:
+- Deployment of logging, monitoring and network agents by cluster administrators
+level: low

@@ -1,0 +1,29 @@
+title: Remote Process Creation Via Invoke-WmiMethod
+id: 628a5b31-a120-49bd-892e-616c8b990b27
+status: experimental
+description: Detects the creation of a process on a remote computer with the cmdlet Invoke-WmiMethod and the class Win32_Process.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.lateral-movement
+- attack.t1047
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+        - Invoke-WmiMethod
+        - Win32_process
+        - Create
+    selection_remote:
+        ScriptBlockText|contains:
+        - -ComputerName
+        - '-CN '
+    condition: all of selection*
+falsepositives:
+- Administrative scripts and software deployment
+level: medium

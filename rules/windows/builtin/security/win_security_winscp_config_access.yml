@@ -1,0 +1,28 @@
+title: WinSCP Session Configuration Accessed By Other Process
+id: 9c7eba35-437c-411a-920e-d52a7dc29905
+status: experimental
+description: Detects audited access to the registry key with the configuration and saved sessions of WinSCP by a process other than WinSCP. The saved session passwords are only obfuscated and are collected by information stealers and ransomware operators.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1552.001
+- attack.t1552.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|contains: \Martin Prikryl\WinSCP 2\
+    filter_main_winscp:
+        ProcessName|endswith:
+        - \WinSCP.exe
+        - \WinSCP.com
+        - \svchost.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Unknown
+level: medium

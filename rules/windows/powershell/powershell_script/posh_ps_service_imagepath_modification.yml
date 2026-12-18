@@ -1,0 +1,34 @@
+title: Service ImagePath Modified From PowerShell Script Block
+id: cdda4e33-8d0d-4571-a4d3-31ef6f7e013b
+status: experimental
+description: Detects that the value ImagePath of a service is changed in the registry with reg.exe or the registry provider from a PowerShell script block.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1574.011
+- attack.t1543.003
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_path:
+        ScriptBlockText|contains|all:
+        - \CurrentControlSet\Services\
+        - ImagePath
+    selection_cmd:
+        ScriptBlockText|contains:
+        - reg.exe add
+        - reg add
+        - Set-ItemProperty
+        - New-ItemProperty
+        - 'sp '
+    condition: all of selection_*
+falsepositives:
+- Software installation and repair scripts
+level: medium

@@ -1,0 +1,30 @@
+title: Microsoft 365 Mailbox Folder Shared With Everyone Or Anonymous
+id: 829a4f96-e92e-4f91-b076-f3f0c790cf45
+status: experimental
+description: Detects a mailbox folder permission change that grants read access to the principals Everyone (Default) or Anonymous.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1114.002
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: Exchange
+        Operation:
+        - AddFolderPermissions
+        - ModifyFolderPermissions
+        Item.ParentFolder.MemberUpn:
+        - Everyone
+        - Anonymous
+        Item.ParentFolder.MemberRights|contains: ReadAny
+    filter_calendar:
+        Item.ParentFolder.Path|contains: Calendar
+    condition: selection and not filter_calendar
+falsepositives:
+- Unknown
+level: high

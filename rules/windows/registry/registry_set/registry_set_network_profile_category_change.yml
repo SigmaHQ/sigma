@@ -1,0 +1,29 @@
+title: Network Profile Category Changed Via Registry
+id: 3d803c91-5cd0-4bf1-b98e-805f59cc98db
+status: experimental
+description: Detects that the category (public, private, domain) of a network profile is changed directly in the registry by a process other than the network list service. Attackers switch a network to private to get the less restrictive firewall profile applied, e.g. to enable lateral movement.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.persistence
+- attack.t1686
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: \NetworkList\Profiles\
+        TargetObject|endswith: \Category
+    filter_main_svchost:
+        Image|endswith:
+        - \svchost.exe
+        - \SystemSettings.exe
+        - \DllHost.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Administrative scripts
+level: medium

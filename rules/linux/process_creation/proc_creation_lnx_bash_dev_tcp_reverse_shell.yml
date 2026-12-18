@@ -1,0 +1,29 @@
+title: Shell Redirection To Network Pseudo Device
+id: a5fe7d15-6563-454f-ae4b-f966ff001e8b
+status: experimental
+description: Detects command lines that open the pseudo devices /dev/tcp or /dev/udp of bash with exec and redirect the input and output of a shell to it. This is a common reverse shell technique that works without the interactive flag that is required by the existing SigmaHQ rule.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_dev:
+        CommandLine|contains:
+        - /dev/tcp/
+        - /dev/udp/
+    selection_redirect:
+        CommandLine|contains:
+        - 'exec '
+        - <&
+        - '>&'
+        - 0>&1
+    condition: all of selection_*
+falsepositives:
+- Scripts that use /dev/tcp for port checks
+level: high

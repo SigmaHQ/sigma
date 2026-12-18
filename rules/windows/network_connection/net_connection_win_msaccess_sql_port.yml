@@ -1,0 +1,24 @@
+title: Outbound SQL Server Connection By Microsoft Access
+id: 1d9951a7-b461-420e-b02e-a9ddb96e9fbf
+status: experimental
+description: Detects outbound connections of Microsoft Access to the SQL Server port. Crafted Access databases with linked tables force a connection to an attacker controlled server and leak the NTLM hash of the user, also via port 80 to bypass firewalls.
+references:
+- https://research.checkpoint.com/2023/abusing-microsoft-access-linked-table-feature-to-perform-ntlm-forced-authentication-attacks/
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1187
+logsource:
+    category: network_connection
+    product: windows
+detection:
+    selection:
+        Image|endswith: \MSACCESS.EXE
+        Initiated: 'true'
+        DestinationPort: 1433
+    condition: selection
+falsepositives:
+- Access front ends of SQL Server databases
+level: low

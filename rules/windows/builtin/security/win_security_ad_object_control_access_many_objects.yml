@@ -1,0 +1,27 @@
+title: Control Access Operation On Directory Object By User - Base Rule
+id: 6e808995-3b5c-4c96-bfa8-764e6e8bb470
+name: win_security_ad_object_control_access_many_objects_base
+status: experimental
+description: Detects an operation with control access right on a directory object performed by a user account. Used as base rule for the detection of abnormal volumes.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.credential-access
+- attack.t1087.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4662
+        ObjectServer: DS
+        AccessMask: '0x100'
+    filter_main_machine:
+        SubjectUserName|endswith: $
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Administrative tools
+level: informational

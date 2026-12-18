@@ -1,0 +1,55 @@
+title: Connection From Public Address To Internal Remote Access Or File Service
+id: e6c62f4c-6650-40ea-a350-9d4f18cb3263
+status: experimental
+description: Detects connections from a public IP address to an internal host on the ports of RDP, VNC, Telnet, FTP, SMB or RPC. These services should not be reachable from the internet.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.lateral-movement
+- attack.persistence
+- attack.t1133
+- attack.t1021.001
+logsource:
+    category: firewall
+detection:
+    selection:
+        dst_port:
+        - 21
+        - 23
+        - 135
+        - 139
+        - 445
+        - 3389
+        - 5900
+        dst_ip|cidr:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+    filter_main_private_source:
+        src_ip|cidr:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+        - 127.0.0.0/8
+        - 169.254.0.0/16
+        - 100.64.0.0/10
+        - fc00::/7
+        - fe80::/10
+        - ::1/128
+    filter_main_denied:
+        action:
+        - deny
+        - denied
+        - drop
+        - dropped
+        - block
+        - blocked
+        - reject
+        - rejected
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Intentionally published services
+level: medium

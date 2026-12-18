@@ -1,0 +1,40 @@
+title: Security Monitoring Service Stopped
+id: 6ca7ed8d-f187-4e41-9093-f4d5730ec762
+status: experimental
+description: Detects SERVICE_STOP records of systemd for the units of security monitoring tools.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1685
+- attack.t1489
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: SERVICE_STOP
+        unit:
+        - auditd
+        - sysmon
+        - osqueryd
+        - falco
+        - wazuh-agent
+        - ossec
+        - auditbeat
+        - filebeat
+        - falcon-sensor
+        - mdatp
+        - SplunkForwarder
+        - rsyslog
+        - syslog-ng
+        - apparmor
+        - clamav-daemon
+    condition: selection
+falsepositives:
+- System shutdown
+- Updates of the tools
+level: medium

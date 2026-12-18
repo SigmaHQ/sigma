@@ -1,0 +1,38 @@
+title: Service Performance Library Changed To Uncommon Location
+id: 7990ac3d-a5c9-4d0e-a2dc-b584384a9894
+status: experimental
+description: Detects that the performance counter library of a service is set to a DLL outside of the system directories. The DLL is loaded by processes that query performance data (e.g. WmiPrvSE), which can be abused for persistence and privilege escalation.
+references:
+- https://itm4n.github.io/windows-registry-rpceptmapper-eop/
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.defense-impairment
+- attack.t1574.011
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: \Services\
+        TargetObject|endswith: \Performance\Library
+    filter_main_system:
+        Details|contains:
+        - '%systemroot%'
+        - '%windir%'
+        - :\Windows\System32\
+        - :\Windows\SysWOW64\
+        - :\Windows\Microsoft.NET\
+        - :\Program Files
+    filter_main_relative:
+        Details|re: ^[^\\:]+$
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Third party software registering performance counters from its installation directory
+level: high

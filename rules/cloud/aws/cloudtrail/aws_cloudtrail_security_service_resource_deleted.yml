@@ -1,0 +1,43 @@
+title: AWS Security Monitoring Resource Deleted
+id: c614c6cf-ca6a-4bc7-8807-0e3fb4708dd7
+status: experimental
+description: Detects attempts to delete resources of security services, namely GuardDuty detectors and IP sets, WAF rules and web ACLs, CloudWatch alarms, log groups and log streams.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1685.002
+- attack.t1685
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_guardduty:
+        eventSource: guardduty.amazonaws.com
+        eventName:
+        - DeleteDetector
+        - DeleteIPSet
+        - DeleteThreatIntelSet
+        - DeletePublishingDestination
+    selection_waf:
+        eventSource|startswith: waf
+        eventName:
+        - DeleteRule
+        - DeleteWebACL
+        - DeleteRuleGroup
+        - DeleteIPSet
+        - DeleteRateBasedRule
+    selection_logs:
+        eventSource: logs.amazonaws.com
+        eventName:
+        - DeleteLogGroup
+        - DeleteLogStream
+    selection_cloudwatch:
+        eventSource: monitoring.amazonaws.com
+        eventName: DeleteAlarms
+    condition: 1 of selection_*
+falsepositives:
+- Administrative cleanup, teardown of test environments by infrastructure as code tools
+level: medium

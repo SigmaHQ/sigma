@@ -1,0 +1,30 @@
+title: LogonUI Session Data Accessed By Uncommon Process
+id: b95a7d66-051e-4043-bd71-56097792b69a
+status: experimental
+description: Detects the creation or modification of the LogonUI SessionData key by a process outside of the Windows directory. The key holds information about the users logged on at the console, which is collected by post exploitation frameworks.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.reconnaissance
+- attack.discovery
+- attack.t1589.001
+- attack.t1033
+logsource:
+    category: registry_event
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: \Authentication\LogonUI\SessionData
+    filter_main_system:
+        Image|startswith:
+        - C:\Windows\
+        - C:\Program Files\
+        - C:\Program Files (x86)\
+    filter_main_kernel:
+        Image: System
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Unknown
+level: medium

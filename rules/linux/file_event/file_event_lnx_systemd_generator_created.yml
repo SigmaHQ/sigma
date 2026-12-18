@@ -1,0 +1,37 @@
+title: Systemd Generator Created
+id: 375d505c-9d83-42d1-bf41-273984a9d4b7
+status: experimental
+description: Detects the creation of files in the systemd generator directories. Generators are executed early at boot and on each reload of the systemd configuration and can be used for persistence.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1543.002
+- attack.t1037.005
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+        TargetFilename|contains:
+        - /systemd/system-generators/
+        - /systemd/user-generators/
+        - /systemd/system-environment-generators/
+        - /systemd/user-environment-generators/
+    filter_main_pkg:
+        Image|endswith:
+        - /dpkg
+        - /rpm
+        - /dnf
+        - /yum
+        - /apt
+        - /apt-get
+        - /unattended-upgrade
+        - /snapd
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Installation of software that ships a generator without a package manager
+level: medium

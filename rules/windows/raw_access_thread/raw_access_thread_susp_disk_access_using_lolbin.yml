@@ -1,0 +1,31 @@
+title: Raw Disk Access By Script Host Or LOLBin
+id: e5e87725-d5bf-44ed-8ce4-31cc87b61aca
+status: experimental
+description: Detects raw disk access by script hosts and living-off-the-land binaries such as rundll32 or regsvr32. These binaries have no reason to read a volume directly, which can indicate an attempt to read locked files (e.g. NTDS.dit, SAM) or to bypass file system access controls.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.t1006
+logsource:
+    category: raw_access_thread
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+        - \rundll32.exe
+        - \regsvr32.exe
+        - \mshta.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \msbuild.exe
+        - \installutil.exe
+        - \regasm.exe
+        - \regsvcs.exe
+        - \certutil.exe
+    condition: selection
+falsepositives:
+- Unknown
+level: medium

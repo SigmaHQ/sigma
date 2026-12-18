@@ -1,0 +1,29 @@
+title: PUA - Gdrive CLI Execution
+id: 512ade2a-71cb-40b9-8740-91bf5cb882d9
+status: experimental
+description: Detects the execution of the gdrive command line client for Google Drive. The tool is used by attackers to exfiltrate data to Google Drive accounts under their control.
+references:
+- https://github.com/glotlabs/gdrive
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.exfiltration
+- attack.t1567.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith: \gdrive.exe
+    selection_cli:
+        CommandLine|contains:
+        - ' --refresh-token '
+        - ' --service-account '
+        - ' files upload '
+        - ' account add'
+        - ' upload '
+    condition: all of selection_*
+falsepositives:
+- Legitimate usage of the tool for backups
+level: medium

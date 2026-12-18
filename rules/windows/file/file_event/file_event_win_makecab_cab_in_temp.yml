@@ -1,0 +1,27 @@
+title: Cabinet File Created By Makecab In User Or Temp Directory
+id: edc4e549-a721-4ea3-b1b5-8f46d68ecb8a
+status: experimental
+description: Detects the creation of a cabinet file by makecab.exe in a user profile or temporary directory. Used to stage collected data and by malware like DarkGate.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1560.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        Image|endswith: \makecab.exe
+        TargetFilename|contains:
+        - \AppData\
+        - \Temp\
+        - \Users\Public\
+        - \ProgramData\
+        TargetFilename|endswith: .cab
+    condition: selection
+falsepositives:
+- Diagnostic scripts that collect logs
+level: low

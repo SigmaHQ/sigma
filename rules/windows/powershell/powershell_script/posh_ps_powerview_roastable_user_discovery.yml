@@ -1,0 +1,33 @@
+title: Roastable Account Discovery Via PowerView
+id: 7b754c20-e3ca-4d65-acaa-7b9c1d1cc1bd
+status: experimental
+description: Detects the PowerView cmdlets Get-DomainUser and Get-NetUser with parameters that search for accounts without Kerberos pre-authentication or with service principal names.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.credential-access
+- attack.t1087.002
+- attack.t1558.003
+- attack.t1558.004
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains:
+        - Get-DomainUser
+        - Get-NetUser
+    selection_param:
+        ScriptBlockText|contains:
+        - -PreauthNotRequire
+        - -SPN
+        - -UACFilter
+        - -AllowDelegation
+        - -AdminCount
+    condition: all of selection_*
+falsepositives:
+- Red team exercises and authorized security assessments
+level: high

@@ -1,0 +1,32 @@
+title: Azure Automation Account Or Runbook Created
+id: e8e5c78a-3206-43bc-ad98-4f5deb242a0b
+status: experimental
+description: Detects the creation or change of an automation account or a runbook. Runbooks execute code with the identity of the automation account and are used by attackers for persistence and privilege escalation in a subscription.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.execution
+- attack.stealth
+- attack.privilege-escalation
+- attack.initial-access
+- attack.t1136.003
+- attack.t1078.004
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName:
+        - Microsoft.Automation/automationAccounts/write
+        - Microsoft.Automation/automationAccounts/runbooks/write
+        - Microsoft.Automation/automationAccounts/runbooks/draft/write
+        status:
+        - Succeeded
+        - Success
+    condition: selection
+falsepositives:
+- Administrators and infrastructure as code tools that manage automation
+level: medium

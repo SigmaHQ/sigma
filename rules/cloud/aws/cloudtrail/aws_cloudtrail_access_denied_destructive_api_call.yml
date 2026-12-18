@@ -1,0 +1,38 @@
+title: AWS Destructive Or Privileged API Call Denied
+id: 8ef99031-d6bf-4c0a-8822-7e221b9cd070
+status: experimental
+description: Detects denied API calls that would have deleted or stopped resources or changed IAM. A denied call of this kind shows that an identity tries actions beyond its permissions.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.impact
+- attack.t1580
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_error:
+        errorCode:
+        - AccessDenied
+        - AccessDeniedException
+        - UnauthorizedOperation
+        - Client.UnauthorizedOperation
+    selection_action:
+        eventName|startswith:
+        - Delete
+        - Stop
+        - Terminate
+        - Detach
+        - Put
+        - Attach
+        - CreateUser
+        - CreateAccessKey
+        - CreateLoginProfile
+        - UpdateLoginProfile
+    condition: all of selection_*
+falsepositives:
+- Users and automation with too narrow permissions
+level: low

@@ -1,0 +1,28 @@
+title: Executable Written To ADMIN$ Share
+id: 32f07549-0965-433b-b0d7-516cc54cf41a
+status: experimental
+description: Detects write access to an executable file in the root of the ADMIN$ share. Remote execution tools like PsExec and its clones copy their service binary to this location.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.execution
+- attack.t1021.002
+- attack.t1569.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5145
+        ShareName|endswith: \ADMIN$
+        RelativeTargetName|endswith: .exe
+        AccessMask: '0x2'
+    filter_main_subdir:
+        RelativeTargetName|contains: \
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Legitimate use of PsExec and software deployment tools
+level: medium

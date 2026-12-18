@@ -1,0 +1,27 @@
+title: Microsoft 365 MFA Method Registered Or Changed For User
+id: 68ebf05f-c4e3-4b3f-9ad2-1bbbfed98d48
+status: experimental
+description: Detects a change of the strong authentication methods of a user. An attacker who took over an account registers an own MFA method to keep access.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.credential-access
+- attack.t1098.005
+- attack.t1556.006
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: AzureActiveDirectory
+        Operation: Update user.
+        ModifiedProperties|contains: StrongAuthenticationMethod
+    condition: selection
+falsepositives:
+- Users enrolling or changing their MFA method
+level: low

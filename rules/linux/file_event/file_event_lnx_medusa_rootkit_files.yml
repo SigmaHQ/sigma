@@ -1,0 +1,30 @@
+title: Medusa Rootkit File Creation
+id: b9e6c753-6708-4b28-bbe9-46d5bc50a907
+status: experimental
+description: Detects the creation of files that are used by the LD_PRELOAD rootkit Medusa.
+references:
+- https://github.com/ldpreload/Medusa
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.stealth
+- attack.execution
+- attack.t1014
+- attack.t1574.006
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+    - TargetFilename|startswith:
+      - /usr/lib/libseconf/
+      - /lib/libseconf/
+    - TargetFilename:
+      - /usr/lib/libdsx.so
+      - /lib/libdsx.so
+    - Image|endswith: /rkload
+    condition: selection
+falsepositives:
+- Unlikely
+level: critical

@@ -1,0 +1,26 @@
+title: SearchIndexer.EXE Started By Uncommon Parent
+id: ba6b10d0-67ae-4e96-b4e1-c11eb2accd58
+status: experimental
+description: Detects the start of SearchIndexer.exe by a parent other than the service control manager. The indexer is a service process, malware like Qakbot starts it as a hollowing or injection target.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.stealth
+- attack.t1055
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \SearchIndexer.exe
+    filter_main_services:
+        ParentImage|endswith: \services.exe
+    filter_main_null:
+        ParentImage: null
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Manual start by a user for troubleshooting
+level: high

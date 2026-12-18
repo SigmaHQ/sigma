@@ -1,0 +1,31 @@
+title: Microsoft 365 User Consent To Application With Mail Or File Permissions
+id: bb5bab9e-4265-47d8-9a4c-2c6b10631802
+status: experimental
+description: Detects the consent of a single user (no admin consent) to an application that requests access to mail or files. This is the result of a successful consent phishing attack.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1528
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: AzureActiveDirectory
+        Operation: Consent to application.
+        ResultStatus: Success
+        ModifiedProperties|contains:
+        - Mail.Read
+        - Mail.Send
+        - Files.Read
+        - Sites.Read
+        - MailboxSettings.ReadWrite
+    filter_admin:
+        ModifiedProperties|re: IsAdminConsent"\s*,\s*"NewValue"\s*:\s*"True
+    condition: selection and not filter_admin
+falsepositives:
+- Users consenting to legitimate productivity applications
+level: medium

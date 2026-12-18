@@ -1,0 +1,32 @@
+title: Renamed Makecab Or Expand Execution
+id: 79c5ccca-9c3a-4171-9737-93012b4489c2
+status: experimental
+description: Detects the execution of makecab.exe or expand.exe under another file name based on the original file name in the version information.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.stealth
+- attack.t1036.003
+- attack.t1560.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        OriginalFileName:
+        - makecab.exe
+        - expand.exe
+        - extrac32.exe
+    filter_main_name:
+        Image|endswith:
+        - \makecab.exe
+        - \expand.exe
+        - \extrac32.exe
+        - \diantz.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Unlikely
+level: medium

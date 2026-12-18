@@ -1,0 +1,26 @@
+title: AppArmor Profile Switch Via Aa-exec
+id: d9adaaf7-6f46-44a3-9bc9-8056b073cdef
+status: experimental
+description: Detects the use of aa-exec to start a program under another AppArmor profile. Exploits for unprivileged user namespace restrictions use permissive profiles like chrome or flatpak to regain the right to create user namespaces.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1068
+- attack.t1685
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: /aa-exec
+        CommandLine|contains:
+        - ' -p '
+        - ' --profile'
+    condition: selection
+falsepositives:
+- Administrators that test AppArmor profiles
+level: medium

@@ -1,0 +1,38 @@
+title: Suspicious Child Process Of SCCM Smsexec.EXE
+id: 5127c857-0d31-45cd-8282-ae6ae594f9f9
+status: experimental
+description: Detects command line interpreters and LOLBins started by smsexec.exe, the executive service of a Microsoft Configuration Manager site server. This can indicate code execution in the context of the site server, e.g. via a planted DLL.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.privilege-escalation
+- attack.stealth
+- attack.t1574.001
+- attack.t1059
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: \smsexec.exe
+        Image|endswith:
+        - \cmd.exe
+        - \powershell.exe
+        - \pwsh.exe
+        - \rundll32.exe
+        - \regsvr32.exe
+        - \mshta.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \certutil.exe
+        - \bitsadmin.exe
+        - \net.exe
+        - \net1.exe
+        - \whoami.exe
+    condition: selection
+falsepositives:
+- Unknown
+level: high

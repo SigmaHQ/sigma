@@ -1,0 +1,27 @@
+title: Telnetd Authentication Bypass Via Login Force Flag For Root
+id: 5ed2de49-e53b-4485-bcd8-a5bebf52d5a7
+status: experimental
+description: Detects that telnetd starts login with the option -f for the user root, which skips the authentication. This is caused by the injection of the user name via the USER environment variable (CVE-2026-24061 in GNU inetutils telnetd).
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.privilege-escalation
+- attack.t1190
+- attack.t1548
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        ParentImage|endswith:
+        - /telnetd
+        - /in.telnetd
+        Image|endswith: /login
+        CommandLine|contains: ' -f root'
+    condition: selection
+falsepositives:
+- Unlikely
+level: critical

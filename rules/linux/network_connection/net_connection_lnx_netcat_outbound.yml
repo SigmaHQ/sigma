@@ -1,0 +1,33 @@
+title: Outbound Network Connection By Netcat
+id: 4a087388-dfb9-4ae2-a693-28d0285df7b4
+status: experimental
+description: Detects outbound network connections that are initiated by netcat or ncat.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.command-and-control
+- attack.t1059.004
+- attack.t1095
+logsource:
+    category: network_connection
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+        - /nc
+        - /ncat
+        - /netcat
+        - /nc.openbsd
+        - /nc.traditional
+    filter_main_local:
+        DestinationIp|cidr:
+        - 127.0.0.0/8
+        - ::1/128
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Administrators that test connectivity
+- Scripts that use netcat for health checks
+level: medium

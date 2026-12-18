@@ -1,0 +1,31 @@
+title: Windows Installer Library Loaded By Process In Suspicious Location
+id: f1dde32a-0ed5-48c2-a284-39b8d3e13fc3
+status: experimental
+description: Detects the load of msi.dll by a process located in the download, desktop or temp folder. Exploits for Windows Installer vulnerabilities like InstallerFileTakeOver (CVE-2021-41379) and malware that installs MSI packages silently use the installer API from such locations.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1068
+- attack.t1218.007
+- attack.t1574.001
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: \msi.dll
+        Image|contains:
+        - \Downloads\
+        - \Desktop\
+        - :\Users\Public\
+        - :\Temp\
+        - :\Perflogs\
+    condition: selection
+falsepositives:
+- Software installers started from the download folder
+level: low

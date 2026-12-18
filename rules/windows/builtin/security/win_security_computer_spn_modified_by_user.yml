@@ -1,0 +1,30 @@
+title: Service Principal Name Of Computer Modified By User Account
+id: fa4344f5-073c-4cd9-88f0-1bb9f56123ff
+status: experimental
+description: Detects the modification of the service principal names of a computer object by a user account. Computers maintain their own service principal names. Changes by users are used for Kerberos relay and delegation attacks, but are also performed by administrators with setspn.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1558
+- attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        ObjectClass: computer
+        AttributeLDAPDisplayName: servicePrincipalName
+        OperationType: '%%14674'
+    filter_main_machine:
+        SubjectUserName|endswith: $
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Administrators registering service principal names
+- Cluster and SQL Server setup
+level: low

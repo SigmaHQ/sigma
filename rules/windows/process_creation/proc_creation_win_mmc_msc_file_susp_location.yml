@@ -1,0 +1,36 @@
+title: MMC Loading Console File From Suspicious Location
+id: e799343f-330d-44a8-a55b-e070cd093cb0
+status: experimental
+description: Detects the execution of mmc.exe with a console file (.msc) located in a temporary or user writable directory. Crafted MSC files (GrimResource) are used as initial access vector to execute code via mmc.exe.
+references:
+- https://www.elastic.co/security-labs/grimresource
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1218.014
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith: \mmc.exe
+    selection_msc:
+        CommandLine|contains: .msc
+    selection_path:
+        CommandLine|contains:
+        - :\Temp\
+        - \AppData\Local\Temp\
+        - :\Users\Public\
+        - \Downloads\
+        - :\ProgramData\
+        - \Desktop\
+        - :\Windows\Temp\
+        - \AppData\Roaming\
+        - :\Perflogs\
+    condition: all of selection_*
+falsepositives:
+- Custom consoles saved by administrators in their profile
+level: medium

@@ -1,0 +1,42 @@
+title: Suspicious Child Process Of Msra.EXE
+id: 0b1b4a9e-43d0-4285-8966-30d4a0301375
+status: experimental
+description: Detects command interpreters and discovery tools that are started by the Windows Remote Assistance binary msra.exe. Malware like Qakbot and IcedID injects into msra.exe. In contrast to the existing SigmaHQ rule this rule doesn't require the parent command line, which is missing in Security event 4688.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.discovery
+- attack.stealth
+- attack.t1055
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: \msra.exe
+        Image|endswith:
+        - \cmd.exe
+        - \powershell.exe
+        - \pwsh.exe
+        - \whoami.exe
+        - \net.exe
+        - \net1.exe
+        - \nltest.exe
+        - \ipconfig.exe
+        - \arp.exe
+        - \route.exe
+        - \netstat.exe
+        - \nslookup.exe
+        - \systeminfo.exe
+        - \schtasks.exe
+        - \reg.exe
+        - \rundll32.exe
+        - \regsvr32.exe
+        - \wmic.exe
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

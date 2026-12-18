@@ -1,0 +1,39 @@
+title: Defender MpClient.DLL Loaded By Process In Suspicious Location
+id: e7427a74-dce3-4eb3-afac-ed7365d4666b
+status: experimental
+description: Detects the load of the Microsoft Defender client interface library MpClient.dll by a process located in a temporary or user writable directory. The library offers the management interface of Defender and is used by tools that tamper with or exploit the antimalware service.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1685
+- attack.t1068
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: \MpClient.dll
+        Image|contains:
+        - :\Temp\
+        - \AppData\
+        - :\Users\Public\
+        - \Downloads\
+        - \Desktop\
+        - :\Windows\Temp\
+        - :\Perflogs\
+    condition: selection and not 1 of filter_main_*
+    filter_main_installer:
+        Image|endswith:
+        - \Ninite.exe
+        - Update.exe
+        - \setup.exe
+        - \target.exe
+        - \MpSigStub.exe
+        - .tmp
+falsepositives:
+- Software installers and updaters that run from temporary folders and request a scan of downloaded files
+level: medium

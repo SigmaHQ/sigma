@@ -1,0 +1,37 @@
+title: Interactive Shell Started By Postgres User
+id: 56a09d19-df6f-4f5a-8fac-b8405e302ca2
+status: experimental
+description: Detects a shell without command argument that is started in the context of the user postgres. The database server starts shells only with the option -c for configured commands. An interactive shell indicates command execution via COPY FROM PROGRAM or a similar technique.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.initial-access
+- attack.t1190
+- attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        User: postgres
+        Image|endswith:
+        - /sh
+        - /bash
+        - /dash
+        - /zsh
+        CommandLine:
+        - sh
+        - bash
+        - /bin/sh
+        - /bin/bash
+        - sh -i
+        - bash -i
+        - /bin/sh -i
+        - /bin/bash -i
+    condition: selection
+falsepositives:
+- Database administrators that work in a shell as postgres user (su - postgres)
+level: medium

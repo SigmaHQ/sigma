@@ -1,0 +1,50 @@
+title: Security Monitoring Service Stopped Or Restarted Via Systemctl
+id: 14aedebb-d5d2-447c-89de-c7e38ef855bb
+status: experimental
+description: Detects systemctl commands that stop, restart, disable or mask services of security monitoring tools like auditd, Sysmon for Linux or osquery.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1685
+- attack.t1489
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_type:
+        type: PROCTITLE
+        proctitle|contains: 'systemctl '
+    selection_action:
+        proctitle|contains:
+        - ' stop '
+        - ' restart '
+        - ' disable '
+        - ' mask '
+        - ' kill '
+    selection_service:
+        proctitle|contains:
+        - auditd
+        - sysmon
+        - osqueryd
+        - falco
+        - wazuh
+        - ossec
+        - filebeat
+        - auditbeat
+        - SplunkForwarder
+        - splunk
+        - crowdstrike
+        - falcon-sensor
+        - mdatp
+        - clamav
+        - apparmor
+        - rsyslog
+        - syslog-ng
+    condition: all of selection_*
+falsepositives:
+- Maintenance and updates of the security tools
+level: medium

@@ -1,0 +1,32 @@
+title: Chrome Extension Added To Allowlist Via Registry
+id: 6557cfee-9683-444f-a29c-d7e470f26c14
+status: experimental
+description: Detects that an extension is added to the extension installation allowlist policy of Chrome by a process other than the group policy client. Attackers add their malicious extension to the allowlist to bypass extension restrictions.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.collection
+- attack.defense-impairment
+- attack.t1176.001
+- attack.t1185
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains:
+        - \Policies\Google\Chrome\ExtensionInstallAllowlist\
+        - \Policies\Microsoft\Edge\ExtensionInstallAllowlist\
+        - \Policies\BraveSoftware\Brave\ExtensionInstallAllowlist\
+    filter_main_gpo:
+        Image|endswith: \svchost.exe
+    filter_main_default:
+        TargetObject|endswith: \(Default)
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Device management software
+level: medium

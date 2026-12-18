@@ -1,0 +1,33 @@
+title: XDG Autostart Entry Created
+id: c5412075-7811-4932-aad6-8fca6575a272
+status: experimental
+description: Detects the creation of a desktop entry in an XDG autostart directory. The entries are executed at each graphical login of a user.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1547.013
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+        TargetFilename|contains:
+        - /etc/xdg/autostart/
+        - /.config/autostart/
+        TargetFilename|endswith: .desktop
+    filter_main_pkg:
+        Image|endswith:
+        - /dpkg
+        - /rpm
+        - /apt
+        - /apt-get
+        - /snapd
+        - /flatpak
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Desktop applications that register themselves for autostart
+level: medium

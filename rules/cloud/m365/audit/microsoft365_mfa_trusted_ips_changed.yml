@@ -1,0 +1,26 @@
+title: Microsoft 365 MFA Trusted IP Configuration Changed
+id: 25cb81a8-bbe9-4afb-a027-9c5df1428ec2
+status: experimental
+description: Detects a change of the strong authentication policy of the tenant, which contains the trusted IP addresses that are exempt from MFA. An attacker adds own addresses to bypass MFA.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.defense-impairment
+- attack.credential-access
+- attack.t1686.001
+- attack.t1556.006
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: AzureActiveDirectory
+        Operation: Set Company Information.
+        ModifiedProperties|contains: StrongAuthenticationPolicy
+    condition: selection
+falsepositives:
+- Planned change of the MFA service settings
+level: medium

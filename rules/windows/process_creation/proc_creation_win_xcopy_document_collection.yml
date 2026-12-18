@@ -1,0 +1,46 @@
+title: Document Collection Via Xcopy Or Robocopy With Wildcards
+id: 4de5340d-3ab2-4847-a911-814726abc845
+status: experimental
+description: Detects the usage of xcopy or robocopy to copy documents selected by a wildcard and file extension into a staging directory. Malware like LameHug collects documents of the user this way before the exfiltration.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1119
+- attack.t1074.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith:
+      - \xcopy.exe
+      - \robocopy.exe
+    - OriginalFileName:
+      - XCOPY.EXE
+      - robocopy.exe
+    selection_ext:
+        CommandLine|contains:
+        - .pdf
+        - .doc
+        - .xls
+        - .ppt
+        - .txt
+        - .rtf
+        - .kdbx
+        - .pst
+        - .odt
+    selection_target:
+        CommandLine|contains:
+        - :\ProgramData\
+        - \AppData\Local\Temp\
+        - :\Users\Public\
+        - :\Windows\Temp\
+        - :\Temp\
+        - :\Perflogs\
+    condition: all of selection_*
+falsepositives:
+- Backup scripts
+level: medium

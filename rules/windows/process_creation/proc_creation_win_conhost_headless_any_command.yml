@@ -1,0 +1,28 @@
+title: Conhost Started In Headless Mode
+id: daeeb84c-6c5a-4f02-8f8f-8a6ffe75465b
+status: experimental
+description: Detects conhost.exe with the option --headless, which runs a command without a visible console window.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1564.003
+- attack.t1059.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \conhost.exe
+        CommandLine|contains: --headless
+    condition: selection and not 1 of filter_main_*
+    filter_main_conpty:
+        CommandLine|contains|all:
+        - --signal 0x
+        - --server 0x
+falsepositives:
+- Terminal applications that use the pseudo console with other parameters
+level: medium

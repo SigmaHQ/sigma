@@ -1,0 +1,34 @@
+title: File Owner Changed To Root
+id: 36f224ee-732e-4ffa-b417-d856a56a8f19
+status: experimental
+description: Detects chown commands that change the owner of a file to root. In combination with the SUID bit this is used to create a root backdoor.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1222.002
+- attack.t1548.001
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: PROCTITLE
+        proctitle|contains:
+        - 'chown root '
+        - 'chown root:'
+        - 'chown 0:0 '
+        - 'chown 0 '
+    filter_main_system:
+        proctitle|contains:
+        - /usr/local/share/fonts
+        - /var/log/
+        - /var/lib/
+        - /var/cache/
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Installation scripts and administrative activity
+level: low

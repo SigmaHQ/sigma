@@ -1,0 +1,30 @@
+title: InstallUtil In Non-Standard Path Or With Uninstall Option
+id: 173e8a3f-c111-4eb4-9502-86586b0ed217
+status: experimental
+description: Detects InstallUtil.exe that is executed from a directory outside of the .NET framework directory or with the uninstall option, which executes the Uninstall method of an assembly and is used for application control bypasses.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.t1218.004
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \InstallUtil.exe
+    - OriginalFileName: InstallUtil.exe
+    filter_path:
+        Image|contains: \Microsoft.NET\Framework
+    selection_uninstall:
+        CommandLine|contains:
+        - ' /u '
+        - ' -u '
+        - ' /uninstall'
+        - ' -uninstall'
+    condition: selection_img and (not filter_path or selection_uninstall)
+falsepositives:
+- Developers that uninstall services with InstallUtil
+level: medium

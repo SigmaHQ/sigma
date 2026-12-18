@@ -1,0 +1,26 @@
+title: Clipboard Access Via Xclip
+id: c2488b5e-180b-4f6b-869b-575330c07dc9
+status: experimental
+description: Detects the use of xclip with the clipboard selection. The existing SigmaHQ rule only covers the output option.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.t1115
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: EXECVE
+        a0: xclip
+        a1:
+        - -selection
+        - -sel
+        a2|startswith: clip
+    condition: selection
+falsepositives:
+- Users and scripts that use the clipboard on the command line
+level: low

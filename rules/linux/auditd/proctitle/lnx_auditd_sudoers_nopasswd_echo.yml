@@ -1,0 +1,29 @@
+title: NOPASSWD Sudoers Entry In Command Line
+id: deb56c41-417e-411e-bb46-dd7ba610fd7d
+status: experimental
+description: Detects command lines that contain a sudoers entry with NOPASSWD for all commands, e.g. echo that is redirected into the sudoers file.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.persistence
+- attack.t1548.003
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: PROCTITLE
+        proctitle|contains|all:
+        - NOPASSWD
+        - ALL
+    filter_main_tools:
+        proctitle|startswith:
+        - 'grep '
+        - visudo
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Provisioning scripts like cloud-init
+level: high

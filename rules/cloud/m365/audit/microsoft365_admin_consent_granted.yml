@@ -1,0 +1,27 @@
+title: Microsoft 365 Tenant Wide Admin Consent Granted To Application
+id: 0049d3f5-17d5-49bc-a400-3c993ce02b5d
+status: experimental
+description: Detects an administrator consent to the permissions of an application for the whole tenant. Consent phishing against administrators and attackers with administrative access use this to give a malicious application access to the data of all users.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.credential-access
+- attack.t1098.003
+- attack.t1528
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: AzureActiveDirectory
+        Operation: Consent to application.
+        ResultStatus: Success
+        ModifiedProperties|re: IsAdminConsent"\s*,\s*"NewValue"\s*:\s*"True
+    condition: selection
+falsepositives:
+- Onboarding of new enterprise applications by administrators
+level: medium

@@ -1,0 +1,27 @@
+title: Scheduled Task Created With Script Interpreter As Command
+id: 048c92b5-c676-48bd-8e57-c1a5244eaf84
+status: experimental
+description: Detects the creation of a scheduled task that directly starts a command line interpreter, script host or a LOLBin used as proxy for code execution.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.execution
+- attack.privilege-escalation
+- attack.t1053.005
+- attack.t1059
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+        TaskContent|re: (?i)<Command>"?(?:[^<"]*\\)?(?:powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|msbuild|certutil|bitsadmin)(?:\.exe)?"?</Command>
+    filter_optional_explorer:
+        TaskName: \CreateExplorerShellUnelevatedTask
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+- Administrative maintenance tasks
+level: medium

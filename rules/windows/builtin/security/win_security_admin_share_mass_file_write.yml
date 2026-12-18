@@ -1,0 +1,29 @@
+title: File Written To Administrative Share - Base Rule
+id: e34bd90a-0765-44d5-8854-d07914ff2032
+name: win_security_admin_share_mass_file_write_base
+status: experimental
+description: Detects write access to a file on the administrative shares ADMIN$ and C$. Used as base rule for the detection of mass file writes.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.exfiltration
+- attack.t1021.002
+- attack.t1537
+- attack.t1570
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5145
+        ShareName|endswith:
+        - \ADMIN$
+        - \C$
+        AccessMask: '0x2'
+    condition: selection
+falsepositives:
+- Software deployment
+level: informational

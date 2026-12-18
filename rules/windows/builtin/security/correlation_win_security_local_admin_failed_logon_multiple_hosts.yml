@@ -1,0 +1,25 @@
+title: Failed Administrator Logons On Multiple Hosts From Same Source
+id: 4bb34896-dd7f-4a2a-9311-9157ba067d97
+status: experimental
+description: Detects failed network logons with the administrator account on several hosts from the same source address within a short time. This indicates that a local administrator password or hash is tried against many systems.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.lateral-movement
+- attack.t1110.004
+correlation:
+    type: value_count
+    rules:
+    - win_security_local_admin_failed_logon_multiple_hosts_base
+    group-by:
+    - IpAddress
+    timespan: 10m
+    condition:
+        field: Computer
+        gte: 5
+falsepositives:
+- Mistyped passwords
+level: high

@@ -1,0 +1,25 @@
+title: Time Delay Via Choice.EXE
+id: d7d119d9-be53-4ab3-a5ce-1f8d0352d609
+status: experimental
+description: Detects choice.exe with a timeout and a default answer, which is used in batch files of malware as a replacement for sleep or timeout.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.discovery
+- attack.t1497.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \choice.exe
+        CommandLine|contains|all:
+        - ' /T '
+        - ' /D '
+    condition: selection
+falsepositives:
+- Legitimate batch files with timed prompts
+level: low

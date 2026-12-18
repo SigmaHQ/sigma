@@ -1,0 +1,36 @@
+title: PuTTY Suite Tool Executed From Suspicious Location
+id: 3b5f4ffb-c19c-483b-a846-3175cae38cb3
+status: experimental
+description: Detects the execution of PuTTY, Plink and the PuTTY file transfer tools from a temporary or public directory. Attackers bring these tools to tunnel traffic and to move laterally via SSH.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.command-and-control
+- attack.t1021.004
+- attack.t1572
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+        - \putty.exe
+        - \plink.exe
+        - \pscp.exe
+        - \psftp.exe
+        - \kitty.exe
+    selection_path:
+        Image|contains:
+        - :\Users\Public\
+        - \AppData\Local\Temp\
+        - :\ProgramData\
+        - :\Windows\Temp\
+        - :\Temp\
+        - :\Perflogs\
+    condition: all of selection_*
+falsepositives:
+- Portable use of PuTTY by administrators
+level: medium

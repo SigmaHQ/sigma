@@ -1,0 +1,33 @@
+title: Cron Configuration Files Accessed With Audited Permission
+id: 07eebdec-e9f1-401d-ad15-951267e8bbfe
+status: experimental
+description: Detects PATH records for cron directories and files. With the usual audit watches for write and attribute changes this means that a cron job was created or modified.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.execution
+- attack.privilege-escalation
+- attack.t1053.003
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: PATH
+        name|startswith:
+        - /etc/cron.d
+        - /etc/cron.daily
+        - /etc/cron.hourly
+        - /etc/cron.weekly
+        - /etc/cron.monthly
+        - /etc/crontab
+        - /var/spool/cron
+        - /etc/anacrontab
+    condition: selection
+falsepositives:
+- Package installations
+- Administrators that maintain cron jobs
+level: low

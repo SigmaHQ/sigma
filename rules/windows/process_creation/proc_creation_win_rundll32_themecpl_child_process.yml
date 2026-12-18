@@ -1,0 +1,31 @@
+title: Child Process Of Rundll32 Opening A Theme File
+id: 60bfacc7-d3fc-4a21-9412-92bfdcca9e36
+status: experimental
+description: Detects child processes of rundll32.exe that was started to open a Windows theme file (themecpl.dll,OpenThemeAction). Opening a theme doesn't spawn other processes, so this can indicate the exploitation of a theme file vulnerability or the abuse of a theme file for code execution.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1218.011
+- attack.t1204.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: \rundll32.exe
+        ParentCommandLine|contains|all:
+        - themecpl.dll
+        - OpenThemeAction
+    filter_optional_ui:
+        Image|endswith:
+        - \SystemSettings.exe
+        - \explorer.exe
+        - \WerFault.exe
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+- Unknown
+level: high

@@ -1,0 +1,27 @@
+title: AD Object ACL Written With Explicit Full Control For Non-Default Principal
+id: 96149bde-1c2a-4038-986a-131a286a3c6f
+status: experimental
+description: Detects that the security descriptor of a directory object is written with an explicit, not inherited access control entry that grants full control to a principal that is not one of the well known groups. Attackers add such entries to users, groups and other objects to persist or to prepare a takeover of the object.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.defense-impairment
+- attack.privilege-escalation
+- attack.t1222.001
+- attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        AttributeLDAPDisplayName: nTSecurityDescriptor
+        OperationType: '%%14674'
+        AttributeValue|re: \(A;(?:CI)?;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;(?:S-1-5-21-[\d-]+-\d{4,}|[^;()\\]+\\[^;()]+)\)
+    condition: selection
+falsepositives:
+- Intended delegation of full control by administrators
+level: medium

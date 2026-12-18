@@ -1,0 +1,22 @@
+title: Cisco Secure Endpoint Tampering Via Sfc.EXE
+id: b696cc63-38eb-45b4-b80c-3b26045f00c4
+status: experimental
+description: Detects the usage of the sfc.exe tool of Cisco Secure Endpoint (AMP) to stop or uninstall the Immunet protection service or to unblock a file.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \sfc.exe
+        CommandLine|re: (?i)\s-(?:k|u|unblock)(?:\s|$)
+    condition: selection
+falsepositives:
+- Administrators maintaining Cisco Secure Endpoint
+level: high

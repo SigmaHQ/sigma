@@ -1,0 +1,28 @@
+title: Symbolic Link Evaluation Changed Via Fsutil
+id: 7a910f79-0f36-42a2-92de-fb8bc5fa121f
+status: experimental
+description: Detects the usage of fsutil to change the symbolic link evaluation behavior. Ransomware enables remote to local and remote to remote symlink evaluation to follow links and reach more files for encryption.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1222.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \fsutil.exe
+    - OriginalFileName: fsutil.exe
+    selection_cli:
+        CommandLine|contains|all:
+        - behavior
+        - set
+        - SymlinkEvaluation
+    condition: all of selection_*
+falsepositives:
+- Rare administrative changes
+level: medium

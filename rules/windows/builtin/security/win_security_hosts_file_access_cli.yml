@@ -1,0 +1,36 @@
+title: Hosts File Accessed By Command Line Tool Or Editor
+id: 97e3d5a0-df85-4965-9bcf-1df6c8dd0327
+status: experimental
+description: Detects audited access to the hosts file by command line interpreters, script hosts and editors. Malware modifies the hosts file to block the update servers of security products or to redirect domains.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.impact
+- attack.t1012
+- attack.t1565.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|endswith: \drivers\etc\hosts
+        ProcessName|endswith:
+        - \powershell.exe
+        - \pwsh.exe
+        - \cmd.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+        - \notepad.exe
+        - \notepad++.exe
+        - \python.exe
+        - \findstr.exe
+        - \attrib.exe
+    condition: selection
+falsepositives:
+- Administrators editing the hosts file
+level: low

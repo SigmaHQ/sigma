@@ -1,0 +1,27 @@
+title: Successful Sign-Ins Of One User From Multiple Source IP Addresses
+id: dd952cc5-90d7-465e-99b0-67053b42f335
+status: experimental
+description: Detects successful sign-ins of one user from two or more source IP addresses within five minutes, which can indicate a stolen session token or a guessed password that is used in parallel to the legitimate user. Users with several devices in different networks trigger this rule as well.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.credential-access
+- attack.t1185
+- attack.t1539
+- attack.t1110.001
+correlation:
+    type: value_count
+    rules:
+    - azure_signin_user_multiple_source_ips_base
+    group-by:
+    - properties.userPrincipalName
+    timespan: 5m
+    condition:
+        field: properties.ipAddress
+        gte: 2
+falsepositives:
+- Normal usage
+level: low

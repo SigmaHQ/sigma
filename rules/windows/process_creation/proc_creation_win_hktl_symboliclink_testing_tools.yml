@@ -1,0 +1,37 @@
+title: HackTool - Symboliclink-Testing-Tools Execution
+id: 0d3abc11-5b80-40b5-9fd9-d6406519605b
+status: experimental
+description: Detects the execution of binaries of the symboliclink-testing-tools of Google Project Zero by their default names. The tools create opportunistic locks, mount points and object manager symbolic links and are used to exploit file system race conditions for privilege escalation.
+references:
+- https://github.com/googleprojectzero/symboliclink-testing-tools
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1068
+- attack.t1222
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+        - \SetOpLock.exe
+        - \BaitAndSwitch.exe
+        - \CreateSymlink.exe
+        - \CreateMountPoint.exe
+        - \CreateDosDeviceSymlink.exe
+        - \CreateNativeSymlink.exe
+        - \CreateObjectDirectory.exe
+        - \CreateRegSymlink.exe
+        - \DeleteMountPoint.exe
+        - \DumpReparsePoint.exe
+        - \NativeSymlink.exe
+        - \SetShortName.exe
+        - \CreateNtfsSymlink.exe
+    condition: selection
+falsepositives:
+- Security research
+level: high

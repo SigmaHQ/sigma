@@ -1,0 +1,22 @@
+title: Splunk Secure Gateway KV Store Client State Change Through GET
+id: 1dde4cd2-c33b-497c-8ea6-6b3c3e0ad68c
+status: experimental
+description: Detects GET requests to the kvstore_client endpoint of Splunk Secure Gateway that carry a write or delete method as parameter. This is the pattern of the cross site request forgery against this endpoint.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-method: GET
+        cs-uri-query|contains: /ssg/kvstore_client
+        cs-uri-query|re: method=(post|delete)
+    condition: selection
+falsepositives:
+- Unknown
+level: medium

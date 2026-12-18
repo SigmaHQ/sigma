@@ -1,0 +1,28 @@
+title: MFA Method Registered Or Changed For User
+id: f4dc10bf-2526-4841-aa17-963a9b82d57e
+status: experimental
+description: Detects the registration of security info or a change of the strong authentication methods of a user. An attacker who took over an account registers an own MFA method to keep access.
+references:
+- https://github.com/splunk/attack_data
+author: sigma-coverage project (AI-assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.credential-access
+- attack.t1098.005
+- attack.t1556.006
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection_registered:
+        operationName: User registered security info
+    selection_update:
+        operationName: Update user
+        properties.targetResources|contains: StrongAuthenticationMethod
+    condition: 1 of selection_*
+falsepositives:
+- Users enrolling or changing their MFA method
+level: low
