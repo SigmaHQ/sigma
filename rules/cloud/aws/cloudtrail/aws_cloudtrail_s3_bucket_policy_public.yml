@@ -39,10 +39,11 @@ detection:
             - public-read
             - public-read-write
             - authenticated-read
-    filter_failed:
+    filter_main_failed:
         errorCode|exists: true
-    condition: (selection_policy or selection_policy_aws or selection_policy_string or selection_acl) and not filter_failed
+    condition: 1 of selection_* and not 1 of filter_main_*
 falsepositives:
+    - Bucket policies using Allow + Principal "*" constrained by a Condition block (e.g., aws:PrincipalOrgID, aws:SourceAccount, or aws:SourceVpc) for internal-only access
     - Intentionally public static website buckets
     - Break-glass access to a public dataset
 level: high
