@@ -1,0 +1,31 @@
+title: AWS CloudShell Environment Created
+id: 0dda4b63-2d4f-404b-8046-748e69739cd6
+status: experimental
+description: |
+    Detects the creation of an AWS CloudShell environment. CloudShell creates an environment the
+    first time a principal opens it in a Region, and again after the environment was deleted, so
+    this event is much rarer than CreateSession, which is logged on every connection.
+    An adversary with console access can use CloudShell to run AWS CLI commands without any local
+    tooling. The commands use the credentials of the console session, so CloudTrail records them
+    with console session markers and an AWS-owned source IP address.
+references:
+    - https://docs.aws.amazon.com/cloudshell/latest/userguide/logging-and-monitoring.html
+    - https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1059.009.html
+    - https://permiso.io/blog/lucr-3-scattered-spider-getting-saas-y-in-the-cloud
+author: Muhammad Yuga Nugraha
+date: 2026-11-22
+tags:
+    - attack.execution
+    - attack.t1059.009
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'cloudshell.amazonaws.com'
+        eventName: 'CreateEnvironment'
+    condition: selection
+falsepositives:
+    - Administrators and developers using AWS CloudShell for the first time in a Region.
+    - In environments where CloudShell is an approved tool, tune this rule to the principals that are expected to use it.
+level: low

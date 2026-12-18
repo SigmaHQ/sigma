@@ -1,0 +1,34 @@
+title: AWS CloudShell File Transfer
+id: ffa42ddf-bc30-45ef-bec9-4717dc7c791c
+status: experimental
+description: |
+    Detects requests for the pre-signed URLs that AWS CloudShell uses to upload and download
+    files through its web interface. An adversary who has access to the AWS Management Console
+    can use them to stage tooling in CloudShell or to retrieve collected data from it. The file
+    path is recorded in the request parameters. Both calls are read-only management events, so a
+    trail that only records write events will not capture them.
+    Files copied from inside CloudShell with the AWS CLI, for example with "aws s3 cp", do not
+    generate these events. Those calls show up as regular API activity with "exec-env/CloudShell"
+    in the user agent.
+references:
+    - https://docs.aws.amazon.com/cloudshell/latest/userguide/logging-and-monitoring.html
+author: Muhammad Yuga Nugraha
+date: 2026-11-22
+tags:
+    - attack.command-and-control
+    - attack.exfiltration
+    - attack.t1105
+    - attack.t1567
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'cloudshell.amazonaws.com'
+        eventName:
+            - 'GetFileUploadUrls'
+            - 'GetFileDownloadUrls'
+    condition: selection
+falsepositives:
+    - Legitimate file transfers performed by users of AWS CloudShell.
+level: medium
