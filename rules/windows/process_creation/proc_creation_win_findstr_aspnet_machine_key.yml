@@ -1,0 +1,38 @@
+title: Findstr Search For ASP.NET Machine Key Values
+id: e791ad37-745d-4b57-ad13-8dc51dba6f3a
+status: experimental
+description: |
+    Detects "find.exe" or "findstr.exe" searching for ASP.NET machine-key material by its
+    configuration attribute names (decryptionKey, machineKey, validationKey). Attackers use
+    this to pull the ViewState signing and encryption keys out of web.config, machine.config,
+    or other configuration files. Observed during NemesIIS (CVE-2026-142748) post-exploitation,
+    but the behavior applies to any attack targeting ASP.NET machine keys.
+references:
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\find.exe'
+              - '\findstr.exe'
+        - OriginalFileName:
+              - 'FIND.EXE'
+              - 'FINDSTR.EXE'
+    selection_cli:
+        CommandLine|contains:
+            - 'decryptionKey'
+            - 'machineKey'
+            - 'validationKey'
+    condition: all of selection_*
+falsepositives:
+    - Administrators or developers troubleshooting ASP.NET machine-key configuration
+level: medium

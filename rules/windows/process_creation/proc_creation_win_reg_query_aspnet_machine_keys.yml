@@ -1,0 +1,31 @@
+title: Reg.EXE Query Of ASP.NET Machine Keys
+id: befd95a2-05ca-43c5-8844-8acb247867b3
+status: experimental
+description: |
+    Detects "reg.exe" querying the ASP.NET registry locations that hold the machine
+    validation and decryption keys (the auto-generated AutoGenKeys values). Reading these
+    keys discloses the ViewState signing and encryption material that enables ViewState
+    deserialization attacks. Observed during NemesIIS (CVE-2026-142748) post-exploitation,
+    but the behavior applies to any attack targeting ASP.NET machine keys.
+references:
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\reg.exe'
+        - OriginalFileName: 'reg.exe'
+    selection_cli:
+        CommandLine|contains: '\Microsoft\ASP.NET'
+    condition: all of selection_*
+falsepositives:
+    - An administrator or diagnostic tooling inspecting ASP.NET machine-key configuration
+level: medium
