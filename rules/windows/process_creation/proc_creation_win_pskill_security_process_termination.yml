@@ -1,0 +1,44 @@
+title: Security Software Termination Via PsKill
+id: 130f6033-d9db-4df8-81c3-8eda43f05f0d
+status: experimental
+description: |
+    Detects Sysinternals PsKill invocations with command-line arguments referencing security software.
+    INC ransomware operators were observed using PsKill against endpoint defenses. A match does not establish that a process was terminated.
+references:
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/pskill
+    - https://www.acronis.com/en/tru/posts/from-emerging-threat-to-top-tier-ransomware-as-a-service-the-evolution-of-inc-ransomware/
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\pskill.exe'
+              - '\pskill64.exe'
+        - OriginalFileName: 'pskill.exe'
+    selection_target:
+        CommandLine|contains:
+            - 'MsMpEng'
+            - 'MsSense'
+            - 'SenseIR'
+            - 'CSFalcon'
+            - 'CSAgent'
+            - 'SentinelAgent'
+            - 'SentinelOne'
+            - 'CylanceSvc'
+            - 'xagt'
+            - 'Sophos'
+            - 'CarbonBlack'
+            - 'MBAMService'
+            - 'WinDefend'
+            - 'SecurityHealthService'
+            - 'Defender'
+    condition: all of selection_*
+falsepositives:
+    - Unlikely
+level: high
