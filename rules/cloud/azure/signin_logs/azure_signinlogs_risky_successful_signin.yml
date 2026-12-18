@@ -1,0 +1,36 @@
+title: Successful Azure Sign-In With Elevated Risk
+id: 4ff8e396-bc5a-4f66-8961-fec8722abc47
+status: experimental
+description: |
+    Detects a successful Azure sign-in that the identity provider scored at
+    medium or high risk during sign-in. Elevated-risk success can indicate
+    valid-account use with stolen credentials or a replayed session after
+    credential and mailbox theft. Correlate with impossible travel, new
+    device, and token replay signals in the local identity platform.
+references:
+    - https://www.reuters.com/legal/government/us-space-energy-patent-agencies-hit-by-new-ai-hacking-wave-data-shows-2026-12-14/
+author: Eric Hoffman (BREACHPOINT)
+date: 2026-12-14
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection_success:
+        ResultType: 0
+    selection_risk:
+        RiskLevelDuringSignIn:
+            - 'medium'
+            - 'high'
+    condition: selection_success and selection_risk
+falsepositives:
+    - Legitimate travel or VPN and proxy use that raises sign-in risk
+    - Identity provider risk scoring changes during rollout
+level: high
+tags:
+    - attack.privilege-escalation
+    - attack.lateral-movement
+    - attack.stealth
+    - attack.persistence
+    - attack.initial-access
+    - attack.t1078
+    - attack.t1550.004

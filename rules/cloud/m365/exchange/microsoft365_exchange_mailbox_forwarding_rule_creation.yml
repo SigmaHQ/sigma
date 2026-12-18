@@ -1,0 +1,32 @@
+title: Mailbox Forwarding Rule Or Delegate Permission Creation
+id: 8274cf71-70b7-4913-8458-22648f3566f7
+status: experimental
+description: |
+    Detects Exchange audit operations that create inbox rules, change mailbox
+    forwarding settings, or add mailbox delegate permissions. Attackers use
+    forwarding rules and delegates to keep reading mail after credential or
+    session theft. Review actor, target mailbox, and destination before
+    treating a match as malicious; raise priority when the change follows a
+    web server or identity compromise.
+references:
+    - https://www.reuters.com/legal/government/us-space-energy-patent-agencies-hit-by-new-ai-hacking-wave-data-shows-2026-12-14/
+author: Eric Hoffman (BREACHPOINT)
+date: 2026-12-14
+logsource:
+    product: m365
+    service: exchange
+detection:
+    selection:
+        Operation:
+            - 'New-InboxRule'
+            - 'Set-Mailbox'
+            - 'Add-MailboxPermission'
+    condition: selection
+falsepositives:
+    - Legitimate mailbox administration and user-created inbox rules
+    - Help desk delegate changes made through approved tickets
+level: medium
+tags:
+    - attack.collection
+    - attack.persistence
+    - attack.t1114.003
