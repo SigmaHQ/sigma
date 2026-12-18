@@ -1,0 +1,55 @@
+title: Potential Container Escape Preparation Via Privileged Container Run
+id: d4375fee-b256-4493-971a-e5b1ba09cd7c
+status: experimental
+description: |
+    Detects "docker", "podman" or "nerdctl" starting a container with options that remove the isolation from the host: the "--privileged" flag, the host PID namespace, a bind mount of the host root filesystem or of the container engine socket, dangerous capabilities such as SYS_ADMIN, or disabled AppArmor and seccomp profiles.
+    A container started this way can mount the host disk, enter the host namespaces or control the container engine, which gives the attacker root on the host.
+    Such containers are also started legitimately by CI runners and monitoring agents, so the rule is meant for tuning per environment.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/517da55ea71bf17295a5efa7c93a4beee2bb4099/atomics/T1611/T1611.md
+    - https://blog.trailofbits.com/2019/07/19/understanding-docker-container-escapes/
+    - https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+author: zerotracedev
+date: 2026-12-14
+tags:
+    - attack.privilege-escalation
+    - attack.execution
+    - attack.t1611
+    - attack.t1610
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/docker'
+            - '/podman'
+            - '/nerdctl'
+    selection_cmd:
+        CommandLine|contains:
+            - ' run '
+            - ' create '
+    selection_isolation:
+        CommandLine|contains:
+            - '--privileged'
+            - '--pid=host'
+            - '--pid host'
+            - '/var/run/docker.sock'
+            - '/run/docker.sock'
+            - '/run/podman/podman.sock'
+            - '/run/containerd/containerd.sock'
+            - '--cap-add=SYS_ADMIN'
+            - '--cap-add SYS_ADMIN'
+            - '--cap-add=ALL'
+            - '--cap-add ALL'
+            - '-v /:/'
+            - '--volume /:/'
+            - '--volume=/:/'
+            - 'apparmor=unconfined'
+            - 'seccomp=unconfined'
+    condition: all of selection_*
+falsepositives:
+    - CI/CD runners that build images inside containers (Docker-in-Docker)
+    - Monitoring, logging and security agents that need host access, for example cAdvisor or node exporters
+    - Administrators debugging a node
+level: medium
