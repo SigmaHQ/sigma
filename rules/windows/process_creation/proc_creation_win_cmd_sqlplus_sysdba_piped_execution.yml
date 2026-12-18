@@ -1,0 +1,31 @@
+title: Silent Oracle SQL*Plus Execution As SYSDBA Via Cmd Pipe
+id: 8e049154-cc08-4188-9d06-f5239323db67
+status: test
+description: |
+    Detects cmd.exe piping input into Oracle SQL*Plus with OS-authenticated SYSDBA privileges ("/ as sysdba").
+    This allows SQL statements to be executed silently with the highest database privileges and without a password prompt.
+    This technique was used by the 2016 Bangladesh Bank SWIFT toolkit (evtdiag.exe) to delete and alter transaction records.
+references:
+    - https://baesystemsai.blogspot.com/2016/04/two-bytes-to-951m.html
+    - https://github.com/Hazem-Akkouh/sentry-bbm-detection/blob/main/SENTRY01.md
+author: Hazem Akkouh
+date: 2026-12-18
+tags:
+    - attack.execution
+    - attack.t1059.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\cmd.exe'
+        - OriginalFileName: 'Cmd.Exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'echo'
+            - 'sqlplus'
+            - 'as sysdba'
+    condition: all of selection_*
+falsepositives:
+    - Scheduled database maintenance or backup scripts run by DBAs. Exclude known service accounts.
+level: medium
