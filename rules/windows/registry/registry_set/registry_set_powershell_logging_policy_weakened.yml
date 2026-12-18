@@ -1,0 +1,65 @@
+title: PowerShell Logging Policy Weakened Via Invalid Registry Value Or Redirect
+id: 8c8775f4-dc92-4519-b85a-c4c80a97149c
+related:
+    - id: fecfd1a1-cc78-4313-a1ea-2ee2e8ec27a7
+      type: similar
+status: experimental
+description: |
+    Detects writes to the PowerShell logging policy values (script block, invocation, module and transcription logging) that PowerShell will not read as a valid setting, and changes to the PowerShell 7 policy redirect switch.
+    PowerShell 7 accepts only DWord 1 or 0 for these settings. Any other type or number is treated as not configured, which turns the setting off (script block logging drops to suspicious-only) while the value still looks like 1.
+    Windows PowerShell 5.1 reads the value's text: "1" enables, "0" disables, anything else is treated as not configured. String "0" is a full off that a DWord 0 check does not see.
+    A non-zero DWord UseWindowsPowerShellPolicySetting in a PowerShell 7 logging policy key makes PowerShell 7 read the Windows PowerShell key instead, where values such as String "1" are valid for 5.1 but are ignored by PowerShell 7. Non-DWord types there stop PowerShell 7 from starting.
+    A String value reading "DWORD (0x00000001)" looks identical to a real DWord 1 in this telemetry and is not detected.
+references:
+    - https://github.com/PowerShell/PowerShell/blob/5fe72b3dfa98de0512497e1f4e4d8aaba99ecd59/src/System.Management.Automation/engine/Utils.cs#L884-L897
+    - https://github.com/PowerShell/PowerShell/blob/5fe72b3dfa98de0512497e1f4e4d8aaba99ecd59/src/System.Management.Automation/engine/Utils.cs#L960-L978
+    - https://github.com/PowerShell/PowerShell/blob/5fe72b3dfa98de0512497e1f4e4d8aaba99ecd59/src/System.Management.Automation/engine/runtime/CompiledScriptBlock.cs#L1429-L1439
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows
+    - https://devblogs.microsoft.com/powershell/powershell-the-blue-team/
+author: MadMonks369
+date: 2026-11-29
+modified: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.defense-impairment
+    - attack.t1685.001
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_setting:
+        TargetObject|endswith:
+            - '\ScriptBlockLogging\EnableScriptBlockLogging'
+            - '\ScriptBlockLogging\EnableScriptBlockInvocationLogging'
+            - '\ModuleLogging\EnableModuleLogging'
+            - '\Transcription\EnableTranscripting'
+            - '\Transcription\EnableInvocationHeader'
+    selection_pwsh7:
+        TargetObject|contains: '\Policies\Microsoft\PowerShellCore\'
+    selection_pwsh5:
+        TargetObject|contains: '\Policies\Microsoft\Windows\PowerShell\'
+    filter_main_pwsh7_valid:
+        Details:
+            - 'DWORD (0x00000000)'
+            - 'DWORD (0x00000001)'
+    filter_main_pwsh5_valid:
+        Details:
+            - 'DWORD (0x00000000)'
+            - 'DWORD (0x00000001)'
+            - 'QWORD (0x00000000-0x00000001)'
+            - 1
+    selection_redirect:
+        TargetObject|contains: '\Policies\Microsoft\PowerShellCore\'
+        TargetObject|endswith:
+            - '\ScriptBlockLogging\UseWindowsPowerShellPolicySetting'
+            - '\ModuleLogging\UseWindowsPowerShellPolicySetting'
+            - '\Transcription\UseWindowsPowerShellPolicySetting'
+    filter_main_redirect_off:
+        Details: 'DWORD (0x00000000)'
+    condition: (selection_setting and selection_pwsh7 and not filter_main_pwsh7_valid) or (selection_setting and selection_pwsh5 and not filter_main_pwsh5_valid) or (selection_redirect and not filter_main_redirect_off)
+falsepositives:
+    - The about_Logging_Windows example sets EnableScriptBlockLogging as String '1', which PowerShell 7 does not read.
+    - Administrators enabling "Use Windows PowerShell Policy setting" in the PowerShell 7 Group Policy templates.
+level: high
+regression_tests_path: regression_data/rules/windows/registry/registry_set/registry_set_powershell_logging_policy_weakened/info.yml
