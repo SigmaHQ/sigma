@@ -1,0 +1,28 @@
+title: Potential DLL Sideloading Via Xunlei Browser Support Module (sccs.exe)
+id: 3c8e51b4-4a29-4f7c-81d3-9a6e0f524c18
+status: experimental
+description: Detects DLL sideloading of libpng13.dll via the signed Xunlei Browser Support Module executable (sccs.exe) from non-standard directories, as observed in trojanized installer campaigns delivering FatalRAT.
+references:
+    - https://www.welivesecurity.com/2023/02/16/these-arent-apps-youre-looking-for-fake-installers/
+author: Simpleend2003
+date: 2026-12-18
+tags:
+    - attack.defense-evasion
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1574.001
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\sccs.exe'
+        ImageLoaded|endswith: '\libpng13.dll'
+    filter_main_legit_install:
+        ImageLoaded|startswith:
+            - 'C:\Program Files\Thunder Network\'
+            - 'C:\Program Files (x86)\Thunder Network\'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Legitimate Xunlei / Thunder Network installations located outside standard Program Files directories.
+level: high
