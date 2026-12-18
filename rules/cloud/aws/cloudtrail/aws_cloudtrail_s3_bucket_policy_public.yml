@@ -1,0 +1,48 @@
+title: AWS S3 Bucket Policy Allows Public Principal
+id: 5ae66a47-9893-4f81-8681-be6547ecfa42
+status: experimental
+description: |
+    Detects an S3 bucket policy that allows a public principal (Principal "*",
+    Principal.AWS "*", or an AWS array containing "*"). The rule requires
+    Effect: Allow and ignores failed API calls, so a Deny statement used for
+    TLS enforcement is not an alert.
+references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+author: Nguyen Duc
+date: 2026-12-18
+tags:
+    - attack.collection
+    - attack.t1530
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_policy:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketPolicy
+        requestParameters.bucketPolicy.Statement.Effect: Allow
+        requestParameters.bucketPolicy.Statement.Principal|re: '^\*$'
+    selection_policy_aws:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketPolicy
+        requestParameters.bucketPolicy.Statement.Effect: Allow
+        requestParameters.bucketPolicy.Statement.Principal.AWS|re: '^\*$'
+    selection_policy_string:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketPolicy
+        requestParameters.bucketPolicy|contains: '"Allow"'
+        requestParameters.bucketPolicy|re: '"Principal"\s*:\s*("\*"|\{\s*"AWS"\s*:\s*("\*"|\[[^\]]*"\*"[^\]]*\]))'
+    selection_acl:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketAcl
+        requestParameters.x-amz-acl:
+            - public-read
+            - public-read-write
+            - authenticated-read
+    filter_failed:
+        errorCode|exists: true
+    condition: (selection_policy or selection_policy_aws or selection_policy_string or selection_acl) and not filter_failed
+falsepositives:
+    - Intentionally public static website buckets
+    - Break-glass access to a public dataset
+level: high
