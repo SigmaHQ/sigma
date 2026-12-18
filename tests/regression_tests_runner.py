@@ -381,7 +381,7 @@ def run_json_checker(
         print(f"  Error running json_checker: {e.stderr or e}")
         return False, ""
 
-    match_lines = [ln for ln in result.stdout.splitlines() if ln.endswith("MATCH")]
+    match_lines = [ln for ln in result.stdout.splitlines() if ln == "MATCH" or ln.endswith(": MATCH")]
     match_count = len(match_lines)
     all_output = "\n    ".join(match_lines)
 
