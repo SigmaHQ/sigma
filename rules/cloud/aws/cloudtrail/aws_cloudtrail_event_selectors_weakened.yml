@@ -1,0 +1,49 @@
+title: AWS CloudTrail Event Selectors Weakened
+id: 4311ca61-2d51-4fdb-b91f-1d3ee14d5c59
+status: experimental
+description: |
+    Detects PutEventSelectors that disables management events, restricts the
+    trail to read-only events, or excludes management event sources via basic
+    eventSelectors or advancedEventSelectors. These changes reduce CloudTrail
+    detection coverage and are consistent with defense impairment. Note:
+    advancedEventSelectors clauses can cross-match across fieldSelectors objects,
+    and omitting a Management selector altogether cannot be reliably expressed in
+    Sigma.
+references:
+    - https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_PutEventSelectors.html
+author: Nguyen Duc
+date: 2026-12-18
+tags:
+    - attack.defense-impairment
+    - attack.t1685.002
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: cloudtrail.amazonaws.com
+        eventName: PutEventSelectors
+    selection_no_management:
+        requestParameters.eventSelectors.IncludeManagementEvents: false
+    selection_read_only:
+        requestParameters.eventSelectors.ReadWriteType: ReadOnly
+    selection_basic_exclude_sources:
+        requestParameters.eventSelectors.ExcludeManagementEventSources:
+            - kms.amazonaws.com
+            - rdsdata.amazonaws.com
+    selection_adv_readonly:
+        requestParameters.advancedEventSelectors.fieldSelectors.field: readOnly
+        requestParameters.advancedEventSelectors.fieldSelectors.equals: 'true'
+    selection_adv_exclude_source:
+        requestParameters.advancedEventSelectors.fieldSelectors.field: eventSource
+        requestParameters.advancedEventSelectors.fieldSelectors.notEquals|exists: true
+    filter_failed:
+        errorCode|exists: true
+    condition: >-
+        selection and (selection_no_management or selection_read_only or
+        selection_basic_exclude_sources or selection_adv_readonly or
+        selection_adv_exclude_source) and not filter_failed
+falsepositives:
+    - Approved trail redesign that intentionally narrows a non-production trail
+    - Temporary troubleshooting with a documented change ticket
+level: medium
