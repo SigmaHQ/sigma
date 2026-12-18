@@ -1,0 +1,43 @@
+name: ICS firewall EQL regression
+
+on:
+  pull_request:
+    paths:
+      - 'rules/network/firewall/net_firewall_ics_port_allowed_from_public_ip.yml'
+      - 'regression_data/rules/network/firewall/net_firewall_ics_port_allowed_from_public_ip/**'
+      - '.github/workflows/ics-firewall-eql.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5@sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: 'false'
+          xpack.ml.enabled: 'false'
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+        ports:
+          - '127.0.0.1:9200:9200'
+        options: >-
+          --health-cmd "curl -fsS http://localhost:9200/_cluster/health"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+      - name: Test ingest mapping and generated EQL
+        working-directory: regression_data/rules/network/firewall/net_firewall_ics_port_allowed_from_public_ip
+        run: |
+          python -m pip install pysigma==1.5.1 pysigma-backend-elasticsearch==2.1.1
+          python test_reference_mapping.py
+          python test_eql_ports.py

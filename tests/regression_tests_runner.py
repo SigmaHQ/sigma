@@ -101,6 +101,7 @@ def load_info_yaml(
                     "name": test.get("name", "Unnamed Test"),
                     "provider": test.get("provider", ""),
                     "match_count": test.get("match_count"),
+                    "expected_match_field": test.get("expected_match_field"),
                     "pipelines": pipelines,
                     "filters": filters,
                 }
@@ -381,11 +382,49 @@ def run_json_checker(
         print(f"  Error running json_checker: {e.stderr or e}")
         return False, ""
 
-    match_lines = [ln for ln in result.stdout.splitlines() if ln.endswith("MATCH")]
+    lines = result.stdout.splitlines()
+    statuses = []
+    for index, line in enumerate(lines):
+        prefix = "" if test_type == "json" else f"Line {index}: "
+        if line not in (prefix + "MATCH", prefix + "NO-MATCH"):
+            print(f"  Error: {rule_id}: unexpected matcher output on event {index}: {line!r}")
+            return False, result.stdout
+        statuses.append(line == prefix + "MATCH")
+    if not statuses or (test_type == "json" and len(statuses) != 1):
+        print(f"  Error: {rule_id}: unexpected number of matcher results: {len(statuses)}")
+        return False, result.stdout
+
+    match_lines = [line for line, matched in zip(lines, statuses) if matched]
     match_count = len(match_lines)
     all_output = "\n    ".join(match_lines)
 
     expected_count = test_data.get("match_count")
+    expectation = test_data.get("expected_match_field")
+    if expectation is not None:
+        if not isinstance(expectation, str) or not expectation:
+            print(f"  Error: {rule_id}: expected_match_field must name a field")
+            return False, all_output
+        try:
+            with open(test_data["path"], encoding="utf-8") as stream:
+                events = [json.load(stream)] if test_type == "json" else [json.loads(line) for line in stream]
+        except (OSError, ValueError) as error:
+            print(f"  Error: {rule_id}: cannot read expected matches: {error}")
+            return False, all_output
+        if len(events) != len(statuses):
+            print(f"  Error: {rule_id}: got {len(statuses)} results for {len(events)} events")
+            return False, all_output
+        for index, (event, matched) in enumerate(zip(events, statuses)):
+            expected = event.get(expectation) if isinstance(event, dict) else None
+            if type(expected) is not bool:
+                print(f"  Error: {rule_id}: event {index} lacks a Boolean expectation in {expectation!r}")
+                return False, all_output
+            if matched != expected:
+                print(f"  Error: {rule_id}: event {index}: expected match={expected}, got {matched}")
+                return False, all_output
+        if expected_count is not None and expected_count != match_count:
+            print(f"  Error: {rule_id}: expected {expected_count} matches, got {match_count}")
+            return False, all_output
+        return True, all_output
     if expected_count is not None:
         if match_count < expected_count:
             print(
