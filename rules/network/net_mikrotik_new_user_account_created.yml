@@ -1,0 +1,26 @@
+title: MikroTik RouterOS New User Account Created
+id: 04d7493e-37e9-4f68-bdeb-2c1b10057530
+status: experimental
+description: Detects the creation of a new user account on a MikroTik RouterOS device. Attackers who compromise a router routinely add their own privileged account for persistence, as observed in the MikroTrick campaign, where a highly privileged account named "ops" was created on compromised devices.
+references:
+    - https://cert.pl/en/posts/2026/09/vulnerabilities-in-mikrotik-routeros-actively-exploited/
+    - https://help.mikrotik.com/docs/spaces/ROS/pages/328094/Log
+author: OriolesMagic333
+date: 2026-10-31
+modified: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    product: mikrotik
+detection:
+    selection_user:
+        message|contains: "user "
+    selection_added:
+        message|contains: " added by "
+    filter_group:
+        message|contains: "user group "
+    condition: selection_user and selection_added and not filter_group
+falsepositives:
+    - An administrator can create user accounts for legitimate purposes. Investigate the account details to determine if it is authorized.
+level: medium
