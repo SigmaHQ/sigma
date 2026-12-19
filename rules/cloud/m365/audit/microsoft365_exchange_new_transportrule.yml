@@ -1,0 +1,36 @@
+title: M365 Exchange Transport Rule Created
+id: a06a2b1b-478b-4907-9586-f705bb7c7524
+status: experimental
+description: |
+    Detects creation of an Exchange transport (mail flow) rule in Microsoft 365
+    (New-TransportRule in the unified audit log). Transport rules apply to all
+    messages in the organisation, so a single rule can silently copy or redirect
+    every inbound or outbound mail to an attacker-controlled address — the
+    organisation-wide variant of the inbox forwarding rule MITRE describes under
+    T1114.003 (Email Collection: Email Forwarding Rule). This is a classic
+    business-email-compromise persistence and exfiltration move: the attacker
+    creates the rule once and keeps receiving copies long after the initial
+    compromise, without touching any individual mailbox.
+    The rule is deliberately scoped to creation only. Modifying an existing rule
+    (Set-TransportRule) is a separate event and a deliberate follow-up, not
+    folded in here — one operation per rule, matching the repo's convention.
+references:
+    - https://attack.mitre.org/techniques/T1114/003/
+    - https://forestall.io/resources/detection-rules/exchange-mail-flow-rule-or-connector-changed
+author: Haroon Arshad
+date: 2026-11-30
+tags:
+    - attack.collection
+    - attack.t1114.003
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: 'Exchange'
+        Operation: 'New-TransportRule'
+        ResultStatus: 'Succeeded'
+    condition: selection
+falsepositives:
+    - Legitimate transport-rule creation by Exchange admins (compliance journaling, disclaimer or routing rules). Baseline transport-rule changes in the tenant first; a new rule created outside a change window, or by an admin who does not normally manage mail flow, deserves a look.
+level: medium
