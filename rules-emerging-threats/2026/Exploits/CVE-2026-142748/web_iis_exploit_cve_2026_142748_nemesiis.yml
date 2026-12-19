@@ -1,0 +1,54 @@
+title: Successful NemesIIS Exploitation Indicator - WebServer
+id: 23ca72f6-5773-42d0-ac16-d12920403f9e
+status: experimental
+description: |
+    Detects successful exploitation of CVE-2026-142748 (NemesIIS), a critical pre-authentication remote code
+    execution vulnerability in Microsoft IIS. This exploitation typically involves crafting HTTP requests that
+    inject VB.NET code into the server's request handling pipeline, often leveraging path bypass techniques
+    to reach vulnerable handlers.
+references:
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/
+    - https://www.vulncheck.com/blog/cve-2026-142748-nemesiis
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+date: 2026-12-09
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+    - detection.emerging-threats
+logsource:
+    category: webserver
+detection:
+    selection_long_uri:
+        cs-uri-stem|re: '.{260,}'
+        cs-uri-stem|contains:
+            - ':”,1)'   # U+201D right curly quote as logged by IIS (UTF-8 default)
+            - ':",1)'   # ASCII quote — matches logInUTF8=false with %EF%BC%82
+            - '#Const+'
+            - '#Const '
+            - '#Dim+'
+            - '#Dim '
+            - '#EndIf'
+            - '%23Const+'
+            - '%23Const%20'
+            - '%23If+'
+            - '%23If%20'
+            - '%23EndIf'
+    selection_path_bypass:
+        cs-uri-stem|contains:
+            - '/..+/'
+            - '/.../'
+            - '/../'
+            - '/..%20/'
+            - '/..%2520/'
+            - '/..%5c'
+            - "/..\\"
+            - '/%2e%2e/'
+    filter_main_notfound:
+        sc-status: 404
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Unlikely
+level: critical
