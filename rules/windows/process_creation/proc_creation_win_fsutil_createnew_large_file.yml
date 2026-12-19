@@ -1,0 +1,35 @@
+title: Potential Disk Exhaustion From Large File Creation Via Fsutil.EXE
+id: 658d2cdf-e222-44d5-84cc-efbd0821f029
+status: experimental
+description: Detects a large file creation that is over 10GB when the fsutil file createnew command is executed. When an attacker fills too much of a disk, it can stop logs from functioning correctly, allowing the attacker to remain unnoticed and stop defender tools from operating.
+references:
+    - https://lolbas-project.github.io/lolbas/Binaries/Fsutil/
+    - https://twitter.com/0gtweet/status/1720724516324704404
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-file
+    - https://github.com/MSNightmare/BigDiskBuster
+author: Sarvesh Komarraju (@SarveshKomarraju)
+date: 2026-12-15
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\fsutil.exe'
+        - OriginalFileName: 'fsutil.exe'
+    selection_cli:
+        CommandLine|contains: 'createnew'
+    selection_size:
+        CommandLine|re|i:
+            - ' "?\d{11,}"?\s*$'
+            - ' "?0x2[5-9a-f][0-9a-f]{7}"?\s*$'
+            - ' "?0x[3-9a-f][0-9a-f]{8}"?\s*$'
+            - ' "?0x[0-9a-f]{10,}"?\s*$'
+    condition: selection_img and selection_cli and selection_size
+falsepositives:
+    - Admin creation of a test file
+    - Scripts and tools used in a testing environment
+level: high
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_fsutil_createnew_large_file/info.yml
