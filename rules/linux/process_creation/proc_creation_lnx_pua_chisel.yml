@@ -1,0 +1,39 @@
+title: PUA - Chisel Tunneling Tool Execution - Linux
+id: 4cd2d9d7-f4bd-425b-95ab-d788430b418d
+related:
+    - id: 8b0e12da-d3c3-49db-bb4f-256703f380e5
+      type: similar
+status: experimental
+description: |
+    Detects execution of the Chisel tunneling tool on Linux, based on its image name or on characteristic command line arguments when the binary has been renamed.
+    Attackers use Chisel to create tunnels and reverse SOCKS proxies in order to pivot into internal networks.
+references:
+    - https://github.com/jpillora/chisel/
+    - https://arcticwolf.com/resources/blog/lorenz-ransomware-chiseling-in/
+author: Maya Alharbi
+date: 2026-12-18
+tags:
+    - attack.command-and-control
+    - attack.t1090.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/chisel'
+        CommandLine|contains:
+            - ' client'
+            - ' server'
+    selection_renamed_server:
+        CommandLine|contains|all:
+            - ' server '
+            - ' --reverse'
+    selection_renamed_client:
+        CommandLine|contains|all:
+            - ' client '
+            - ' R:'
+    condition: 1 of selection_*
+falsepositives:
+    - Legitimate use of Chisel by administrators or developers
+    - Other tools with similar command line arguments
+level: high
