@@ -14,15 +14,18 @@ description: |
     this event during scheduled maintenance (verifying the Discovery Management role
     group's FullAccess on the DiscoverySearchMailbox system mailbox), so those system
     accounts are filtered out below — the filter values come verbatim from Microsoft's
-    documentation, not from guesswork.
+    documentation, not from guesswork. The audit-log page writes the Exchange Admin API
+    account with a parenthetical suffix
+    (NT SERVICE\MSExchangeAdminApiNetCore(Microsoft.Exchange.AdminApi.NetCore)), so its
+    filter uses a startswith match that covers both the bare and the suffixed form.
 references:
     - https://learn.microsoft.com/en-us/purview/audit-log-activities
     - https://learn.microsoft.com/en-us/powershell/module/exchange/add-mailboxpermission
-    - https://attack.mitre.org/techniques/T1098/002/
 author: Haroon Arshad
 date: 2026-11-26
 tags:
     - attack.persistence
+    - attack.privilege-escalation
     - attack.t1098.002
 logsource:
     product: m365
@@ -35,8 +38,10 @@ detection:
     filter_main_system_accounts:
         UserId:
             - 'NT AUTHORITY\SYSTEM'
-            - 'NT SERVICE\MSExchangeAdminApiNetCore'
             - 'Administrator@apcprd03.prod.outlook.com'
+    filter_main_exchange_admin_api:
+        UserId|startswith:
+            - 'NT SERVICE\MSExchangeAdminApiNetCore'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Legitimate delegate grants by helpdesk or Exchange admins (executive assistants, shared-mailbox access, eDiscovery preparation). Baseline which admins grant FullAccess in the tenant and exclude them by UserId if the volume is high.
