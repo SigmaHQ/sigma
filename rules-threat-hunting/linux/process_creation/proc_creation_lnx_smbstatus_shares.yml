@@ -1,0 +1,25 @@
+title: Network Share Discovery Via Smbstatus
+id: 1a73ba68-3ab7-418e-b8ca-fa07665aa06b
+status: experimental
+description: Detects the use of smbstatus to list Samba shares and connections on a Linux host.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1135/T1135.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.discovery
+    - attack.t1135
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: /smbstatus
+        CommandLine|contains:
+            - --shares
+            - ' -S'
+    condition: selection
+falsepositives:
+    - Samba administrators
+level: low

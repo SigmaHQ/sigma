@@ -1,0 +1,30 @@
+title: SSH Authorized Keys File Written Via Shell Redirection
+id: 700ce56e-76da-4d46-8148-1364a25ebdff
+status: experimental
+description: Detects shells that write to an SSH authorized_keys file using output redirection, which is a common
+    way to add a persistent SSH backdoor key.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1098.004/T1098.004.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.persistence
+    - attack.t1098.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - /bash
+            - /dash
+            - /sh
+            - /zsh
+            - /ksh
+            - /fish
+    selection_cli:
+        CommandLine|re: '>>?\s*\S*/\.ssh/authorized_keys2?\b'
+    condition: all of selection_*
+falsepositives:
+    - Provisioning scripts such as cloud-init or configuration management
+level: medium

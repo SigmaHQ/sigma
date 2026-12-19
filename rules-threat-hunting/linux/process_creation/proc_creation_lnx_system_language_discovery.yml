@@ -1,0 +1,28 @@
+title: System Language Discovery - Linux
+id: 100d394a-64bc-4e1a-bba6-2fee4185e98c
+status: experimental
+description: Detects discovery of the system language via the locale command or by reading locale configuration
+    files. Malware uses this to avoid infecting systems in certain countries.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1614.001/T1614.001.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.discovery
+    - attack.t1614.001
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_locale:
+        Image|endswith: /locale
+        CommandLine|re: ^\S*locale\s*$
+    selection_files:
+        CommandLine|contains:
+            - /etc/locale.conf
+            - /etc/default/locale
+    condition: 1 of selection_*
+falsepositives:
+    - Many legitimate scripts and login shells query the locale
+level: low

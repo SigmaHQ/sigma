@@ -1,0 +1,39 @@
+title: Virtualization Environment Discovery - Linux
+id: 9f83fea8-9fd2-4721-b871-cea9d23bf361
+status: experimental
+description: Detects commands that check whether the system runs inside a virtual machine, such as systemd-detect-virt,
+    dmidecode piped into a filter for hypervisor vendors, or sysctl queries of the hypervisor vendor.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1497.001/T1497.001.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.discovery
+    - attack.stealth
+    - attack.t1497.001
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_detect_virt:
+        Image|endswith: /systemd-detect-virt
+    selection_grep:
+        Image|endswith:
+            - /grep
+            - /egrep
+        CommandLine|contains:
+            - VirtualBox
+            - VMware
+            - Parallels
+            - QEMU
+            - innotek
+    selection_sysctl:
+        Image|endswith: /sysctl
+        CommandLine|contains:
+            - hw.hv_vendor
+            - kern.vm_guest
+    condition: 1 of selection_*
+falsepositives:
+    - Installers and configuration management tools that adapt to the platform
+level: low

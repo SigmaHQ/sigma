@@ -1,0 +1,25 @@
+title: WireGuard Configuration Dump Via CLI
+id: a58d5bf0-522e-4f55-8512-222a462c8528
+status: experimental
+description: Detects 'wg showconf', which prints the full configuration of a WireGuard interface including its private
+    key.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1552.004/T1552.004.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.credential-access
+    - attack.t1552.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains: wg showconf
+    selection_img:
+        Image|endswith: /wg
+        CommandLine|contains: ' showconf'
+    condition: 1 of selection*
+falsepositives:
+    - Administrators backing up WireGuard configuration
+level: medium

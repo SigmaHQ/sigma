@@ -1,0 +1,28 @@
+title: DNS Query With Base64 Encoded Subdomain Via CLI Tool
+id: 8025c813-5d16-47e2-a596-c1b93c49a407
+status: experimental
+description: Detects DNS lookup tools (dig, nslookup, host, drill) that query names containing a long base64 encoded
+    label, which is typical for data exfiltration over DNS.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1048/T1048.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.exfiltration
+    - attack.t1048
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - /dig
+            - /nslookup
+            - /host
+            - /drill
+    selection_b64:
+        CommandLine|re: (?:^|[\s@])[A-Za-z0-9+/]{16,}={1,2}\.[A-Za-z0-9.-]+
+    condition: all of selection_*
+falsepositives:
+    - DNS based services that use encoded names, such as some anti-spam lookups
+level: medium

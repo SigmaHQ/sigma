@@ -1,0 +1,23 @@
+title: Auditd Disabled Via Auditctl
+id: 0dac6964-0f37-40ed-9d94-bb3489a19cde
+status: experimental
+description: Detects the use of 'auditctl -e 0', which disables the Linux audit subsystem and stops kernel audit
+    logging.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.004/T1685.004.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: /auditctl
+        CommandLine|re: \s-e\s*0(\s|$)
+    condition: selection
+falsepositives:
+    - Administrators temporarily disabling auditing
+level: high

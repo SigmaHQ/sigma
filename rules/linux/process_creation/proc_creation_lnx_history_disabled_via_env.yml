@@ -1,0 +1,43 @@
+title: Shell History Disabled Via Environment Variables Or Shell Options
+id: 3a59717f-1d86-44d9-a2d6-ccbe73a4623c
+status: experimental
+description: Detects shell command lines that disable or limit shell history collection, e.g. by setting HISTFILE
+    to /dev/null, HISTSIZE or HISTFILESIZE to 0, HISTCONTROL to ignore commands, unsetting HISTFILE or running 'set
+    +o history'.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1690/T1690.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.003/T1070.003.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1690
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - /bash
+            - /dash
+            - /sh
+            - /zsh
+            - /ksh
+            - /fish
+    selection_cli:
+        CommandLine|contains:
+            - HISTFILE=/dev/null
+            - HISTFILE="/dev/null"
+            - HISTSIZE=0
+            - HISTFILESIZE=0
+            - HISTCONTROL=ignore
+            - HISTCONTROL="ignore
+            - HISTCONTROL=erasedups
+            - HISTCONTROL="erasedups
+            - unset HISTFILE
+            - set +o history
+            - HISTIGNORE=
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts that run with history disabled on purpose
+level: medium

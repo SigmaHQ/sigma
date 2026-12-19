@@ -1,0 +1,33 @@
+title: SysV Init Scripts Enumeration
+id: fa8771c8-2fbe-4806-a660-76c3cc81d80f
+status: experimental
+description: Detects listing of the SysV init script directories /etc/init.d and /etc/rc*.d, which reveals the services
+    configured on a host.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1007/T1007.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.discovery
+    - attack.t1007
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+            - /ls
+            - /find
+        CommandLine|contains:
+            - /etc/init.d
+            - /etc/rc0.d
+            - /etc/rc1.d
+            - /etc/rc2.d
+            - /etc/rc3.d
+            - /etc/rc5.d
+            - /etc/rcS.d
+    condition: selection
+falsepositives:
+    - Administrators
+level: low

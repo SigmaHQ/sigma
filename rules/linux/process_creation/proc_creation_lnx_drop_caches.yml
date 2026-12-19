@@ -1,0 +1,22 @@
+title: Kernel Page Cache Dropped Via drop_caches
+id: c6aee873-6522-4959-b819-3efb3124c2d2
+status: experimental
+description: Detects writes to /proc/sys/vm/drop_caches, which clears the page cache. Attackers use this to remove
+    traces of files from memory that forensic tools could recover.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains: /proc/sys/vm/drop_caches
+    condition: selection
+falsepositives:
+    - Performance testing and benchmarking scripts
+level: low

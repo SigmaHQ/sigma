@@ -1,0 +1,32 @@
+title: Log Or Mail Spool File Overwritten Via Shell Redirection
+id: b42c430c-93e7-42f1-adb5-7eaa49f39354
+status: experimental
+description: Detects shells that overwrite system log files or mail spools using output redirection, e.g. 'echo
+    0> /var/log/secure' or "echo '' > /var/log/messages".
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.006/T1685.006.md
+author: Thomas Patzke
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.stealth
+    - attack.t1685.006
+    - attack.t1070.008
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - /bash
+            - /dash
+            - /sh
+            - /zsh
+            - /ksh
+            - /fish
+    selection_cli:
+        CommandLine|re: (?:^|[^>])>\s*/var/(log|spool/mail|mail)/
+    condition: all of selection_*
+falsepositives:
+    - Log rotation or cleanup scripts
+level: medium
