@@ -1,0 +1,25 @@
+title: Azure Resource Lock Deleted
+id: 49e1ca78-eb03-4f9d-a345-2d9d1020fdd8
+status: experimental
+description: |
+    Detects the deletion of a management lock on an Azure subscription, resource group or resource.
+    While a lock is in place, even an Owner can't delete the resource, so adversaries have to remove it first. Storm-0501 did this before deleting storage accounts and backups.
+references:
+    - https://www.microsoft.com/en-us/security/blog/2025/08/27/storm-0501s-evolving-techniques-lead-to-cloud-based-ransomware/
+    - https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+author: 'Bartosz Siedlikowski @bsiedlikowski'
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName: 'MICROSOFT.AUTHORIZATION/LOCKS/DELETE'
+    condition: selection
+falsepositives:
+    - Administrators temporarily removing a lock for planned maintenance or decommissioning
+    - Infrastructure-as-code pipelines (e.g. Terraform or Bicep) that remove locks when redeploying or tearing down resources
+level: medium
