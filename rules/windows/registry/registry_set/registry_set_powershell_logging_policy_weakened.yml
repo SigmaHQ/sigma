@@ -5,11 +5,13 @@ related:
       type: similar
 status: experimental
 description: |
-    Detects writes to the PowerShell logging policy values (script block, invocation, module and transcription logging) that PowerShell will not read as a valid setting, and changes to the PowerShell 7 policy redirect switch.
-    PowerShell 7 accepts only DWord 1 or 0 for these settings. Any other type or number is treated as not configured, which turns the setting off (script block logging drops to suspicious-only) while the value still looks like 1.
-    Windows PowerShell 5.1 reads the value's text: "1" enables, "0" disables, anything else is treated as not configured. String "0" is a full off that a DWord 0 check does not see.
-    A non-zero DWord UseWindowsPowerShellPolicySetting in a PowerShell 7 logging policy key makes PowerShell 7 read the Windows PowerShell key instead, where values such as String "1" are valid for 5.1 but are ignored by PowerShell 7. Non-DWord types there stop PowerShell 7 from starting.
-    A String value reading "DWORD (0x00000001)" looks identical to a real DWord 1 in this telemetry and is not detected.
+    Detects registry writes that quietly weaken the PowerShell logging policy (script block, invocation, module and transcription logging), and any write to the PowerShell 7 policy redirect switch.
+    PowerShell 7 reads these settings only as DWORD 1 or 0. Any other type or number counts as not configured, which turns the setting off (script block logging falls back to logging only suspicious blocks), even when the value reads "1".
+    Windows PowerShell 5.1 reads the value's text: "1" turns the setting on, "0" turns it off, and anything else counts as not configured. So a non-DWORD "0", such as String "0", turns 5.1 logging off without matching a DWORD 0 check.
+    Writes that turn logging on are excluded. For these logging values, DWORD 0 is excluded for both versions because the related rule already reports it.
+    UseWindowsPowerShellPolicySetting decides which key PowerShell 7 reads for each policy. Any non-zero DWORD makes it read the matching Windows PowerShell key instead, where values that are valid for 5.1, such as String "1", are ignored by PowerShell 7. DWORD 0 makes it read its own key again, which can undo a redirect an administrator relies on. Every write to this switch is reported, because a change in either direction moves where PowerShell 7 reads its policy, and can weaken logging without touching the logging values.
+    When the Group Policy checkbox is cleared, Group Policy deletes this value instead of writing 0, so a DWORD 0 write comes from a script, a tool or a person. Any value type other than DWORD stops PowerShell 7 from starting.
+    A String value that reads "DWORD (0x00000001)" looks identical to a real DWORD 1 in this telemetry and is not detected.
 references:
     - https://github.com/PowerShell/PowerShell/blob/5fe72b3dfa98de0512497e1f4e4d8aaba99ecd59/src/System.Management.Automation/engine/Utils.cs#L884-L897
     - https://github.com/PowerShell/PowerShell/blob/5fe72b3dfa98de0512497e1f4e4d8aaba99ecd59/src/System.Management.Automation/engine/Utils.cs#L960-L978
@@ -18,7 +20,7 @@ references:
     - https://devblogs.microsoft.com/powershell/powershell-the-blue-team/
 author: MadMonks369
 date: 2026-11-29
-modified: 2026-12-03
+modified: 2026-12-20
 tags:
     - attack.persistence
     - attack.defense-impairment
@@ -39,27 +41,25 @@ detection:
         TargetObject|contains: '\Policies\Microsoft\PowerShellCore\'
     selection_pwsh5:
         TargetObject|contains: '\Policies\Microsoft\Windows\PowerShell\'
-    filter_main_pwsh7_valid:
-        Details:
-            - 'DWORD (0x00000000)'
-            - 'DWORD (0x00000001)'
-    filter_main_pwsh5_valid:
-        Details:
-            - 'DWORD (0x00000000)'
-            - 'DWORD (0x00000001)'
-            - 'QWORD (0x00000000-0x00000001)'
-            - 1
     selection_redirect:
         TargetObject|contains: '\Policies\Microsoft\PowerShellCore\'
         TargetObject|endswith:
             - '\ScriptBlockLogging\UseWindowsPowerShellPolicySetting'
             - '\ModuleLogging\UseWindowsPowerShellPolicySetting'
             - '\Transcription\UseWindowsPowerShellPolicySetting'
-    filter_main_redirect_off:
-        Details: 'DWORD (0x00000000)'
-    condition: (selection_setting and selection_pwsh7 and not filter_main_pwsh7_valid) or (selection_setting and selection_pwsh5 and not filter_main_pwsh5_valid) or (selection_redirect and not filter_main_redirect_off)
+    filter_main_pwsh7_enabled:
+        Details: 'DWORD (0x00000001)'
+    filter_main_pwsh5_enabled:
+        Details:
+            - 'DWORD (0x00000001)'
+            - 'QWORD (0x00000000-0x00000001)'
+            - '1' # String or ExpandString "1"
+    filter_main_dword_off_related_rule:
+        Details: 'DWORD (0x00000000)' # Reported by the related rule fecfd1a1
+    condition: (selection_setting and selection_pwsh7 and not filter_main_pwsh7_enabled and not filter_main_dword_off_related_rule) or (selection_setting and selection_pwsh5 and not filter_main_pwsh5_enabled and not filter_main_dword_off_related_rule) or selection_redirect
 falsepositives:
     - The about_Logging_Windows example sets EnableScriptBlockLogging as String '1', which PowerShell 7 does not read.
     - Administrators enabling "Use Windows PowerShell Policy setting" in the PowerShell 7 Group Policy templates.
+    - Scripts or management tools that write UseWindowsPowerShellPolicySetting as DWORD 0 explicitly.
 level: high
 regression_tests_path: regression_data/rules/windows/registry/registry_set/registry_set_powershell_logging_policy_weakened/info.yml
