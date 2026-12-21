@@ -1,0 +1,28 @@
+title: M365 Unified Audit Log Configuration Changed
+id: ce57482e-49af-43cc-a624-75881b42df8b
+status: experimental
+description: |
+    Detects execution of Set-AdminAuditLogConfig in Microsoft 365 (Exchange Online).
+    This cmdlet controls whether unified audit log ingestion is enabled and how admin actions are audited.
+    An attacker with Exchange administrator rights can turn auditing off before acting to avoid leaving a trail.
+    The rule alerts on every successful use of the cmdlet. Review the parameters (for example UnifiedAuditLogIngestionEnabled set to False) in the event.
+references:
+    - https://learn.microsoft.com/en-us/powershell/module/exchange/set-adminauditlogconfig
+    - https://learn.microsoft.com/en-us/purview/audit-log-enable-disable
+author: ZweeTy23 (rule created with AI assistance)
+date: 2026-12-21
+tags:
+    - attack.defense-impairment
+    - attack.t1685.002
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: 'Exchange'
+        Operation: 'Set-AdminAuditLogConfig'
+        ResultStatus: 'True'
+    condition: selection
+falsepositives:
+    - Administrators legitimately enabling auditing or adjusting retention settings. The cmdlet is rarely run, so each use should be reviewed.
+level: medium
