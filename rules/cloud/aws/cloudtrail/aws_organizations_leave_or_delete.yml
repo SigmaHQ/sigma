@@ -1,0 +1,30 @@
+title: AWS Account Left Or Organization Deleted
+id: d2951e94-2055-454f-9f26-c2d42d96f1cf
+status: experimental
+description: |
+    Detects an AWS account leaving its AWS Organization (LeaveOrganization) or an organization being deleted (DeleteOrganization).
+    Once a member account leaves, the organization's service control policies, organization-wide CloudTrail trails and delegated security services no longer apply to it.
+    An attacker with administrative access to a member account can use this to escape guardrails and central logging.
+references:
+    - https://docs.aws.amazon.com/organizations/latest/APIReference/API_LeaveOrganization.html
+    - https://docs.aws.amazon.com/organizations/latest/APIReference/API_DeleteOrganization.html
+author: ZweeTy23 (rule created with AI assistance)
+date: 2026-12-21
+tags:
+    - attack.defense-impairment
+    - attack.t1666
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'organizations.amazonaws.com'
+        eventName:
+            - 'LeaveOrganization'
+            - 'DeleteOrganization'
+    filter_main_error:
+        errorCode|exists: true
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Legitimate account migrations between organizations or decommissioning of a sandbox account.
+level: high
