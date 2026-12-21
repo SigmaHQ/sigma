@@ -1,0 +1,38 @@
+title: Download Utility Executed By Script Inside Git Directory - macOS
+id: 1498b6cf-181e-4c97-9416-fc7b3ecb4418
+related:
+    - id: cca83c00-417e-4a00-b07b-aa4648eeb981
+      type: similar
+status: experimental
+description: |
+    Detects curl or wget launched by a script that lives inside a ".git" directory.
+    Malicious take-home assignments ship a prepared ".git" folder in an archive (Git never transfers ".git/config" on clone) whose
+    config registers a clean filter such as 'filter.<name>.clean = .git/<script>' and whose "info/attributes" applies it to every file.
+    Any Git command that reads the working tree, including read-only ones such as "git status" or "git diff" and those run in the background by editors and shell prompts,
+    then executes the script, which downloads and runs the next stage with "curl ... | sh".
+references:
+    - https://jp.security.ntt/insights_resources/tech_blog/waterplum_git_clean_en
+    - https://radar.securityalliance.org/tracing-contagious-interviews-git-and-clickfix-attacks-to-the-same-ottercandy-infrastructure/
+    - https://git-scm.com/docs/gitattributes#_filter
+author: Martin Monperrus
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: macos
+detection:
+    selection:
+        Image|endswith:
+            - '/curl'
+            - '/wget'
+        ParentCommandLine|contains:
+            - ' .git/'
+            - '/.git/'
+    condition: selection
+falsepositives:
+    - Git hooks that download files
+level: high
