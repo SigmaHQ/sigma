@@ -1,0 +1,29 @@
+title: Azure Virtual Machine Run Command Executed
+id: 1a900e7a-c067-40ec-842e-1597a8d31c8e
+status: experimental
+description: |
+    Detects execution of the Run Command feature on an Azure virtual machine or virtual machine scale set instance.
+    Run Command lets anyone with the right Azure RBAC permission run scripts as SYSTEM or root inside the guest, with no network access to the VM and no credentials for the guest OS.
+    Attackers with a compromised Azure identity use it to execute code, move from the control plane into the VM and pull credentials.
+references:
+    - https://learn.microsoft.com/en-us/azure/virtual-machines/run-command-overview
+    - https://learn.microsoft.com/en-us/azure/role-based-access-control/resource-provider-operations#microsoftcompute
+author: ZweeTy23 (rule created with AI assistance)
+date: 2026-12-21
+tags:
+    - attack.execution
+    - attack.t1651
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName:
+            - MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION
+            - MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE
+            - MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMAND/ACTION
+            - MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMANDS/WRITE
+    condition: selection
+falsepositives:
+    - Administrators and automation (Azure Automation, Defender for Cloud, deployment pipelines) legitimately use Run Command. Baseline the callers and exclude known identities.
+level: medium
