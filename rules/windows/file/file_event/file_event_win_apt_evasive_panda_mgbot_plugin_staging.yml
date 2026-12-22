@@ -1,0 +1,36 @@
+title: Evasive Panda MgBot Plugin Staging and PStatus Heartbeat Files
+id: 7a9e3b10-4c21-4d89-9b41-261222000102
+status: experimental
+description: Detects creation of Evasive Panda (MgBot) 2024-2025 plugin heartbeat (.nom, .stp, .cfg) or temporary collection staging files under Users Public ODBC PStatus and plugin temp directories.
+references:
+    - https://github.com/diaomaonoble/mgbot-endpoint-audit-kit/blob/main/threat-intel/MGBOT_2025_PUBLIC_IOCS.md
+    - https://hybrid-analysis.com/sample/a2dd3f4547fbe3cec7b8d5800cf20cad88848480e75d7a0c6a4a6650e8f9ce5f
+author: diaomaonoble
+date: 2026-12-22
+tags:
+    - attack.collection
+    - attack.t1074.001
+    - detection.emerging-threats
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_pstatus:
+        TargetFilename|contains:
+            - '\Users\Public\AppData\Local\Windows\ODBC\PStatus\'
+            - '\Users\Public\AppData\Local\Microsoft\ODBC\PStatus\'
+            - '\Program Files\Common Files\ODBC\ODBC0\Plugin\'
+        TargetFilename|endswith:
+            - '.nom'
+            - '.stp'
+            - '.cfg'
+    selection_tmp:
+        TargetFilename|contains:
+            - '\temp\pRsm\tmp\'
+            - '\temp\qmsdp\data\'
+            - '\temp\wcdbcrk\data\'
+            - '\temp\Sebasek\tmp\'
+    condition: 1 of selection_*
+falsepositives:
+    - Unlikely
+level: critical
