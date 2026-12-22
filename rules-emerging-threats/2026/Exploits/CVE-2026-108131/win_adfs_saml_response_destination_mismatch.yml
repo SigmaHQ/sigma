@@ -1,0 +1,33 @@
+title: AD FS SAML Response Destination Mismatch
+id: a7f3c1e2-5b84-4d9a-9c21-0e6f8b3d2a11
+status: experimental
+description: |
+    Detects AD FS rejecting an inbound SAML Response whose Destination does not match the farm's own
+    passive endpoint (error MSIS0063). On a farm patched for CVE-2026-108131, this rejection is a
+    high-signal indicator of a SAML Response replay or redirect spoofing attempt. An unpatched farm
+    may accept the same input without producing the rejection event, so this rule presumes the fix
+    is installed.
+references:
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-108131
+author: 'Andrew Schwartz (Huntress), @4ndr3w6S'
+date: 2026-10-19
+tags:
+    - attack.credential-access
+    - attack.t1606.002
+    - cve.2026-108131
+    - detection.emerging-threats
+logsource:
+    product: windows
+    service: adfs
+    definition: 'AD FS/Admin must be collected. The event message must be indexed for full-text or keyword matching.'
+detection:
+    selection_event:
+        EventID: 364
+    keywords:
+        - 'MSIS0063'
+        - 'does not match receiving URL'
+    condition: selection_event and keywords
+falsepositives:
+    - A misconfigured partner endpoint, load balancer, or host-name change can produce a benign
+      MSIS0063. Validate the Destination value against known-good endpoints before escalating.
+level: high
