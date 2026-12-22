@@ -1,0 +1,41 @@
+title: Suspicious NODE_OPTIONS Module Preloading - Linux
+id: 649b9e3d-7d78-4cee-bfcf-36653a62e6ba
+status: experimental
+description: |
+    Detects command lines setting the NODE_OPTIONS environment variable with module-preloading flags (--require, -r, --import, --loader, or --experimental-loader).
+    Adversaries abuse NODE_OPTIONS to inject arbitrary JavaScript into subsequent Node.js or Electron child processes for defense evasion and execution.
+references:
+    - https://nodejs.org/api/cli.html#node_optionsoptions
+    - https://attack.mitre.org/techniques/T1574/006/
+author: h4sec
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.defense_evasion
+    - attack.execution
+    - attack.t1574.006
+    - attack.t1059.007
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_var:
+        CommandLine|contains: 'NODE_OPTIONS'
+    selection_flag:
+        CommandLine|contains:
+            - '--require'
+            - ' -r '
+            - '--import'
+            - '--loader'
+            - '--experimental-loader'
+    filter_optional_ts:
+        CommandLine|contains:
+            - 'ts-node/register'
+            - 'tsx'
+            - 'dotenv/config'
+            - 'source-map-support/register'
+    condition: all of selection_* and not 1 of filter_optional_*
+falsepositives:
+    - Developer tooling, test runners, or APM agents configuring Node.js instrumentation via NODE_OPTIONS
+level: medium
