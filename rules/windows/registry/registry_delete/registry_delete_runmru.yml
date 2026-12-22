@@ -5,22 +5,24 @@ related:
       type: similar
 status: experimental
 description: |
-    Detects attempts to delete the RunMRU registry key, which stores the history of commands executed via the run dialog.
+    Detects attempts to delete the RunMRU registry key or its values, which stores the history of commands executed via the run dialog.
     In the clickfix techniques, the phishing lures instruct users to open a run dialog through (Win + R) and execute malicious commands.
     Adversaries may delete this key to cover their tracks after executing commands.
 references:
     - https://www.zscaler.com/blogs/security-research/coldriver-updates-arsenal-baitswitch-and-simplefix
 author: Swachchhanda Shrawan Poudel (Nextron Systems)
 date: 2025-09-25
+modified: 2026-12-01
 tags:
-    - attack.defense-evasion
+    - attack.stealth
     - attack.t1070.003
 logsource:
     category: registry_delete
     product: windows
 detection:
     selection:
-        TargetObject|endswith: '\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU'
+        - TargetObject|endswith: '\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU' # the key itself
+        - TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU\' # values and subkeys
     condition: selection
 falsepositives:
     - Unknown
