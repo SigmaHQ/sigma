@@ -1,0 +1,35 @@
+title: Network Profile Category Changed By Uncommon Process
+id: 7526f330-1229-49cc-a2dc-9ed6d6c4b6e5
+status: experimental
+description: |
+    Detects the modification of the category of a network profile in the registry by a process other than the system services.
+    The category decides which firewall profile applies to a network. Adversaries change it in order to move a connection to a profile with weaker firewall rules.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1686.003/T1686.003.md
+    - https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_network_category
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1686.003
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\CurrentVersion\NetworkList\Profiles\'
+        TargetObject|endswith: '\Category'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\SystemSettingsAdminFlows.exe'
+            - 'C:\Windows\explorer.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrative scripts that set the network category
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Set All Network Profiles to Private via Registry
+      technique: T1686.003
+      atomic_guid: f4e1a3bf-8b50-4967-a225-b6c383019e07

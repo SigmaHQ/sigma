@@ -1,0 +1,32 @@
+title: Windows Firewall Rule Group Enabled Via COM Object - PowerShell
+id: 01ffe130-577f-4a79-9566-5f70602804d7
+status: experimental
+description: |
+    Detects PowerShell scripts that enable a rule group of the Windows firewall through the COM object "HNetCfg.FwPolicy2".
+    Adversaries enable groups such as "File and Printer Sharing" or "Remote Desktop" this way to open a system for lateral movement without calling "netsh.exe" or the firewall cmdlets.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1686.003/T1686.003.md
+    - https://learn.microsoft.com/en-us/windows/win32/api/netfw/nf-netfw-inetfwpolicy2-enablerulegroup
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1686.003
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+            - 'HNetCfg.FwPolicy2'
+            - 'EnableRuleGroup'
+    condition: selection
+falsepositives:
+    - Administrative scripts that configure the firewall
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Enable Firewall Rule Group via COM Object (HNetCfg.FwPolicy2)
+      technique: T1686.003
+      atomic_guid: 0ef45922-1cd8-4211-8595-3cb3bd87f5d8

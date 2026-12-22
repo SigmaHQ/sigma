@@ -1,0 +1,39 @@
+title: Scheduled Tasks Enumerated Via Schtasks.EXE
+id: c9dfcb6f-c3f8-4c65-a143-cd09d7226cea
+status: experimental
+description: |
+    Detects the use of schtasks.exe to list all scheduled tasks with their details.
+    Attackers review the scheduled tasks to learn which programs and services run on a system and to find tasks they can abuse.
+    This rule is meant for threat hunting, since management and inventory software runs the same command.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1007/T1007.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1007
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\schtasks.exe'
+        - OriginalFileName: 'schtasks.exe'
+    selection_query:
+        CommandLine|contains|windash: '-query'
+    selection_verbose:
+        CommandLine|contains|windash:
+            - '-v'
+            - '-fo '
+    filter_main_single_task:
+        CommandLine|contains|windash: '-tn '
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Management, inventory and monitoring software
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'System Service Discovery - Windows Scheduled Tasks (schtasks)'
+      technique: T1007
+      atomic_guid: 7cd7eaa3-9ccc-460d-96d2-c6fb13e6d58a

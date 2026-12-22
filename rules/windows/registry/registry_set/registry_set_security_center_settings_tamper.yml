@@ -1,0 +1,44 @@
+title: Windows Security Center Settings Modified By Uncommon Process
+id: c3062d5c-c709-44a2-92b6-2c682c2b293d
+status: experimental
+description: |
+    Detects changes of values below the registry key of the Windows Security Center by a process other than the Security Center services.
+    The values control the monitoring and the notifications of the Security Center, for example "AntiVirusDisableNotify",
+    "FirewallDisableNotify" or "UpdatesDisableNotify". Malware changes them so that the user is not warned
+    when the antivirus software or the firewall is turned off.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.003/T1685.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\SOFTWARE\Microsoft\Security Center\'
+    filter_main_provider:
+        # Registered security products, covered by the rule 9991c683-05aa-47b7-a865-df14dc4b9dc4
+        TargetObject|contains: '\Security Center\Provider\'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\SecurityHealthService.exe'
+    filter_main_uac_notify:
+        # Covered by the rule 'UAC Notification Disabled' (c5f6a85d-b647-40f7-bbad-c10b66bab038)
+        TargetObject|endswith: '\UACDisableNotify'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Antivirus products that register with the Security Center during installation
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'T1685.003 - Tamper with Security Center Client Notification Level Registry'
+      technique: T1685.003
+      atomic_guid: e42e28dc-394f-4afd-a9b1-8c5e2e9a595d
+    - type: atomic-red-team
+      name: 'T1685.003 - Modify Security Center CheckInterval to Desynchronize UI Updates'
+      technique: T1685.003
+      atomic_guid: 40dd86dd-f94c-4004-a953-d30eabcb61aa

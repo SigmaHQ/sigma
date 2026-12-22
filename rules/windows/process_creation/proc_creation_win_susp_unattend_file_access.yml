@@ -1,0 +1,45 @@
+title: Unattended Installation File Access Via Command Line
+id: 79602a57-8b53-4847-8e14-9420d4387b9e
+status: experimental
+description: |
+    Detects command lines that read or copy the answer files of an unattended Windows installation, such as "unattend.xml" or "sysprep.inf", from their default locations.
+    These files can contain the credentials of local administrator or domain join accounts and are a common target of credential access and privilege escalation enumeration.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1552.001/T1552.001.md
+    - https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/update-windows-settings-and-scripts-create-your-own-answer-file-sxs
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_tool:
+        CommandLine|contains:
+            - 'cat '
+            - 'copy '
+            - 'findstr'
+            - 'gc '
+            - 'Get-Content'
+            - 'more '
+            - 'Select-String'
+            - 'type '
+    selection_file:
+        CommandLine|contains:
+            - '\Panther\autounattend.xml'
+            - '\Panther\unattend'
+            - '\sysprep\sysprep.inf'
+            - '\sysprep\sysprep.xml'
+            - '\sysprep\unattend'
+            - '\system32\sysprep.inf'
+    condition: all of selection_*
+falsepositives:
+    - Deployment scripts that verify or clean up answer files
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Access unattend.xml
+      technique: T1552.001
+      atomic_guid: 367d4004-5fc0-446d-823f-960c74ae52c3

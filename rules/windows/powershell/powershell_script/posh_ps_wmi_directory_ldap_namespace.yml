@@ -1,0 +1,35 @@
+title: Active Directory Enumeration Via WMI LDAP Namespace - PowerShell
+id: 41e2f69c-e5f3-4675-8399-7f9d4507706a
+status: experimental
+description: |
+    Detects PowerShell scripts that access the WMI namespace "root\directory\ldap".
+    The namespace exposes the objects of Active Directory as WMI classes such as "ds_computer", "ds_user" or "ds_group" and is abused to enumerate the domain without the Active Directory module or LDAP tooling.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1018/T1018.md
+    - https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dsprov/active-directory-provider
+    - https://0xinfection.github.io/posts/wmi-ad-enum
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1018
+    - attack.t1087.002
+    - attack.t1069.002
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'root/directory/ldap'
+            - 'root\directory\ldap'
+    condition: selection
+falsepositives:
+    - Legitimate administrative scripts that query Active Directory through WMI
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Get-WmiObject to Enumerate Domain Controllers
+      technique: T1018
+      atomic_guid: e3cf5123-f6c9-4375-bdf2-1bb3ba43a1ad

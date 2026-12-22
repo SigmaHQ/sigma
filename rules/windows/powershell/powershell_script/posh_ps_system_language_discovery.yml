@@ -1,0 +1,37 @@
+title: System Language Discovery Via International Module Cmdlets
+id: 19e28663-57e6-4031-bae6-fb87a7c2faca
+related:
+    - id: cefe4263-3a48-41b8-accd-cc23a6417ca7
+      type: similar
+status: experimental
+description: |
+    Detects PowerShell scripts that query the system locale, the display language or the language list of the user with the cmdlets of the International module.
+    Adversaries query the system language to decide whether a system should be infected or spared.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1614.001/T1614.001.md
+    - https://learn.microsoft.com/en-us/powershell/module/international/get-winsystemlocale
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1614.001
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'Get-WinHomeLocation'
+            - 'Get-WinSystemLocale'
+            - 'Get-WinUILanguageOverride'
+            - 'Get-WinUserLanguageList'
+    condition: selection
+falsepositives:
+    - Deployment and localization scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Discover System Language with Powershell
+      technique: T1614.001
+      atomic_guid: 1f23bfe8-36d4-49ce-903a-19a1e8c6631b

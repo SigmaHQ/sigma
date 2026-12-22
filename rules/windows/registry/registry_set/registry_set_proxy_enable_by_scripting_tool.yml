@@ -1,0 +1,40 @@
+title: Internet Proxy Enabled Via Registry By Scripting Utility
+id: 900bb42c-ba43-48cb-9d84-b0da2cd2de54
+status: experimental
+description: |
+    Detects the registry modification that enables the proxy of the current user through the value "ProxyEnable" by command line and scripting utilities.
+    Malware enables a proxy that is under the control of the adversary in order to intercept or redirect the web traffic of the user.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.defense-impairment
+    - attack.t1090
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_value:
+        TargetObject|endswith: '\CurrentVersion\Internet Settings\ProxyEnable'
+        Details: 'DWORD (0x00000001)'
+    selection_img:
+        Image|endswith:
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\reg.exe'
+            - '\regedit.exe'
+            - '\wscript.exe'
+    condition: all of selection_*
+falsepositives:
+    - Logon scripts and administrators that configure a proxy
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Enable Proxy Settings
+      technique: T1112
+      atomic_guid: eb0ba433-63e5-4a8c-a9f0-27c4192e1336

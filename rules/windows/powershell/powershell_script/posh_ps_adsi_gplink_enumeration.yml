@@ -1,0 +1,37 @@
+title: Group Policy Link Enumeration Via ADSI - PowerShell
+id: 5ea0cba3-7e07-4c16-beed-993ee081b2d7
+status: experimental
+description: |
+    Detects PowerShell scripts that read the "gPLink" attribute of Active Directory containers through ADSI.
+    The attribute lists the group policy objects that are linked to a domain, site or organizational unit and is read by adversaries to map the group policies of a domain.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1087.002/T1087.002.md
+    - https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/08090b22-bc16-49f4-8e10-f27a8fb16d18
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1615
+    - attack.t1087.002
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_attribute:
+        ScriptBlockText|contains: 'gplink'
+    selection_adsi:
+        ScriptBlockText|contains:
+            - '[adsi]'
+            - 'adsisearcher'
+            - 'DirectoryEntry'
+            - 'DirectorySearcher'
+    condition: all of selection_*
+falsepositives:
+    - Group policy inventory scripts of administrators
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Enumerate Root Domain linked policies Discovery
+      technique: T1087.002
+      atomic_guid: 00c652e2-0750-4ca6-82ff-0204684a6fe4

@@ -1,0 +1,33 @@
+title: Notification Area Icon Cache Modified By Uncommon Process
+id: 3e08aa1e-6f13-4114-92ba-7454f76670c3
+status: experimental
+description: |
+    Detects the modification of the registry values "IconStreams" and "PastIconsStream" of the notification area by a process other than the Windows Explorer.
+    The values hold the cache of the notification area icons and their visibility settings and are maintained by "explorer.exe" itself.
+    Adversaries overwrite them in order to hide or reset the tray icons of security tools, so that the user does not notice a changed protection state.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.003/T1685.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685.003
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\CurrentVersion\TrayNotify\IconStreams'
+            - '\CurrentVersion\TrayNotify\PastIconsStream'
+    filter_main_explorer:
+        Image: 'C:\Windows\explorer.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Support scripts and tuning tools that reset the icon cache of the notification area
+level: low
+simulation:
+    - type: atomic-red-team
+      name: T1685.003 - Modify TrayNotify Icon Streams to Simulate Taskbar Icon Spoofing
+      technique: T1685.003
+      atomic_guid: 1d103cba-6f51-4246-b984-3e6c90ecef70

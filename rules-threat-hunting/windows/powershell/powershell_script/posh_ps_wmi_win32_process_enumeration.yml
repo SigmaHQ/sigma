@@ -1,0 +1,38 @@
+title: Process Discovery Via WMI Win32_Process Class - PowerShell
+id: dfcf3e05-47cb-4b51-8bde-c6fd0cf4015b
+status: experimental
+description: |
+    Detects PowerShell scripts that query the WMI class "Win32_Process" with the WMI or CIM cmdlets without a filter in order to list all running processes.
+    Scripts that pass the result to "Where-Object" in order to find one specific process are excluded.
+    This rule is meant for hunting, since the class is also queried by many administrative scripts.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1057/T1057.md
+    - https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-process
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1057
+    - detection.threat-hunting
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        # Query of the class without a server side filter, e.g.:
+        #   Get-WmiObject -Class Win32_Process
+        #   gwmi win32_process | ForEach-Object { $_.GetOwner() }
+        ScriptBlockText|re|i: '(?:Get-WmiObject|gwmi|Get-CimInstance|gcim)\s+(?:-(?:Class|ClassName)\s+)?["'']?Win32_Process["'']?\s*(?:$|[|;)}])'
+    filter_main_client_side_filter:
+        # Scripts that look for one specific process, e.g. to terminate it
+        ScriptBlockText|re|i: 'Win32_Process["'']?\s*\|\s*(?:Where-Object|where|\?)'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrative and monitoring scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Process Discovery - get-wmiObject
+      technique: T1057
+      atomic_guid: b51239b4-0129-474f-a2b4-70f855b9f2c2

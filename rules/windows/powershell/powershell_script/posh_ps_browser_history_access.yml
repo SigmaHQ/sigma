@@ -1,0 +1,40 @@
+title: Browser History File Access Via PowerShell
+id: 7d166918-5a4f-46ed-9c63-ca0d22c570b1
+status: experimental
+description: |
+    Detects PowerShell scripts that reference the history databases of common web browsers.
+    Adversaries read the browsing history to learn about internal resources, cloud services and the habits of a user.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1217/T1217.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1217
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_default:
+        ScriptBlockText|contains:
+            - '\User Data\Default\History'
+            - 'places.sqlite'
+    selection_profile_browser:
+        ScriptBlockText|contains:
+            - '\BraveSoftware\Brave-Browser\User Data'
+            - '\Google\Chrome\User Data'
+            - '\Microsoft\Edge\User Data'
+            - '\Opera Software\'
+            - '\Vivaldi\User Data'
+    selection_profile_file:
+        ScriptBlockText|contains: '\History'
+    condition: selection_default or all of selection_profile_*
+falsepositives:
+    - Browser migration, backup and forensic collection scripts
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Extract Edge Browsing History
+      technique: T1217
+      atomic_guid: 74094120-e1f5-47c9-b162-a418a0f624d5

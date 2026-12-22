@@ -1,0 +1,31 @@
+title: DNS Query With Base64 Padding In Label
+id: 4778e956-6526-4551-9d7c-b69b78300378
+status: experimental
+description: |
+    Detects DNS queries for names in which a label ends with the character "=".
+    The character is not valid in host names, but it appears as padding when data is Base64 encoded and exfiltrated or tunneled as subdomain of a domain that is controlled by the adversary.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1041/T1041.md
+    - https://unit42.paloaltonetworks.com/dns-tunneling-how-dns-can-be-abused-by-malicious-actors/
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.exfiltration
+    - attack.command-and-control
+    - attack.t1048.003
+    - attack.t1071.004
+logsource:
+    product: windows
+    category: dns_query
+detection:
+    selection:
+        QueryName|contains: '=.'
+    condition: selection
+falsepositives:
+    - Software that passes malformed names or search strings to the resolver
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Text Based Data Exfiltration using DNS subdomains
+      technique: T1041
+      atomic_guid: c9207f3e-213d-4cc7-ad2a-7697a7237df9

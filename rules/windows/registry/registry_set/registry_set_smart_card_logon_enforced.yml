@@ -1,0 +1,34 @@
+title: Smart Card Logon Enforced Via Registry
+id: 4560333d-f720-48b4-8aab-d328b6c3dbcf
+status: experimental
+description: |
+    Detects the registry modification that sets the policy "scforceoption", which enforces smart card authentication for interactive logons.
+    On systems without smart cards this locks all users out of the system. The ShrinkLocker ransomware sets the value before it reboots the encrypted system.
+references:
+    - https://securelist.com/ransomware-abuses-bitlocker/112643/
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.impact
+    - attack.defense-impairment
+    - attack.t1531
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: '\Policies\System\scforceoption'
+        Details: 'DWORD (0x00000001)'
+    filter_main_group_policy:
+        Image: 'C:\Windows\System32\svchost.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Environments that enforce smart card logon with local scripts instead of group policy
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Enforce Smart Card Authentication Through Registry
+      technique: T1112
+      atomic_guid: 4c4bf587-fe7f-448f-ba8d-1ecec9db88be

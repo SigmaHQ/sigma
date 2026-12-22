@@ -1,0 +1,42 @@
+title: Local Drive Discovery Via Get-PSDrive Cmdlet
+id: 154d3759-7928-48d8-9ca2-225baeebb4a8
+status: experimental
+description: |
+    Detects PowerShell scripts that list the file system drives of the system with the "Get-PSDrive" cmdlet or its alias "gdr".
+    Adversaries enumerate local and mapped drives to find data for collection or targets for encryption.
+    This rule is meant for hunting, since the cmdlet is also used by many administrative scripts.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1680/T1680.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-psdrive
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1680
+    - attack.t1082
+    - detection.threat-hunting
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains:
+            - 'gdr '
+            - 'Get-PSDrive'
+    selection_provider:
+        ScriptBlockText|contains: 'FileSystem'
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts that check drives or free disk space
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Enumerate Available Drives via gdr
+      technique: T1082
+      atomic_guid: c187c9bc-4511-40b3-aa10-487b2c70b6a5
+    - type: atomic-red-team
+      name: Local Storage Discovery via PSDrive
+      technique: T1680
+      atomic_guid: 3a4d51bd-b0f5-4249-821c-ba8997c42c00

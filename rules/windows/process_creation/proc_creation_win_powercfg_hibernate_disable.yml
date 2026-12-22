@@ -1,0 +1,37 @@
+title: Hibernation Disabled Via Powercfg.EXE
+id: 29613a24-141f-4cfd-b631-08b2254fe456
+related:
+    - id: f8d6a15e-4bc8-4c27-8e5d-2b10f0b73e5b
+      type: similar
+status: experimental
+description: |
+    Detects the execution of "powercfg.exe" in order to disable hibernation.
+    Adversaries change the power settings of a system to prevent it from hibernating or sleeping, which keeps their access alive and lets long running tasks such as encryption or mining finish.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1653/T1653.md
+    - https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.t1653
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\powercfg.exe'
+        - OriginalFileName: 'PowerCfg.exe'
+    selection_cli:
+        CommandLine|contains|windash:
+            - '/h off'
+            - '/hibernate off'
+    condition: all of selection_*
+falsepositives:
+    - Administrators and optimization tools that disable hibernation to free disk space
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Disable hibernation via powercfg
+      technique: T1653
+      atomic_guid: eb271877-e47d-4c13-aa1a-2735b2a93a07

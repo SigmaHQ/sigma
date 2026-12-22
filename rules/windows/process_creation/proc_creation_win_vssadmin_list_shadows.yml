@@ -1,0 +1,34 @@
+title: Shadow Copies Enumeration Via Vssadmin.EXE
+id: 3bc95044-5120-43d9-b464-1b1a98fc95d5
+status: experimental
+description: |
+    Detects the execution of "vssadmin.exe" in order to list the existing volume shadow copies.
+    Adversaries enumerate shadow copies before they delete them to inhibit recovery or before they copy protected files such as the NTDS database or registry hives out of them.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-list-shadows
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1082
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\vssadmin.exe'
+        - OriginalFileName: 'VSSADMIN.EXE'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'list'
+            - 'shadows'
+    condition: all of selection_*
+falsepositives:
+    - Backup software and administrators checking the state of shadow copies
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Display volume shadow copies with "vssadmin"
+      technique: T1082
+      atomic_guid: 7161b085-816a-491f-bab4-d68e974b7995

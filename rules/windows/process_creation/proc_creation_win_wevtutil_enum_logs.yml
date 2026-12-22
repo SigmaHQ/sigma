@@ -1,0 +1,37 @@
+title: Event Log Enumeration Via Wevtutil.EXE
+id: dc489b97-6e00-4ebf-9ca2-7e946991240a
+status: experimental
+description: |
+    Detects the execution of "wevtutil.exe" in order to list the names of all event logs.
+    Adversaries enumerate the available logs to find the ones that are worth collecting or have to be cleared.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1654/T1654.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1654
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\wevtutil.exe'
+        - OriginalFileName: 'wevtutil.exe'
+    selection_cli:
+        - CommandLine|endswith:
+              - ' el'
+              - ' enum-logs'
+        - CommandLine|contains:
+              - ' el '
+              - ' enum-logs '
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts and log collection tools
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Enumerate Windows Security Log via WevtUtil
+      technique: T1654
+      atomic_guid: fef0ace1-3550-4bf1-a075-9fea55a778dd

@@ -1,0 +1,40 @@
+title: Sensitive File Compression Via Makecab.EXE
+id: e0503cd2-9e46-4c40-b813-5dbc4a9c1120
+status: experimental
+description: |
+    Detects the execution of "makecab.exe" in order to compress files that usually contain credential material, such as exported registry hives, memory dumps, the NTDS database or password manager databases.
+    Adversaries compress such files with built-in tools before they exfiltrate them.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1560.001/T1560.001.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/makecab
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.collection
+    - attack.t1560.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\makecab.exe'
+        - OriginalFileName: 'makecab.exe'
+    selection_file:
+        CommandLine|contains:
+            - '.dmp'
+            - '.hiv'
+            - '.kdbx'
+            - 'lsass'
+            - 'ntds.dit'
+            - 'sam.save'
+            - 'security.save'
+            - 'system.save'
+    condition: all of selection_*
+falsepositives:
+    - Compression of crash dumps for troubleshooting
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Compress a File for Exfiltration using Makecab
+      technique: T1560.001
+      atomic_guid: 2a7bc405-9555-4f49-ace2-b2ae2941d629

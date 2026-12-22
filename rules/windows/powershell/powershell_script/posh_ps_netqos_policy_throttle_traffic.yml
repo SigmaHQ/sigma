@@ -1,0 +1,40 @@
+title: Network Traffic Throttling Policy Created Via New-NetQosPolicy
+id: e737c2ea-2817-42e5-ac4d-11e7cf16a7ea
+status: experimental
+description: |
+    Detects the creation of a Quality of Service (QoS) policy that limits the outbound bandwidth of an application or a connection with the PowerShell cmdlet "New-NetQosPolicy".
+    Attackers throttle the traffic of EDR agents and other security software to a few bits per second.
+    The agent keeps running, but its telemetry and alerts no longer reach the management server.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+    - https://learn.microsoft.com/en-us/powershell/module/netqos/new-netqospolicy
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains: 'New-NetQosPolicy'
+    selection_rate:
+        # -ThrottleRateActionBitsPerSecond and its aliases
+        ScriptBlockText|contains:
+            - '-MaxBw '
+            - '-Throttle '
+            - '-ThrottleRate'
+    filter_main_module:
+        # Definition of the cmdlet in the NetQos module, which is logged when the module is loaded
+        ScriptBlockText|contains: '__cmdletization_'
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrators that limit the bandwidth of backup or software distribution tools
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Throttle Cybersecurity Agent Network Traffic via QoS Policy'
+      technique: T1685
+      atomic_guid: 7dd05b3e-0803-4852-9345-c494eb3e40fe

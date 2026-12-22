@@ -1,0 +1,30 @@
+title: Potential Persistence Via Mstsc ClxDllPath Registry Value
+id: 76adf944-07d6-46a8-8e14-9a1f851b2839
+status: experimental
+description: |
+    Detects the creation or change of the value "ClxDllPath" of the Remote Desktop client.
+    The Remote Desktop client (mstsc.exe) loads the DLL this value points to when it starts.
+    The value does not exist by default, so an attacker can use it to run code each time the client is used.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546/T1546.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: '\Microsoft\Terminal Server Client\ClxDllPath'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high
+simulation:
+    - type: atomic-red-team
+      name: 'Load custom DLL on mstsc execution'
+      technique: T1546
+      atomic_guid: 2db7852e-5a32-4ec7-937f-f4e027881700

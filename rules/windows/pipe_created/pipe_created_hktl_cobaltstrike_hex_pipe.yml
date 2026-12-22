@@ -1,0 +1,39 @@
+title: CobaltStrike Named Pipe Pattern - Hexadecimal Name
+id: 958c65e7-7aac-45a6-9b7f-b993c294b226
+related:
+    - id: d5601f8c-b26f-4ab0-9035-69e11a8d4ad2 # Generic
+      type: similar
+    - id: 0e7163d4-9e19-4fa7-9be6-000c61aad77a # Regex
+      type: similar
+status: experimental
+description: |
+    Detects the creation of a named pipe whose name consists only of seven to ten hexadecimal characters.
+    Versions of CobaltStrike before 4.2 used such randomly named pipes for the communication with post exploitation jobs like keylogger, screenshot or hashdump.
+references:
+    - https://labs.withsecure.com/blog/detecting-cobalt-strike-default-modules-via-named-pipe-analysis
+    - https://svch0st.medium.com/guide-to-named-pipes-and-hunting-for-cobalt-strike-pipes-dc46b2c5f575
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1559/T1559.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055
+    - attack.execution
+    - attack.t1559
+logsource:
+    product: windows
+    category: pipe_created
+    definition: 'Note that you have to configure logging for Named Pipe Events in Sysmon config (Event ID 17 and Event ID 18)'
+detection:
+    selection:
+        PipeName|re: '^\\[0-9a-f]{7,10}$'
+    condition: selection
+falsepositives:
+    - Legitimate software that uses short random hexadecimal pipe names
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Cobalt Strike post-exploitation pipe (before 4.2)
+      technique: T1559
+      atomic_guid: 8dbfc15c-527b-4ab0-a272-019f469d367f

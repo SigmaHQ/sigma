@@ -1,0 +1,52 @@
+title: System Information Reconnaissance Via Reg.EXE
+id: f463b547-f769-40fd-8e2f-b2de08105b65
+status: experimental
+description: |
+    Detects the execution of "reg.exe" in order to query registry locations that reveal information about the system, such as the BIOS and the hardware model, the boot options, the configured geographic location or the state of the Software Inventory Logging feature.
+    Malware queries these locations to detect virtual machines and safe mode or to determine the location of the victim.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1012/T1012.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1012
+    - attack.t1082
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\reg.exe'
+        - OriginalFileName: 'reg.exe'
+    selection_flag:
+        CommandLine|contains: ' query '
+    selection_key:
+        CommandLine|contains:
+            - 'Control Panel\International\Geo'
+            - 'Control\SystemInformation'
+            - 'HARDWARE\DESCRIPTION\System'
+            - 'SoftwareInventoryLogging'
+            - 'SystemStartOptions'
+    condition: all of selection_*
+falsepositives:
+    - Inventory and software deployment scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Check Software Inventory Logging (SIL) status via Registry
+      technique: T1012
+      atomic_guid: 5c784969-1d43-4ac7-8c3d-ed6d025ed10d
+    - type: atomic-red-team
+      name: Inspect SystemStartOptions Value in Registry
+      technique: T1012
+      atomic_guid: 96257079-cdc1-4aba-8705-3146e94b6dce
+    - type: atomic-red-team
+      name: Check computer location
+      technique: T1082
+      atomic_guid: 96be6002-9200-47db-94cb-c3e27de1cb36
+    - type: atomic-red-team
+      name: BIOS Information Discovery through Registry
+      technique: T1082
+      atomic_guid: f2f91612-d904-49d7-87c2-6c165d23bead
