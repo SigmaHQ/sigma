@@ -1,12 +1,16 @@
 title: Linux Crypto Mining Indicators
 id: 9069ea3c-b213-4c52-be13-86506a227ab1
 status: test
-description: Detects command line parameters or strings often used by crypto miners
+description: |
+    Detects command line parameters or strings often used by crypto miners, such as XMRig-style Monero miners.
+    This includes pool URLs using the stratum schemes, miner-only options (donate level, CPU priority, RandomX huge pages and MSR options, coin and algorithm selection),
+    the "modprobe msr allow_writes=on" sub process XMRig starts when running as root, and a binary named xmrig started with a configuration file.
 references:
     - https://web.archive.org/web/20220816044708/https://www.poolwatch.io/coin/monero
-author: Florian Roth (Nextron Systems)
+    - https://xmrig.com/docs/miner/command-line-options
+author: Florian Roth (Nextron Systems), Damian Villarreal (VISI)
 date: 2021-10-26
-modified: 2022-12-25
+modified: 2026-12-22
 tags:
     - attack.impact
     - attack.t1496
@@ -14,29 +18,52 @@ logsource:
     product: linux
     category: process_creation
 detection:
-    selection:
+    selection_cli:
         CommandLine|contains:
             - ' --cpu-priority='
-            - '--donate-level=0'
+            - ' --cpu-priority '
+            - '--donate-level'
             - ' -o pool.'
             - ' --nicehash'
-            - ' --algo=rx/0 '
+            - ' --algo=rx/0'
+            - ' --algo rx/0'
+            - ' -a rx/0'
+            - '--coin=monero'
+            - '--coin monero'
+            - '--randomx-1gb-pages'
+            - '--randomx-wrmsr'
+            - '--randomx-no-rdmsr'
+            - '--huge-pages-jit'
             - 'stratum+tcp://'
             - 'stratum+udp://'
-            # Sub process started by xmrig - the most popular Monero crypto miner - unknown if this causes any false positives
-            - 'sh -c /sbin/modprobe msr allow_writes=on'
+            - 'stratum+ssl://'
+            # Sub process started by xmrig - the most popular Monero crypto miner - when running as root
+            # Matches both the "sh -c /sbin/modprobe ..." wrapper and the modprobe process itself, regardless of the modprobe path
+            - 'modprobe msr allow_writes=on'
             # base64 encoded: --donate-level=
             - 'LS1kb25hdGUtbGV2ZWw9'
             - '0tZG9uYXRlLWxldmVsP'
             - 'tLWRvbmF0ZS1sZXZlbD'
-            # base64 encoded: stratum+tcp:// and stratum+udp://
+            # base64 encoded: stratum+tcp://, stratum+udp:// and stratum+ssl://
             - 'c3RyYXR1bSt0Y3A6Ly'
             - 'N0cmF0dW0rdGNwOi8v'
             - 'zdHJhdHVtK3RjcDovL'
             - 'c3RyYXR1bSt1ZHA6Ly'
             - 'N0cmF0dW0rdWRwOi8v'
             - 'zdHJhdHVtK3VkcDovL'
-    condition: selection
+            - 'c3RyYXR1bStzc2w6Ly'
+            - 'N0cmF0dW0rc3NsOi8v'
+            - 'zdHJhdHVtK3NzbDovL'
+    selection_xmrig_config_img:
+        Image|endswith: '/xmrig'
+    selection_xmrig_config_cli:
+        CommandLine|contains:
+            - ' -c '
+            - ' --config'
+    condition: selection_cli or all of selection_xmrig_config_*
 falsepositives:
     - Legitimate use of crypto miners
+    - Scripts or analysts searching for these strings (e.g. "grep stratum+tcp://" or "pkill -f donate-level"), as their own command line contains the string
+    - CPU undervolting or thermal tools that load the msr module with "allow_writes=on"
 level: high
+regression_tests_path: regression_data/rules/linux/process_creation/proc_creation_lnx_crypto_mining/info.yml
