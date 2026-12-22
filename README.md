@@ -136,6 +136,7 @@ Join the Sigma community on [Discord](https://discord.gg/CZhaX3ygdt) to discuss 
 * [Varpulis](https://varpulis-cep.com) - Open-source stream engine that runs Sigma rules, correlation rules included, on Kafka or NATS event streams, judged in event time
 * [VirusTotal](https://docs.virustotal.com/docs/crowdsourced-sigma-rules) - Whenever a sample matches any open-source Sigma rules, the matching rules are displayed as part of the file report
 * [ypsilon](https://github.com/P4T12ICK/ypsilon) - Automated Use Case Testing
+* [ZettelForge](https://github.com/ThreatRecall/zettelforge) - Ingests Sigma rules into a local knowledge graph and links them to ATT&CK techniques, log sources and references
 
 ## 📜 Maintainers
 
