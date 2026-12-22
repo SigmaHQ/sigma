@@ -1,0 +1,47 @@
+title: Suspicious Electron Binary Execution Via ELECTRON_RUN_AS_NODE
+id: fef4efde-85bb-4b9f-993d-67da33127835
+related:
+    - id: 378a05d8-963c-46c9-bcce-13c7657eac99
+      type: similar
+status: experimental
+description: |
+    Detects command lines setting the ELECTRON_RUN_AS_NODE environment variable to execute arbitrary JavaScript
+    through an Electron-based desktop application binary (e.g. VS Code, Slack, Discord, Teams).
+    When the RunAsNode fuse is left enabled, attackers can abuse a signed Electron binary as a Node.js runtime
+    to execute inline code or scripts from writable staging paths while inheriting the host application's identity and entitlements.
+references:
+    - https://www.electronjs.org/docs/latest/tutorial/fuses#runasnode
+    - https://www.electronjs.org/docs/latest/api/environment-variables#electron_run_as_node
+author: h4sec
+date: 2026-12-21
+tags:
+    - attack.execution
+    - attack.defense-evasion
+    - attack.t1059.007
+    - attack.t1218
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_enable:
+        CommandLine|contains:
+            - 'ELECTRON_RUN_AS_NODE=1'
+            - 'ELECTRON_RUN_AS_NODE="1"'
+            - "ELECTRON_RUN_AS_NODE='1'"
+            - 'ELECTRON_RUN_AS_NODE = 1'
+            - 'ELECTRON_RUN_AS_NODE = "1"'
+            - "ELECTRON_RUN_AS_NODE = '1'"
+    selection_exec:
+        CommandLine|contains:
+            - ' -e '
+            - ' --eval '
+            - ' -p '
+            - ' --print '
+            - '\AppData\Local\Temp\'
+            - '\Windows\Temp\'
+            - '\Users\Public\'
+            - ':\ProgramData\'
+    condition: all of selection_*
+falsepositives:
+    - Developers launching VS Code or other Electron apps as Node.js for local build scripts or debugging
+level: medium

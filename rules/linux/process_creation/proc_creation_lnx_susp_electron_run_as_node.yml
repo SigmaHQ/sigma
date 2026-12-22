@@ -1,0 +1,40 @@
+title: Suspicious Electron Binary Execution Via ELECTRON_RUN_AS_NODE - Linux
+id: 42f43c88-0a98-42db-8935-0199359d5d5b
+status: experimental
+description: |
+    Detects command lines setting ELECTRON_RUN_AS_NODE=1 to run inline JavaScript or scripts from temporary directories
+    using an Electron-based desktop application binary on Linux.
+    When the RunAsNode fuse is left enabled, attackers can repurpose signed Electron binaries as Node.js runtimes
+    to execute arbitrary code or establish reverse shells without relying on a standalone node binary.
+references:
+    - https://www.electronjs.org/docs/latest/tutorial/fuses#runasnode
+    - https://www.electronjs.org/docs/latest/api/environment-variables#electron_run_as_node
+author: h4sec
+date: 2026-12-21
+tags:
+    - attack.execution
+    - attack.defense-evasion
+    - attack.t1059.007
+    - attack.t1218
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_env:
+        CommandLine|contains:
+            - 'ELECTRON_RUN_AS_NODE=1'
+            - 'ELECTRON_RUN_AS_NODE="1"'
+            - "ELECTRON_RUN_AS_NODE='1'"
+    selection_exec:
+        CommandLine|contains:
+            - ' -e '
+            - ' --eval '
+            - ' -p '
+            - ' --print '
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate developer tooling invoking VS Code or other Electron applications with ELECTRON_RUN_AS_NODE=1
+level: medium
