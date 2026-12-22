@@ -1,0 +1,28 @@
+title: Binary Execution Via Dynamic Linker
+id: eb67a3b9-b66f-47c8-b8da-497784f40873
+status: experimental
+description: |
+    Detects a binary executed by invoking the dynamic linker directly (for example "/lib64/ld-linux-x86-64.so.2 /usr/bin/id").
+    In this case the executed program is the dynamic linker itself, which does not occur during normal execution where the linker only acts as an interpreter for other programs.
+    Adversaries run programs through the loader (ld-linux or ld-musl) to proxy execution and evade controls and detections that key on the target binary, such as application allow lists.
+references:
+    - https://attack.mitre.org/techniques/T1218/
+    - https://man7.org/linux/man-pages/man8/ld.so.8.html
+    - https://gtfobins.github.io/gtfobins/ld.so/
+author: vahid malekmohammadi
+date: 2026-12-18
+tags:
+    - attack.stealth
+    - attack.t1218
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|contains:
+            - '/ld-linux'
+            - '/ld-musl'
+    condition: selection
+falsepositives:
+    - Build, test or packaging workflows that run binaries through the loader explicitly
+level: high
