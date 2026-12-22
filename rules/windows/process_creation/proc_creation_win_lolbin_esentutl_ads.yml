@@ -1,0 +1,36 @@
+title: Esentutl Write To and Read From Alternate Data Stream
+id: d6df5c7d-8566-441a-ac2b-f4fdbab4944b
+status: experimental
+description: |
+    Detects Esentutl.exe in copy mode with an NTFS alternate data stream (ADS) as the source or destination.
+    Review the arguments to distinguish storing data in a stream from reading data out of it.
+references:
+    - https://lolbas-project.github.io/lolbas/Binaries/Esentutl/
+    - https://gist.github.com/api0cradle/cdd2d0d0ec9abb686f0e89306e277b8f
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.stealth
+    - attack.t1564.004
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\esentutl.exe'
+        - OriginalFileName: 'esentutl.exe'
+    selection_flags:
+        CommandLine|contains|all:
+            - ' /y'
+            - ' /d'
+    selection_ads:
+        CommandLine|re: '\\[^\\ ]+:[^\\/ ]'
+    condition: all of selection_*
+falsepositives:
+    - Authorized file-copy or recovery workflows that intentionally use alternate data streams
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Alternate Data Streams (ADS)
+      technique: T1564.004
+      atomic_guid: 8822c3b0-d9f9-4daf-a043-49f4602364f4
