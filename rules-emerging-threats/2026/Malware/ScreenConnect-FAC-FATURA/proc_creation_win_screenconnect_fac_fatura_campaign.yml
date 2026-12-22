@@ -1,0 +1,29 @@
+title: ScreenConnect Client Service Of FAC-FATURA Phishing Campaign
+id: a7dcf6f8-756b-4dcb-b744-8cdc1d25de31
+status: experimental
+description: |
+    Detects the ScreenConnect client service started with the parameters of the instance used in the "FAC-FATURA - Documento Eletronico" phishing campaign targeting Portuguese organisations.
+    The installer is a legitimate, signed ConnectWise binary. The malicious part is the relay and the campaign tag passed on the command line.
+references:
+    - https://jornalproenca.pt/sobreira-alvito-autarquia-alerta-para-email-fraudulento/
+    - https://www.virustotal.com/gui/file/c84615bfca83ebf85c4e48ee2ded23841046f5eaeaab7867d9b601961d6efdf0
+author: Isaac Maia
+date: 2026-12-21
+tags:
+    - attack.command-and-control
+    - attack.t1219.002
+    - detection.emerging-threats
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith: '\ScreenConnect.ClientService.exe'
+    selection_cli:
+        CommandLine|contains:
+            - 'instance-n3c7sj-relay.screenconnect.com'
+            - 'FAC-factura-brindar.ocasiao1'
+    condition: all of selection_*
+falsepositives:
+    - Unlikely
+level: high
