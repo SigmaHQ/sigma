@@ -1,0 +1,41 @@
+title: ASP.NET Machine Key Registry Access
+id: 9471b064-376e-4fcd-8fc1-26b1ee5a50a4
+status: experimental
+description: |
+    Detects access to the ASP.NET registry locations that store the auto-generated machine
+    keys (AutoGenKeys / AutoGenKeyV4) by a process other than the expected IIS/ASP.NET runtime.
+    These values hold the ViewState validation and decryption material, so reading them from an
+    unexpected process can indicate machine-key theft. Observed during NemesIIS
+    (CVE-2026-142748) post-exploitation, but the behavior applies to any attack targeting
+    ASP.NET machine keys.
+references:
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+    - https://support.microsoft.com/en-us/servicing/dotnetframework/troubleshooting/resolving-view-state-message-authentication-code-mac-errors
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4663
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.002
+logsource:
+    product: windows
+    service: security
+    definition: |
+        Requires an SACL with "Query Value" and "Enumerate Subkeys" auditing on the
+        ASP.NET AutoGenKeys / AutoGenKeyV4 registry keys so that Security Event 4663 records
+        the read access.
+detection:
+    selection:
+        EventID: 4663
+        ObjectType: 'Key'
+        ObjectName|contains|all:
+            - '\Microsoft\ASP.NET\'
+            - 'AutoGenKey'
+    filter_main_runtime:
+        ProcessName|endswith:
+            - '\inetsrv\w3wp.exe'
+            - '\inetinfo.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - The ASP.NET runtime or other first-party service accounts reading their own machine keys. Baseline the processes that legitimately access these keys in your environment and extend the filter accordingly.
+level: medium

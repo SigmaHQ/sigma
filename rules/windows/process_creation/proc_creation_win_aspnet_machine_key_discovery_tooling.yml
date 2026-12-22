@@ -1,0 +1,36 @@
+title: ASP.NET Machine Key Discovery Via Admin Tooling
+id: 8aec94d0-2ccf-480b-9181-780ffd5521cc
+status: experimental
+description: |
+    Detects the IIS/ASP.NET administrative tools "appcmd.exe" and "aspnet_regiis.exe" being
+    used to list or decrypt the "system.web/machineKey" configuration section. This dumps the
+    ViewState validation and decryption keys, which enables ViewState deserialization attacks.
+    Observed during NemesIIS (CVE-2026-142748) post-exploitation, but the behavior applies to
+    any attack targeting ASP.NET machine keys.
+references:
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_appcmd_img:
+        - Image|endswith: '\appcmd.exe'
+        - OriginalFileName: 'appcmd.exe'
+    selection_appcmd_cli:
+        CommandLine|re: '(?i)list\s+config.*section:["'']?(system\.web/)?machinekey'
+    selection_regiis_img:
+        - Image|endswith: '\aspnet_regiis.exe'
+        - OriginalFileName: 'aspnet_regiis.exe'
+    selection_regiis_cli:
+        CommandLine|re: '(?i)\s[-/]pdf?\s+"?system\.web/machinekey'
+    condition: (all of selection_appcmd_*) or (all of selection_regiis_*)
+falsepositives:
+    - Administrators legitimately exporting or migrating ASP.NET machine-key configuration
+level: medium
