@@ -1,0 +1,31 @@
+title: Potential NTDS.DIT Dump Via Dsdbutil.EXE
+id: 4aefbb19-11bd-4909-ae64-70ca9943369b
+status: experimental
+description: |
+    Detects Dsdbutil.exe execution with command-line indicators for Active Directory snapshots or installation media.
+    These operations can be legitimate. The process event does not establish that the directory database was copied or that credentials were extracted.
+references:
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/Dsdbutil/
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc753151(v=ws.11)
+    - https://www.trellix.com/blogs/research/detecting-ntdsdit-dumps-exfiltration-with-trellix-ndr/
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.credential-access
+    - attack.t1003.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\dsdbutil.exe'
+        - OriginalFileName: 'dsdbutil.exe'
+    selection_cli:
+        CommandLine|contains:
+            - 'snapshot'
+            - 'create full'
+            - ' ifm'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate Active Directory maintenance or backup snapshots performed by administrators
+level: high

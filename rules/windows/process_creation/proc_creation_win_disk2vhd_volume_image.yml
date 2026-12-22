@@ -1,0 +1,24 @@
+title: Volume Image Creation Via Disk2vhd
+id: 7b5668f7-e7d9-4845-a935-18aa6ce9ff40
+status: experimental
+description: |
+    Detects execution of the Sysinternals Disk2vhd tool, which creates virtual hard disk images of selected live volumes using Volume Snapshot Service.
+    Unexpected volume imaging may warrant investigation for potential collection of sensitive data. This rule does not establish credential extraction or malicious intent.
+references:
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/disk2vhd
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.collection
+    - attack.t1005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        - Image|endswith: '\disk2vhd.exe'
+        - OriginalFileName: 'Disk2Vhd.exe'
+    condition: selection
+falsepositives:
+    - Legitimate virtual machine migration or backup by administrators
+level: medium
