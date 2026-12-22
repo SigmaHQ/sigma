@@ -1,0 +1,33 @@
+title: Potential DLL Sideloading Via Canon MF Network Scan Utility
+id: 7f4a2e91-8c3b-4d1a-9e65-2b1c8a4f7031
+status: experimental
+description: Detects DLL sideloading via the signed Canon MF Network Scan Utility (CNMFSUT6.EXE) loading a non-system DLL or the companion library CNMFSUR6.DLL from outside standard system directories, as observed in PhantomScan loader campaigns.
+references:
+    - https://www.levelblue.com/blogs/spiderlabs-blog/phantomscan-a-multi-stage-malware-loader-abusing-canons-signed-scan-utility
+author: Simpleend2003
+date: 2026-12-18
+tags:
+    - attack.defense-evasion
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1574.001
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\CNMFSUT6.EXE'
+        ImageLoaded|endswith: '.dll'
+    filter_main_system:
+        ImageLoaded|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+            - 'C:\Windows\WinSxS\'
+    filter_main_legit_canon:
+        ImageLoaded|startswith:
+            - 'C:\Program Files\Canon\'
+            - 'C:\Program Files (x86)\Canon\'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Legitimate Canon MF Network Scan Utility installations located in custom non-default directories.
+level: high
