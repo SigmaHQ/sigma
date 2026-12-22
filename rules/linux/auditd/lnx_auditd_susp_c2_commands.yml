@@ -1,15 +1,17 @@
-title: Suspicious C2 Activities
+title: Network Or Data Transfer Tool Execution Via Auditd Watch
 id: f7158a64-6204-4d6d-868a-6e6378b467e0
 status: test
 description: |
-    Detects suspicious activities as declared by Florian Roth in its 'Best Practice Auditd Configuration'.
-    This includes the detection of the following commands; wget, curl, base64, nc, netcat, ncat, ssh, socat, wireshark, rawshark, rdesktop, nmap.
-    These commands match a few techniques from the tactics "Command and Control", including not exhaustively the following; Application Layer Protocol (T1071), Non-Application Layer Protocol (T1095), Data Encoding (T1132)
+    Detects events that the Neo23x0/auditd 'Best Practice Auditd Configuration' tags with the key 'susp_activity'.
+    These are mostly executions of network, remote access, encoding and data transfer tools such as wget, curl, base64, nc, ncat, socat, ssh, scp, sftp, ftp, ss, netstat, tshark, xfreerdp and nmap.
+    Attackers use these tools for command and control, e.g. Application Layer Protocol (T1071), Non-Application Layer Protocol (T1095) and Data Encoding (T1132), but administrators, users and scripts run them all the time, so a match alone is not suspicious.
+    Since April 2026, the configuration tags all executions with the generic key 'process_creation' instead, so this rule only matches events from older versions of it.
 references:
     - https://github.com/Neo23x0/auditd
+    - https://github.com/Neo23x0/auditd/commit/93eda3a488baf039ee6ffa8977c10add621f5c60
 author: Marie Euler
 date: 2020-05-18
-modified: 2021-11-27
+modified: 2026-12-02
 tags:
     - attack.command-and-control
 logsource:
@@ -45,5 +47,5 @@ detection:
         key: 'susp_activity'
     condition: selection
 falsepositives:
-    - Admin or User activity
-level: medium
+    - Legitimate use of the watched tools by administrators, users, scripts and package managers
+level: informational
