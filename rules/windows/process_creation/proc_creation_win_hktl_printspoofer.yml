@@ -19,9 +19,8 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection_img:
+    selection_binary:
         Image|contains: '\PrintSpoofer'
-    selection_hash:
         Hashes|contains:
             - 'IMPHASH=368E7A5F6ABE48AE2BEE847B357CD091'
             - 'IMPHASH=4F0BA62C14423794E06D9161D3D089B2'
@@ -40,7 +39,12 @@ detection:
             - 'powershell.exe'
             - 'powershell.exe"'
             - 'powershell'
-    condition: 1 of selection_*
+    filter_main_shells:
+        Image|endswith:
+            - '\bash.exe'
+            - '\sh.exe'
+        CommandLine|contains: ' -i -c '
+    condition: selection_binary or (selection_cli and not filter_main_shells)
 falsepositives:
     - Unknown
 level: high
