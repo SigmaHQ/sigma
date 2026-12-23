@@ -6,7 +6,7 @@ references:
     - https://github.com/ossec/ossec-hids/blob/f6502012b7380208db81f82311ad4a1994d39905/etc/rules/syslog_rules.xml
 author: Florian Roth (Nextron Systems)
 date: 2017-03-25
-modified: 2021-11-27
+modified: 2026-12-23
 tags:
     - attack.impact
 logsource:
@@ -19,7 +19,13 @@ detection:
         - 'Deactivating service'
         - 'Oversized packet received from'
         - 'imuxsock begins to drop messages'
-    condition: keywords
+    filter_main_bridge_ports:
+        # The kernel sets promiscuous mode on every port of a bridge, so each start of a container or a VM writes this line
+        - 'veth* entered promiscuous mode' # Docker and LXC
+        - 'tap*i0* entered promiscuous mode' # Proxmox VE VM, e.g. tap110i0
+        - 'fwpr* entered promiscuous mode' # Proxmox VE firewall, e.g. fwpr110p0
+        - 'fwln* entered promiscuous mode' # Proxmox VE firewall, e.g. fwln110i0
+    condition: keywords and not 1 of filter_main_*
 falsepositives:
-    - Unknown
+    - Network card that joins a bridge at boot on a host with containers or VMs
 level: medium
