@@ -1,0 +1,35 @@
+title: Bindfltapi.DLL Loaded By Uncommon Process
+id: 7a3f9c12-0b7e-4d3a-9a8e-0f6c2b45d7e2
+status: experimental
+description: |
+    Detects the load of "bindfltapi.dll", the user-mode API for the bind filter (bindflt.sys) minifilter driver, by a process located outside of the legitimate Windows system directories.
+    Adversaries abuse bind links to transparently redirect trusted folders, such as ProgramData or an EDR's installation directory, to an attacker-controlled location, blinding or breaking the EDR.
+    A load of bindfltapi.dll by any other process may indicate that a bind link is being created to redirect a trusted DLL path or file in order to neutralise AMSI and blind EDR sensors, a technique implemented by the EDR-Redir tool and documented by Bitdefender Labs.
+references:
+    - https://www.zerosalarium.com/2025/11/EDR-Redir-V2-Blind-EDR-With-Fake-Program-Files.html
+    - https://ipurple.team/2025/12/01/bind-link-edr-tampering
+    - https://github.com/TwoSevenOneT/EDR-Redir
+    - https://www.bitdefender.com/en-gb/blog/businessinsights/bind-link-abuses-windows-feature-edr-evasion-technique
+author: Vladan Sekulic
+date: 2026-12-18
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: '\bindfltapi.dll'
+    filter_main_system:
+        Image|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+            - 'C:\Windows\WinSxS\'
+    filter_optional_docker:
+        Image|startswith: 'C:\Program Files\Docker\'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Windows Sandbox, Windows containers or Store app components running outside of the Windows system directories
+    - Third-party container or virtualization software that uses bind links
+level: medium
