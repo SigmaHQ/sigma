@@ -30,7 +30,7 @@ regression_tests_path: ../../regression_data/rules/windows/process_creation/<rul
 
 ### EVTX
 
-Runs [`rsigma`](https://github.com/timescale/rsigma)
+Runs [`evtx-sigma-checker`](https://github.com/NextronSystems/evtx-baseline)
 against the `.evtx` sample using the THOR log-source config and the rule
 directory.
 
