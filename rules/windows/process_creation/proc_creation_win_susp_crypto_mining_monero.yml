@@ -1,12 +1,16 @@
 title: Potential Crypto Mining Activity
 id: 66c3b204-9f88-4d0a-a7f7-8a57d521ca55
 status: stable
-description: Detects command line parameters or strings often used by crypto miners
+description: |
+    Detects command line parameters or strings often used by crypto miners, such as XMRig-style Monero miners.
+    This includes pool URLs using the stratum schemes, miner-only options (donate level, CPU priority and thread hint, RandomX huge pages and MSR options, coin and algorithm selection),
+    and a binary named xmrig.exe started with a configuration file.
 references:
     - https://web.archive.org/web/20220816044708/https://www.poolwatch.io/coin/monero
-author: Florian Roth (Nextron Systems)
+    - https://xmrig.com/docs/miner/command-line-options
+author: Florian Roth (Nextron Systems), Damian Villarreal (VISI)
 date: 2021-10-26
-modified: 2023-02-13
+modified: 2026-12-22
 tags:
     - attack.impact
     - attack.t1496
@@ -14,33 +18,55 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection:
+    selection_cli:
         CommandLine|contains:
             - ' --cpu-priority='
-            - '--donate-level=0'
+            - ' --cpu-priority '
+            - '--cpu-max-threads-hint'
+            - '--donate-level'
             - ' -o pool.'
             - ' --nicehash'
-            - ' --algo=rx/0 '
+            - ' --algo=rx/0'
+            - ' --algo rx/0'
+            - ' -a rx/0'
+            - '--coin=monero'
+            - '--coin monero'
+            - '--randomx-1gb-pages'
+            - '--randomx-wrmsr'
+            - '--randomx-no-rdmsr'
+            - '--huge-pages-jit'
             - 'stratum+tcp://'
             - 'stratum+udp://'
+            - 'stratum+ssl://'
             # base64 encoded: --donate-level=
             - 'LS1kb25hdGUtbGV2ZWw9'
             - '0tZG9uYXRlLWxldmVsP'
             - 'tLWRvbmF0ZS1sZXZlbD'
-            # base64 encoded: stratum+tcp:// and stratum+udp://
+            # base64 encoded: stratum+tcp://, stratum+udp:// and stratum+ssl://
             - 'c3RyYXR1bSt0Y3A6Ly'
             - 'N0cmF0dW0rdGNwOi8v'
             - 'zdHJhdHVtK3RjcDovL'
             - 'c3RyYXR1bSt1ZHA6Ly'
             - 'N0cmF0dW0rdWRwOi8v'
             - 'zdHJhdHVtK3VkcDovL'
+            - 'c3RyYXR1bStzc2w6Ly'
+            - 'N0cmF0dW0rc3NsOi8v'
+            - 'zdHJhdHVtK3NzbDovL'
+    selection_xmrig_config_img:
+        Image|endswith: '\xmrig.exe'
+    selection_xmrig_config_cli:
+        CommandLine|contains:
+            - ' -c '
+            - ' --config'
     filter:
         CommandLine|contains:
             - ' pool.c '
             - ' pool.o '
             - 'gcc -'
-    condition: selection and not filter
+    condition: (selection_cli or all of selection_xmrig_config_*) and not filter
 falsepositives:
     - Legitimate use of crypto miners
     - Some build frameworks
+    - Scripts or analysts searching for these strings (e.g. 'findstr /c:"--donate-level"'), as their own command line contains the string
 level: high
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_susp_crypto_mining_monero/info.yml
