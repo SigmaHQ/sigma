@@ -15,6 +15,7 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "DS Access > Audit Directory Service Access" must be configured for Success and a SACL that audits the access must be set on the directory objects'
 detection:
     selection:
         EventID: 4662
@@ -23,9 +24,9 @@ detection:
             - 'Replicating Directory Changes In Filtered Set'
     filter_main_machine:
         SubjectUserName|endswith: '$'
-    filter_main_system:
+    filter_optional_aad_connect:
         SubjectUserName|startswith: 'MSOL_'
-    condition: selection and not 1 of filter_main_*
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
 falsepositives:
     - Azure AD Connect and other directory synchronisation accounts
 level: high

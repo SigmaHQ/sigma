@@ -18,24 +18,17 @@ detection:
     selection:
         TargetFilename|contains: '\Microsoft\Windows\WER\ReportQueue\'
         TargetFilename|endswith: '.wer'
-    filter_main_wer:
-        Image|endswith:
-            - '\WerFault.exe'
-            - '\WerFaultSecure.exe'
-            - '\wermgr.exe'
-            - '\svchost.exe'
-            - '\DWWIN.EXE'
-            - '\wsqmcons.exe'
-            - '\CompatTelRunner.exe'
-            - '\msiexec.exe'
-            - '\MoUsoCoreWorker.exe'
-            - '\MpCmdRun.exe'
+    filter_main_system_dir:
+        # WerFault.exe, WerFaultSecure.exe, wermgr.exe, svchost.exe, DWWIN.EXE, wsqmcons.exe, CompatTelRunner.exe, msiexec.exe, MoUsoCoreWorker.exe
+        Image|contains:
+            - ':\Windows\System32\'
+            - ':\Windows\SysWOW64\'
+            - ':\Windows\UUS\'
+    filter_main_defender:
+        Image|contains: '\Windows Defender\'
+        Image|endswith: '\MpCmdRun.exe'
     filter_main_kernel:
         Image: 'System'
-    filter_main_dir:
-        Image|startswith:
-            - 'C:\Windows\System32\'
-            - 'C:\Windows\SysWOW64\'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Applications that use the WER API to create custom reports

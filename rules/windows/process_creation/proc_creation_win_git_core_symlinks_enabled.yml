@@ -1,8 +1,8 @@
-title: Git Symbolic Link Support Enabled Globally
+title: Git Symbolic Link Support Enabled Via Git Config
 id: f49bf661-e3bc-4021-9144-a4addbff1bca
 status: experimental
 description: |
-    Detects that the support for symbolic links is enabled in the global git configuration.
+    Detects that the support for symbolic links is enabled in the git configuration.
     Symbolic links in repositories are required for the exploitation of the remote code execution vulnerability in git clone with submodules (CVE-2024-32002).
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1203/snapattack/snapattack.log
@@ -15,13 +15,15 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection:
-        Image|endswith: '\git.exe'
+    selection_img:
+        - Image|endswith: '\git.exe'
+        - OriginalFileName: 'git.exe'
+    selection_cli:
         CommandLine|contains|all:
             - 'config'
             - 'core.symlinks'
             - 'true'
-    condition: selection
+    condition: all of selection_*
 falsepositives:
     - Developers that work with repositories containing symbolic links
 level: low

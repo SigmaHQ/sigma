@@ -2,8 +2,8 @@ title: Scheduled Task Created For Auto-Elevating System Binary
 id: 934bbe8a-ee50-486e-b9b5-f04566f0bce2
 status: experimental
 description: |
-    Detects the creation of a scheduled task that starts CompMgmtLauncher.exe or eventvwr.exe.
-    These binaries are auto-elevating and execute handlers that can be hijacked in the user registry.
+    Detects the creation of a scheduled task that starts an auto-elevating system binary like CompMgmtLauncher.exe, eventvwr.exe or fodhelper.exe.
+    These binaries execute handlers that can be hijacked in the user registry.
     ValleyRAT registers such tasks to run its payload elevated.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053/valleyrat_schedtask/valleyrat_schedtask.log
@@ -18,10 +18,11 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Other Object Access Events" must be configured for Success'
 detection:
     selection:
         EventID: 4698
-        TaskContent|re: '(?i)<Command>"?[^<]*\\(?:CompMgmtLauncher|eventvwr|fodhelper|ComputerDefaults|sdclt)\.exe'
+        TaskContent|re: '(?i)<Command>"?(?:[^<"]*\\)?(?:CompMgmtLauncher|ComputerDefaults|eventvwr|fodhelper|sdclt)(?:\.exe)?"?</Command>'
     condition: selection
 falsepositives:
     - Unlikely

@@ -2,7 +2,7 @@ title: AWS IAM Role Created With Trust To An AWS Principal
 id: 61f30b58-f644-4c5e-b76a-f7c038aea0a1
 status: experimental
 description: |
-    Detects the creation of an IAM role whose trust policy names an AWS account, user or role as principal instead of a service.
+    Detects the creation of an IAM role whose trust policy names an AWS account, user, role or the wildcard as principal instead of a service.
     Roles that trust a foreign account are a common persistence mechanism.
     The account id in the trust policy has to be compared to the own accounts by the analyst.
 references:
@@ -20,7 +20,9 @@ detection:
     selection:
         eventSource: 'iam.amazonaws.com'
         eventName: 'CreateRole'
-        requestParameters.assumeRolePolicyDocument|contains: 'arn:aws:iam::'
+        requestParameters.assumeRolePolicyDocument|contains:
+            - '"AWS"'
+            - 'arn:aws:iam::'
     condition: selection
 falsepositives:
     - Legitimate cross-account roles, roles for third-party SaaS integrations

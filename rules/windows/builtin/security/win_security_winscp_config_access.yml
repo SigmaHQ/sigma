@@ -10,20 +10,21 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.credential-access
-    - attack.t1552.001
     - attack.t1552.002
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Registry" must be configured for Success and a SACL that audits the access must be set on the monitored registry keys'
 detection:
     selection:
         EventID: 4663
         ObjectName|contains: '\Martin Prikryl\WinSCP 2\'
     filter_main_winscp:
         ProcessName|endswith:
-            - '\WinSCP.exe'
             - '\WinSCP.com'
-            - '\svchost.exe'
+            - '\WinSCP.exe'
+    filter_main_svchost:
+        ProcessName: 'C:\Windows\System32\svchost.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Unknown

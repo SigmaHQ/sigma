@@ -1,5 +1,8 @@
 title: Root Shell Spawned By Binary In User Writable Directory
 id: eda100b7-da86-4ab4-a392-30dd46b4d59b
+related:
+    - id: 2fade0b6-7423-4835-9d4f-335b39b83867 # Shell Execution Of Process Located In Tmp Directory
+      type: similar
 status: experimental
 description: |
     Detects a shell or su that runs as root and whose parent process image is located in a home, download or temporary directory.
@@ -27,7 +30,7 @@ detection:
             - '/tmp/'
             - '/var/tmp/'
             - '/dev/shm/'
-    filter_main_tools:
+    filter_optional_tools:
         ParentImage|endswith:
             - '/sudo'
             - '/su'
@@ -39,7 +42,7 @@ detection:
             - '/python3'
             - '/node'
             - '/code'
-    filter_main_dirs:
+    filter_optional_dirs:
         ParentImage|contains:
             - '/.vscode-server/'
             - '/.nvm/'
@@ -47,7 +50,7 @@ detection:
             - '/.local/share/'
             - '/go/bin/'
             - '/snap/'
-    condition: selection and not 1 of filter_main_*
+    condition: selection and not 1 of filter_optional_*
 falsepositives:
     - Administrators that run self-built tools as root from their home directory
-level: high
+level: medium

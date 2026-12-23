@@ -4,7 +4,6 @@ status: experimental
 description: |
     Detects New-MailboxExportRequest with a target file that has a web script extension.
     This is the method that is used in ProxyShell to write a web shell.
-    The existing SigmaHQ rule for process creation doesn't cover script block logs.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/exchange/windows-powershell.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/pwsh_multipass.log
@@ -18,6 +17,7 @@ tags:
 logsource:
     category: ps_script
     product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
 detection:
     selection_cmd:
         ScriptBlockText|contains|all:
@@ -27,6 +27,7 @@ detection:
         ScriptBlockText|contains:
             - '.aspx'
             - '.asp"'
+            - '.asp'''
             - '.asp '
             - '.ashx'
             - '.asmx'

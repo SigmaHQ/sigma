@@ -1,8 +1,8 @@
-title: System Binary Copied To Different Name Via Copy-Item
+title: LOL-Binary Copied From System Directory - PowerShell
 id: e455d28e-aa1b-4943-a574-6d76cb193cab
 status: experimental
 description: |
-    Detects that a commonly abused system binary is copied from the system directory to another location with Copy-Item.
+    Detects PowerShell scripts that copy a commonly abused system binary from the system directory with "Copy-Item" or one of its aliases.
     Attackers rename these binaries to evade detections that are based on the image name.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218.010/atomic_red_team/windows-powershell.log
@@ -15,29 +15,14 @@ tags:
 logsource:
     category: ps_script
     product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
 detection:
-    selection_cmd:
-        ScriptBlockText|contains:
-            - 'Copy-Item'
-            - 'cpi '
-            - 'copy '
-            - 'cp '
-    selection_src:
-        ScriptBlockText|contains:
-            - '\system32\regsvr32.exe'
-            - '\system32\rundll32.exe'
-            - '\system32\mshta.exe'
-            - '\system32\certutil.exe'
-            - '\system32\cmd.exe'
-            - '\system32\wscript.exe'
-            - '\system32\cscript.exe'
-            - '\system32\bitsadmin.exe'
-            - '\system32\msiexec.exe'
-            - '\WindowsPowerShell\v1.0\powershell.exe'
-            - '\system32\wbem\wmic.exe'
-            - '\syswow64\regsvr32.exe'
-            - '\syswow64\rundll32.exe'
-    condition: all of selection_*
+    selection:
+        # Copy command and system binary in the same statement, e.g.:
+        #   Copy-Item -Path C:\Windows\System32\cmd.exe -Destination C:\Users\Public\svchost.exe
+        #   copy $env:windir\System32\WindowsPowerShell\v1.0\powershell.exe $env:TEMP\taskhostw.exe
+        ScriptBlockText|re|i: '(?:^|[\s;|&({])(?:Copy-Item|copy|cpi|cp)\s[^;|\r\n]{0,128}\\(?:System32|SysWOW64)\\(?:bitsadmin|certutil|cmd|cscript|mshta|msiexec|regsvr32|rundll32|wbem\\wmic|WindowsPowerShell\\v1\.0\\powershell|wscript)\.exe'
+    condition: selection
 falsepositives:
     - Rare administrative scripts
 level: medium

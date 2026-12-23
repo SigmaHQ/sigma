@@ -17,11 +17,14 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Other Object Access Events" must be configured for Success'
 detection:
     selection:
         EventID: 4698
-        TaskContent|re: '(?i)<Command>"?(?:[a-z]:\\\\?temp\\|[a-z]:\\windows\\temp\\|[a-z]:\\users\\public\\|[a-z]:\\users\\[^\\<]+\\appdata\\roaming\\|[a-z]:\\users\\[^\\<]+\\appdata\\local\\temp\\|%localappdata%|%appdata%|%temp%|%public%|[a-z]:\\programdata\\[^\\<]+\.(?:exe|bat|cmd|ps1|vbs|js)<)'
-    condition: selection
+        TaskContent|re: '(?i)<Command>"?(?:[a-z]:\\\\?temp\\|[a-z]:\\windows\\temp\\|[a-z]:\\users\\public\\|[a-z]:\\users\\[^\\<]+\\appdata\\roaming\\|[a-z]:\\users\\[^\\<]+\\appdata\\local\\temp\\|%localappdata%|%appdata%|%temp%|%public%|[a-z]:\\programdata\\[^\\<]+\.(?:exe|bat|cmd|ps1|vbs|js)"?<)'
+    filter_main_onedrive:
+        TaskContent|contains: '<Command>%localappdata%\Microsoft\OneDrive\OneDriveStandaloneUpdater.exe</Command>'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Per-user installed software that registers update tasks
 level: medium

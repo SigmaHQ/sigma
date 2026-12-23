@@ -19,20 +19,14 @@ logsource:
 detection:
     selection:
         ParentImage|endswith: '\services.exe'
-        Image|re: '^[A-Za-z]:\\Windows\\[A-Za-z]{8}\.exe$'
-    filter_main_known:
+        Image|re: '(?i)^[a-z]:\\Windows\\[a-z]{8}\.exe$'
+    filter_main_windows:
         Image|endswith:
             - '\explorer.exe'
             - '\HelpPane.exe'
-            - '\splwow64.exe'
-            - '\PSEXESVC.exe'
-            - '\bfsvc.exe'
-            - '\regedit.exe'
-            - '\notepad.exe'
-            - '\winhlp32.exe'
-            - '\hh.exe'
-            - '\write.exe'
-    condition: selection and not 1 of filter_main_*
+    filter_optional_psexec:
+        Image|endswith: '\PSEXESVC.exe'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
 falsepositives:
     - Legitimate services with eight letter binary names installed in the Windows directory
 level: high

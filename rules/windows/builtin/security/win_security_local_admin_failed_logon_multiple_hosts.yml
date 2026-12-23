@@ -11,7 +11,6 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.credential-access
-    - attack.lateral-movement
     - attack.t1110.004
 logsource:
     product: windows
@@ -20,8 +19,13 @@ detection:
     selection:
         EventID: 4625
         LogonType: 3
-        TargetUserName|re: '(?i)^administrator$'
-    condition: selection
+        TargetUserName: 'Administrator'
+    filter_main_no_remote_source:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Mistyped passwords
 level: informational

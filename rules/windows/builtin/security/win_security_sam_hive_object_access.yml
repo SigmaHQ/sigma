@@ -2,8 +2,8 @@ title: SAM Hive Object Access Audited
 id: 9fc6846d-6793-421d-94a4-646674ad9d23
 status: experimental
 description: |
-    Detects audited access to the SAM hive file or its registry representation below the system configuration directory.
-    Direct access to this object is used to dump local account hashes, e.g. with the HiveNightmare/SeriousSAM vulnerability (CVE-2021-36934).
+    Detects audited access to the SAM hive file in the system configuration directory, including its copies in volume shadow copies.
+    Direct access to this file is used to dump local account hashes, e.g. with the HiveNightmare/SeriousSAM vulnerability (CVE-2021-36934).
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.002/serioussam/windows-xml.log
 author: Thomas Patzke (AI assisted)
@@ -14,6 +14,7 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit File System" must be configured for Success and a SACL that audits the access must be set on the monitored files or directories'
 detection:
     selection:
         EventID: 4663

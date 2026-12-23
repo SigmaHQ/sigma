@@ -29,7 +29,17 @@ detection:
             - '/etc/crontab'
             - '/var/spool/cron'
             - '/etc/anacrontab'
-    condition: selection
+    filter_main_directory_lookup:
+        # Records for the watched directories themselves, e.g. written when the audit rules are loaded
+        name:
+            - '/etc/cron.d'
+            - '/etc/cron.daily'
+            - '/etc/cron.hourly'
+            - '/etc/cron.monthly'
+            - '/etc/cron.weekly'
+            - '/var/spool/cron'
+        nametype: 'NORMAL'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Package installations
     - Administrators that maintain cron jobs

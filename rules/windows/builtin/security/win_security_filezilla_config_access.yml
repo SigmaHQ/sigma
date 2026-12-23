@@ -12,6 +12,7 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit File System" must be configured for Success and a SACL that audits the access must be set on the monitored files or directories'
 detection:
     selection:
         EventID: 4663
@@ -24,11 +25,15 @@ detection:
             - '\filezilla.exe'
             - '\fzsftp.exe'
     filter_main_system:
-        ProcessName|endswith:
-            - '\explorer.exe'
-            - '\MsMpEng.exe'
-            - '\SearchProtocolHost.exe'
-            - '\SearchIndexer.exe'
+        ProcessName:
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Windows\System32\SearchIndexer.exe'
+            - 'C:\Windows\System32\SearchProtocolHost.exe'
+    filter_main_defender:
+        ProcessName|startswith:
+            - 'C:\Program Files\Windows Defender\'
+            - 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
+        ProcessName|endswith: '\MsMpEng.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Backup software

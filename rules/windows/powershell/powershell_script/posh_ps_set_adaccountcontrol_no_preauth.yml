@@ -17,17 +17,15 @@ tags:
 logsource:
     category: ps_script
     product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
 detection:
     selection_cmdlet:
         ScriptBlockText|contains:
             - 'Set-ADAccountControl'
             - 'Set-ADUser'
     selection_param:
-        ScriptBlockText|contains:
-            - '-DoesNotRequirePreAuth:$true'
-            - '-DoesNotRequirePreAuth $true'
-            - '-DoesNotRequirePreAuth 1'
-            - 'DoesNotRequirePreAuth=$true'
+        # -DoesNotRequirePreAuth $true, -DoesNotRequirePreAuth:$true, -DoesNotRequirePreAuth 1, @{DoesNotRequirePreAuth = $true}
+        ScriptBlockText|re|i: 'DoesNotRequirePreAuth(?:\s*[:=]\s*|\s+)(?:\$true|1)(?:\D|$)'
     condition: all of selection_*
 falsepositives:
     - Rare compatibility configurations for legacy systems

@@ -12,11 +12,16 @@ tags:
 logsource:
     category: webserver
 detection:
-    selection:
+    selection_page:
         cs-uri-query|contains|all:
-            - '/search?s='
+            - '/search?'
+            - 's='
+    selection_traversal:
+        cs-uri-query|contains:
             - '/../../'
-    condition: selection
+            - '/..%2f..%2f'
+            - '%2f..%2f..%2f'
+    condition: all of selection_*
 falsepositives:
     - Unknown
 level: medium

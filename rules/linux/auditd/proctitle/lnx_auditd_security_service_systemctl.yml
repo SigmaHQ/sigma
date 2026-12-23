@@ -47,7 +47,15 @@ detection:
             - 'apparmor'
             - 'rsyslog'
             - 'syslog-ng'
-    condition: all of selection_*
+    filter_main_reload_signal:
+        # Log rotation scripts, e.g. "systemctl kill -s HUP rsyslog.service"
+        proctitle|contains:
+            - ' --signal=HUP '
+            - ' --signal=SIGHUP '
+            - ' -s HUP '
+            - ' -s SIGHUP '
+    condition: all of selection_* and not 1 of filter_main_*
 falsepositives:
     - Maintenance and updates of the security tools
+    - Log rotation and configuration management that restart the services
 level: medium

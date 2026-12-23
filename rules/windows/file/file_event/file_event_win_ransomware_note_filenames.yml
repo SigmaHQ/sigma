@@ -11,7 +11,6 @@ date: 2026-12-17
 tags:
     - attack.impact
     - attack.t1486
-    - attack.t1485
 logsource:
     category: file_event
     product: windows
@@ -49,15 +48,17 @@ detection:
             - 'CONTI_README.txt'
             - 'RECOVER-FILES.txt'
             - '\_readme.txt'
-    condition: selection and not 1 of filter_main_*
     filter_main_installer:
-        Image|endswith: '\msiexec.exe'
+        Image|endswith:
+            - ':\Windows\System32\msiexec.exe'
+            - ':\Windows\SysWOW64\msiexec.exe'
     filter_main_programs:
         TargetFilename|contains:
-            - ':\Program Files\'
             - ':\Program Files (x86)\'
-            - '\site-packages\'
+            - ':\Program Files\'
             - '\node_modules\'
+            - '\site-packages\'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Unlikely
-level: high
+    - Legitimate software or archives that contain a file with one of these names, e.g. "_readme.txt"
+level: medium

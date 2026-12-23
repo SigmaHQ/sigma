@@ -2,8 +2,8 @@ title: Backup Deletion Via Wbadmin In Arbitrary Command Line
 id: dda2188a-8dfd-4088-98c9-3315c3bffbd8
 status: experimental
 description: |
-    Detects wbadmin commands that delete backups or the backup catalog in the command line of a process that isn't wbadmin.exe itself, e.g. cmd.exe /c or mmc.exe with wbadmin.msc.
-    The existing SigmaHQ rules require the image wbadmin.exe.
+    Detects wbadmin commands that delete backups or the backup catalog in the command line of a process that isn't wbadmin.exe itself, e.g. "cmd.exe /c".
+    Attackers and ransomware delete backups to inhibit the recovery of the system.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1490/atomic_red_team/windows-security-2.log
 author: Thomas Patzke (AI assisted)
@@ -20,9 +20,8 @@ detection:
             - 'wbadmin'
             - 'delete'
         CommandLine|contains:
-            - 'systemstatebackup'
+            - 'backup' # Also covers "systemstatebackup"
             - 'catalog'
-            - 'backup'
     filter_main_wbadmin:
         Image|endswith: '\wbadmin.exe'
     condition: selection and not 1 of filter_main_*

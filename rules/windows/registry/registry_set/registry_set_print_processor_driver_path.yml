@@ -1,12 +1,12 @@
-title: Print Processor Driver Set To Absolute Path
+title: New Print Processor Registered Via Registry
 id: 9351902c-9e76-4be2-98fe-cb34de48a8d9
 status: experimental
 description: |
-    Detects that the driver of a print processor is set to a DLL with an absolute path.
-    Print processor DLLs are loaded from the print processor directory and registered by file name only.
-    A path indicates the registration of a malicious print processor for persistence and privilege escalation in the spooler service.
+    Detects the registration of a print processor DLL through a direct write of the "Driver" value below the print processors key by a process other than the spooler service.
+    The spooler loads the configured DLL from the print processor directory with SYSTEM privileges, which is abused for persistence and privilege escalation.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.012/print_reg/sysmon_print.log
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1547.012/T1547.012.md
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
@@ -22,10 +22,11 @@ detection:
             - '\Control\Print\Environments\'
             - '\Print Processors\'
         TargetObject|endswith: '\Driver'
-        Details|contains:
-            - ':\'
-            - '\\\\'
-    condition: selection
+    filter_main_spooler:
+        Image: 'C:\Windows\System32\spoolsv.exe'
+    filter_main_default:
+        Details: 'winprint.dll'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Unlikely
-level: high
+    - Installation of printer drivers that register a print processor without the spooler API
+level: medium

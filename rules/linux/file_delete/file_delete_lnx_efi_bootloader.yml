@@ -13,13 +13,14 @@ tags:
     - attack.persistence
     - attack.t1542
     - attack.t1485
-    - attack.t1529
 logsource:
     category: file_delete
     product: linux
 detection:
     selection:
-        TargetFilename|startswith: '/boot/efi/EFI/'
+        TargetFilename|startswith:
+            - '/boot/efi/'
+            - '/efi/'
         TargetFilename|endswith: '.efi'
     filter_main_pkg:
         Image|endswith:
@@ -33,4 +34,6 @@ detection:
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Manual maintenance of the boot configuration
+    - Updates of the boot loader packages by package managers that are not covered by the filter, e.g. dnf or yum, which run inside of the Python interpreter
+    - Removal of old unified kernel images during kernel updates
 level: high

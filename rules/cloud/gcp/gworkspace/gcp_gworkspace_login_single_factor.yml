@@ -21,19 +21,17 @@ detection:
     selection:
         eventName: 'login_success'
         login_challenge_method|contains: 'password'
-    filter_second_factor:
+    filter_main_second_factor:
         login_challenge_method|contains:
+            - 'backup_code'
             - 'google_authenticator'
             - 'google_prompt'
-            - 'security_key'
-            - 'backup_code'
-            - 'totp'
             - 'idv_'
-            - 'sms'
-            - 'passkey'
-            - 'offline_otp'
             - 'internal_two_factor'
-    condition: selection and not filter_second_factor
+            - 'offline_otp'
+            - 'passkey'
+            - 'security_key'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Accounts without enforced 2-step verification, logins from trusted devices
 level: low

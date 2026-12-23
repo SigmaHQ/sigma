@@ -11,7 +11,6 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.privilege-escalation
-    - attack.persistence
     - attack.t1548.001
 logsource:
     product: linux
@@ -19,7 +18,7 @@ logsource:
 detection:
     selection_direct:
         type: 'EXECVE'
-        a0: 'setcap'
+        a0|endswith: 'setcap'
         a1|contains:
             - 'cap_setuid'
             - 'cap_setgid'
@@ -33,7 +32,7 @@ detection:
     selection_sudo:
         type: 'EXECVE'
         a0: 'sudo'
-        a1: 'setcap'
+        a1|endswith: 'setcap'
         a2|contains:
             - 'cap_setuid'
             - 'cap_setgid'

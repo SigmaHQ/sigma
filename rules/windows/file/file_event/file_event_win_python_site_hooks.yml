@@ -2,8 +2,8 @@ title: Python Site Customization Hook Created
 id: 325596c4-5088-47e7-a6ba-38f44d844387
 status: experimental
 description: |
-    Detects the creation of sitecustomize.py or usercustomize.py in a Python site-packages directory.
-    These files are executed at every start of the interpreter and are rarely used by legitimate packages, which makes them a persistence and code execution mechanism for malicious packages.
+    Detects the creation of a file named sitecustomize.py or usercustomize.py.
+    These modules are imported at every start of the Python interpreter if they are located in its module search path (e.g. site-packages) and are rarely used by legitimate packages, which makes them a persistence and code execution mechanism for malicious packages.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546/python_site_hooks_creation/python_site_hooks_creation.log
 author: Thomas Patzke (AI assisted)
@@ -22,11 +22,11 @@ detection:
         TargetFilename|endswith:
             - '\sitecustomize.py'
             - '\usercustomize.py'
-    condition: selection and not 1 of filter_main_*
-    filter_main_debugger:
+    filter_optional_debugger:
         TargetFilename|contains:
-            - '\pydev_sitecustomize\'
             - '\.vscode\extensions\'
+            - '\pydev_sitecustomize\'
+    condition: selection and not 1 of filter_optional_*
 falsepositives:
     - Python distributions and development environments that ship a sitecustomize module
 level: medium

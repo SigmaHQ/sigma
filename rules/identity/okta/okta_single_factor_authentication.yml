@@ -13,10 +13,7 @@ tags:
     - attack.stealth
     - attack.persistence
     - attack.privilege-escalation
-    - attack.defense-impairment
-    - attack.credential-access
     - attack.t1078.004
-    - attack.t1556
 logsource:
     product: okta
     service: okta
@@ -25,9 +22,9 @@ detection:
         eventType: 'policy.evaluate_sign_on'
         outcome.result: 'ALLOW'
         debugContext.debugData.authMethodFirstVerificationTime|exists: true
-    filter_second:
+    filter_main_second_factor:
         debugContext.debugData.authMethodSecondVerificationTime|exists: true
-    condition: selection and not filter_second
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Applications and users that are excluded from MFA by policy
 level: low

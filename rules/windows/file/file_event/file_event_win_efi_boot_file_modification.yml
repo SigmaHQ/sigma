@@ -12,7 +12,6 @@ date: 2026-12-17
 tags:
     - attack.persistence
     - attack.stealth
-    - attack.t1542.001
     - attack.t1542.003
 logsource:
     category: file_event
@@ -23,18 +22,22 @@ detection:
             - '\EFI\Boot\'
             - '\EFI\Microsoft\Boot\'
     filter_main_system:
+        Image|contains:
+            - ':\$WINDOWS.~BT\Sources\'
+            - ':\Windows\'
         Image|endswith:
             - '\bcdboot.exe'
             - '\bfsvc.exe'
-            - '\TiWorker.exe'
-            - '\poqexec.exe'
-            - '\MoUsoCoreWorker.exe'
-            - '\SetupHost.exe'
             - '\bootsect.exe'
+            - '\MoUsoCoreWorker.exe'
+            - '\poqexec.exe'
+            - '\SetupHost.exe'
             - '\svchost.exe'
+            - '\TiWorker.exe'
     filter_main_kernel:
         Image: 'System'
     condition: selection and not 1 of filter_main_*
 falsepositives:
+    - Creation of bootable media and extraction or deletion of copies of installation media
     - Installation of other operating systems or boot managers
-level: high
+level: medium

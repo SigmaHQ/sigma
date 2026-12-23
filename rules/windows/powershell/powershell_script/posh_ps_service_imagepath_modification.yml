@@ -16,18 +16,20 @@ tags:
 logsource:
     category: ps_script
     product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
 detection:
     selection_path:
         ScriptBlockText|contains|all:
             - '\CurrentControlSet\Services\'
             - 'ImagePath'
     selection_cmd:
-        ScriptBlockText|contains:
-            - 'reg.exe add'
-            - 'reg add'
-            - 'Set-ItemProperty'
-            - 'New-ItemProperty'
-            - 'sp '
+        - ScriptBlockText|contains:
+              - 'New-ItemProperty'
+              - 'reg add'
+              - 'reg.exe add'
+              - 'Set-ItemProperty'
+        # Alias of Set-ItemProperty as separate token, since the plain string matches in many unrelated words
+        - ScriptBlockText|re|i: '(?:^|[\s;|&({])sp\s'
     condition: all of selection_*
 falsepositives:
     - Software installation and repair scripts

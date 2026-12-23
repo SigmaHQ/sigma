@@ -16,6 +16,7 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Detailed File Share" must be configured for Success'
 detection:
     selection:
         EventID: 5145
@@ -24,9 +25,9 @@ detection:
             - '::1'
         RelativeTargetName|re: '[^\\:]:[^\\:]+$'
         AccessMask: '0x2'
-    filter_optional_zone:
-        RelativeTargetName|endswith: ':Zone.Identifier'
-    condition: selection and not 1 of filter_optional_*
+    filter_main_zone_identifier:
+        RelativeTargetName|contains: ':Zone.Identifier'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Unknown
 level: high

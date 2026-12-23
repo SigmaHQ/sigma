@@ -1,16 +1,15 @@
-title: MSSQL Dangerous Configuration Option Enabled
+title: MSSQL Dangerous Configuration Option Change
 id: 4936c777-c62e-43a6-957b-fc5d474302a6
 status: experimental
 description: |
-    Detects that a SQL Server configuration option is changed that allows the execution of code or access to external data, e.g. Ad Hoc Distributed Queries, Ole Automation Procedures or CLR.
-    The existing SigmaHQ rule only covers xp_cmdshell.
+    Detects that a SQL Server configuration option is changed that controls the execution of code or the access to external data, e.g. Ad Hoc Distributed Queries, Ole Automation Procedures or CLR.
+    Attackers with administrative access to the database enable these options to execute code on the server.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.001/simulation/adhocdq_windows_application.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.persistence
-    - attack.execution
     - attack.t1505.001
 logsource:
     product: windows
@@ -21,13 +20,13 @@ detection:
         EventID: 15457
         Data|contains:
             - 'Ad Hoc Distributed Queries'
-            - 'Ole Automation Procedures'
             - 'clr enabled'
-            - 'external scripts enabled'
             - 'clr strict security'
-            - 'scan for startup procs'
+            - 'external scripts enabled'
+            - 'Ole Automation Procedures'
             - 'remote admin connections'
+            - 'scan for startup procs'
     condition: selection
 falsepositives:
-    - Database administrators that enable the option for a legitimate purpose
+    - Database administrators that change the option for a legitimate purpose
 level: medium

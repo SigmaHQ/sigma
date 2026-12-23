@@ -10,23 +10,19 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.discovery
-    - attack.reconnaissance
     - attack.t1082
-    - attack.t1592
 logsource:
     category: process_creation
     product: windows
 detection:
-    selection:
-        Image|endswith: '\dxdiag.exe'
-        CommandLine|contains:
-            - ' /t '
-            - ' /x '
-            - ' -t '
-            - ' -x '
-            - ' /t"'
-            - ' /whql:off'
-    condition: selection
+    selection_img:
+        - Image|endswith: '\dxdiag.exe'
+        - OriginalFileName: 'dxdiag.exe'
+    selection_cli:
+        CommandLine|contains|windash:
+            - ' /t'
+            - ' /x'
+    condition: all of selection_*
 falsepositives:
     - Support and game launcher diagnostics
 level: low

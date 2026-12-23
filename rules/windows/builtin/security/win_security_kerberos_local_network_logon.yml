@@ -13,6 +13,7 @@ date: 2026-12-17
 tags:
     - attack.privilege-escalation
     - attack.credential-access
+    - attack.t1548
     - attack.t1558
 logsource:
     product: windows
@@ -23,7 +24,11 @@ detection:
         LogonType: 3
         AuthenticationPackageName: 'Kerberos'
         IpAddress: '127.0.0.1'
-    condition: selection
+    filter_main_machine:
+        TargetUserName|endswith: '$'
+    filter_main_port_null:
+        IpPort: 0
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Software that authenticates to local services with Kerberos
 level: medium

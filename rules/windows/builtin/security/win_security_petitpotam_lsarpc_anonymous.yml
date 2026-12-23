@@ -15,22 +15,15 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Detailed File Share" must be configured for Success'
 detection:
     selection:
         EventID: 5145
         RelativeTargetName:
-            - 'lsarpc'
             - 'efsrpc'
-            - 'lsass'
-            - 'samr'
-            - 'netlogon'
+            - 'lsarpc'
         SubjectUserName: 'ANONYMOUS LOGON'
-    filter_main_netlogon:
-        RelativeTargetName:
-            - 'samr'
-            - 'netlogon'
-            - 'lsass'
-    condition: selection and not 1 of filter_main_*
+    condition: selection
 falsepositives:
     - Legacy systems that use anonymous access to the local security authority
 level: high

@@ -18,13 +18,14 @@ logsource:
     product: windows
     service: system
 detection:
-    selection_event:
-        EventID: 7031
-    selection_xml:
+    selection:
+        Provider_Name: 'Service Control Manager'
+        EventID:
+            - 7031 # The X service terminated unexpectedly. A corrective action will be taken.
+            - 7034 # The X service terminated unexpectedly.
+        # Note: The service display name in "param1" is language specific
         param1: 'Print Spooler'
-    selection_message:
-        Message|contains: 'The Print Spooler service terminated unexpectedly'
-    condition: selection_event and (selection_xml or selection_message)
+    condition: selection
 falsepositives:
     - Faulty printer drivers
 level: medium

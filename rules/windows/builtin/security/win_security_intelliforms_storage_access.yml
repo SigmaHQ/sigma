@@ -8,21 +8,25 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.credential-access
-    - attack.t1552.001
     - attack.t1555.003
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Registry" must be configured for Success and a SACL that audits the access must be set on the monitored registry keys'
 detection:
     selection:
         EventID: 4663
         ObjectName|contains: '\Internet Explorer\IntelliForms\Storage'
     filter_main_browser:
-        ProcessName|endswith:
-            - '\iexplore.exe'
-            - '\explorer.exe'
-            - '\svchost.exe'
-            - '\msedge.exe'
+        ProcessName:
+            - 'C:\Program Files (x86)\Internet Explorer\iexplore.exe'
+            - 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+            - 'C:\Program Files\Internet Explorer\iexplore.exe'
+            - 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
+    filter_main_system:
+        ProcessName:
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Windows\System32\svchost.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Unknown

@@ -24,21 +24,31 @@ detection:
             - '/dd'
             - '/install'
     selection_cwd:
-        CurrentDirectory|startswith: '/boot'
+        - CurrentDirectory: '/boot'
+        - CurrentDirectory|startswith: '/boot/'
     selection_cmd:
         CommandLine|contains:
             - ' /boot/efi/'
             - ' /boot/grub'
             - 'of=/boot/'
-    filter_main_parent:
+    filter_main_package_manager:
         ParentImage|endswith:
             - '/dpkg'
             - '/rpm'
-            - '/update-grub'
-            - '/grub-mkconfig'
-            - '/update-initramfs'
-            - '/mkinitramfs'
-            - '/dracut'
+    filter_main_boot_scripts:
+        # These tools and the package maintainer scripts are shell scripts, the image of the parent process is the interpreter
+        ParentCommandLine|contains:
+            - '/etc/kernel/'
+            - '/var/lib/dpkg/info/'
+            - '/var/tmp/rpm-tmp.'
+            - 'dracut'
+            - 'grub-mkconfig'
+            - 'grub2-mkconfig'
+            - 'installkernel'
+            - 'kernel-install'
+            - 'mkinitramfs'
+            - 'update-grub'
+            - 'update-initramfs'
     condition: selection_img and 1 of selection_c* and not 1 of filter_main_*
 falsepositives:
     - Kernel and bootloader updates

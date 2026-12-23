@@ -6,7 +6,7 @@ references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1082/T1082.md
 author: Ömer Günal, oscd.community
 date: 2020-10-08
-modified: 2021-09-14
+modified: 2026-12-23
 tags:
     - attack.discovery
     - attack.t1082
@@ -14,7 +14,7 @@ logsource:
     product: linux
     category: process_creation
 detection:
-    selection:
+    selection_img:
         Image|endswith:
             - '/uname'
             - '/hostname'
@@ -23,7 +23,10 @@ detection:
             - '/dmidecode'
             - '/lscpu'
             - '/lsmod'
-    condition: selection
+    selection_kmod:
+        Image|endswith: '/kmod'
+        CommandLine|contains: ' list'
+    condition: 1 of selection_*
 falsepositives:
     - Legitimate administration activities
 level: informational

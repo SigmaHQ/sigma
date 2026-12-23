@@ -19,15 +19,16 @@ logsource:
 detection:
     selection:
         OriginalFileName:
+            - 'py.exe'
             - 'python.exe'
             - 'pythonw.exe'
-            - 'py.exe'
             - 'pyw.exe'
     filter_main_name:
-        Image|contains:
-            - '\python'
-            - '\py.exe'
-            - '\pyw.exe'
+        # Note: The regular expression covers versioned names such as "python3.exe", "python3.12.exe" or "pythonw3.12.exe"
+        - Image|endswith:
+              - '\py.exe'
+              - '\pyw.exe'
+        - Image|re: '(?i)\\pythonw?[0-9.]*\.exe$'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Software that bundles a renamed Python interpreter

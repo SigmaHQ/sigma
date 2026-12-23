@@ -16,13 +16,12 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Other Object Access Events" must be configured for Success'
 detection:
     selection:
         EventID: 4698
         TaskContent|re: '(?i)<Command>"?(?:[^<"]*\\)?(?:powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|msbuild|certutil|bitsadmin)(?:\.exe)?"?</Command>'
-    filter_optional_explorer:
-        TaskName: '\CreateExplorerShellUnelevatedTask'
-    condition: selection and not 1 of filter_optional_*
+    condition: selection
 falsepositives:
     - Administrative maintenance tasks
 level: medium

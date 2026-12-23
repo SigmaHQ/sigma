@@ -13,7 +13,6 @@ tags:
     - attack.persistence
     - attack.privilege-escalation
     - attack.t1098
-    - attack.t1136.001
 logsource:
     category: process_creation
     product: linux
@@ -22,14 +21,20 @@ detection:
         Image|endswith: '/usermod'
     selection_uid:
         CommandLine|contains:
-            - ' -u 0 '
             - ' --uid 0 '
+            - ' --uid=0 '
             - ' -ou 0 '
+            - ' -ou0 '
+            - ' -u 0 '
             - ' -u0 '
     selection_uid_end:
         CommandLine|endswith:
-            - ' -u 0'
             - ' --uid 0'
+            - ' --uid=0'
+            - ' -ou 0'
+            - ' -ou0'
+            - ' -u 0'
+            - ' -u0'
     condition: selection_img and 1 of selection_uid*
 falsepositives:
     - Unlikely

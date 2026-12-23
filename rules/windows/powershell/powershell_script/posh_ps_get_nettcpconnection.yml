@@ -13,10 +13,14 @@ tags:
 logsource:
     category: ps_script
     product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
 detection:
     selection:
         ScriptBlockText|contains: 'Get-NetTCPConnection'
-    condition: selection
+    filter_main_module:
+        # Definition of the cmdlet in the NetTCPIP module, which is logged when the module is loaded
+        ScriptBlockText|contains: '__cmdletization_'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Administrative scripts
     - Troubleshooting

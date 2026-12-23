@@ -16,23 +16,24 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "DS Access > Audit Directory Service Changes" must be configured for Success and a SACL that audits the change must be set on the directory objects'
 detection:
     selection:
         EventID: 5136
         AttributeLDAPDisplayName: 'servicePrincipalName'
         AttributeValue|contains:
-            - "­"
-            - "​"
-            - "‌"
-            - "‍"
-            - "‎"
-            - "‏"
-            - "⁠"
-            - "⁡"
-            - "⁢"
-            - "⁣"
-            - "⁤"
-            - "\uFEFF"
+            - "\u00AD" # soft hyphen
+            - "\u200B" # zero width space
+            - "\u200C" # zero width non-joiner
+            - "\u200D" # zero width joiner
+            - "\u200E" # left-to-right mark
+            - "\u200F" # right-to-left mark
+            - "\u2060" # word joiner
+            - "\u2061" # function application
+            - "\u2062" # invisible times
+            - "\u2063" # invisible separator
+            - "\u2064" # invisible plus
+            - "\uFEFF" # zero width no-break space
     condition: selection
 falsepositives:
     - Unlikely

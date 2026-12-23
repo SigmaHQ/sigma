@@ -1,8 +1,11 @@
 title: File Created In Mock Trusted Windows Directory
 id: d4d4bdd4-85a0-4e53-a4a1-4f4a133f7f54
+related:
+    - id: b6f91281-20aa-446a-b986-38a92813a18f # DLL Search Order Hijackig Via Additional Space in Path
+      type: similar
 status: experimental
 description: |
-    Detects the creation of files in a directory named like the Windows directory with a trailing space ("C:\Windows \").
+    Detects the creation of files in a directory named like the Windows or program files directory with a trailing space (e.g. "C:\Windows \").
     Such mock trusted directories are used to bypass UAC and to load manipulated files with auto-elevating binaries.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218.014/snapattack/snapattack.log
@@ -12,7 +15,6 @@ tags:
     - attack.privilege-escalation
     - attack.stealth
     - attack.t1548.002
-    - attack.t1218.014
     - attack.t1036.005
 logsource:
     category: file_event
@@ -20,8 +22,9 @@ logsource:
 detection:
     selection:
         TargetFilename|contains:
-            - ':\Windows \'
+            - ':\Program Files (x86) \'
             - ':\Program Files \'
+            - ':\Windows \'
     condition: selection
 falsepositives:
     - Unlikely

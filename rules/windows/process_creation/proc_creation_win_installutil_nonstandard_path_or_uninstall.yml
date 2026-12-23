@@ -18,15 +18,13 @@ detection:
     selection_img:
         - Image|endswith: '\InstallUtil.exe'
         - OriginalFileName: 'InstallUtil.exe'
-    filter_path:
-        Image|contains: '\Microsoft.NET\Framework'
     selection_uninstall:
-        CommandLine|contains:
+        CommandLine|contains|windash:
             - ' /u '
-            - ' -u '
             - ' /uninstall'
-            - ' -uninstall'
-    condition: selection_img and (not filter_path or selection_uninstall)
+    filter_main_framework_path:
+        Image|contains: ':\Windows\Microsoft.NET\Framework'
+    condition: selection_img and (selection_uninstall or not 1 of filter_main_*)
 falsepositives:
     - Developers that uninstall services with InstallUtil
 level: medium

@@ -8,21 +8,21 @@ references:
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-    - attack.exfiltration
     - attack.collection
     - attack.t1530
 logsource:
     product: aws
     service: cloudtrail
+    definition: 'Requirements: S3 data events (object-level logging) have to be enabled for the trail, they are not logged by default'
 detection:
     selection:
         eventSource: 's3.amazonaws.com'
         eventName: 'GetObject'
-    filter_error:
+    filter_main_error:
         errorCode|contains:
             - 'Denied'
             - 'NoSuch'
-    condition: selection and not filter_error
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Regular application access
 level: informational

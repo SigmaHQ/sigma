@@ -1,5 +1,8 @@
 title: GitHub Workflow File Created By Script Runtime
 id: d98654a2-8d21-48f0-8519-140f8bc8d9b9
+related:
+    - id: 503c2e5b-fb98-4608-975f-58af05aee98b # Shai-Hulud NPM Worm Workflow And Exfiltration Files
+      type: similar
 status: experimental
 description: |
     Detects the creation of a GitHub Actions workflow file by a JavaScript or Python runtime.
@@ -10,7 +13,6 @@ references:
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-    - attack.persistence
     - attack.initial-access
     - attack.t1195.001
 logsource:
@@ -28,7 +30,13 @@ detection:
             - '\deno.exe'
             - '\python.exe'
             - '\python3.exe'
-    condition: selection
+    filter_main_package_content:
+        # Workflow files that are part of an installed package
+        TargetFilename|contains:
+            - '\.bun\install\cache\'
+            - '\node_modules\'
+            - '\site-packages\'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Project generators and scaffolding tools
 level: medium

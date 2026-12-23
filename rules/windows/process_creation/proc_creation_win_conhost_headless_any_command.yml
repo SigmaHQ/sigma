@@ -15,14 +15,16 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection:
-        Image|endswith: '\conhost.exe'
+    selection_img:
+        - Image|endswith: '\conhost.exe'
+        - OriginalFileName: 'CONHOST.EXE'
+    selection_cli:
         CommandLine|contains: '--headless'
-    condition: selection and not 1 of filter_main_*
     filter_main_conpty:
         CommandLine|contains|all:
             - '--signal 0x'
             - '--server 0x'
+    condition: all of selection_* and not 1 of filter_main_*
 falsepositives:
     - Terminal applications that use the pseudo console with other parameters
 level: medium

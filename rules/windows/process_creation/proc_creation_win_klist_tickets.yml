@@ -14,14 +14,21 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection:
-        Image|endswith: '\klist.exe'
-        CommandLine|contains:
-            - ' tickets'
-            - ' tgt'
-            - ' sessions'
-            - ' kcd_cache'
-    condition: selection
+    selection_img:
+        - Image|endswith: '\klist.exe'
+        - OriginalFileName: 'klist.exe'
+    selection_cli:
+        - CommandLine|contains:
+              - ' kcd_cache'
+              - ' sessions'
+              - ' tgt'
+              - ' tickets'
+        # klist without a parameter lists the tickets of the current logon session
+        - CommandLine|endswith:
+              - 'klist'
+              - 'klist.exe'
+              - 'klist.exe"'
+    condition: all of selection_*
 falsepositives:
     - Administrators that troubleshoot Kerberos
 level: low

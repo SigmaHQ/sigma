@@ -4,7 +4,6 @@ status: experimental
 description: |
     Detects modifications of the access control of event log channels via the values ChannelAccess and CustomSD.
     A changed descriptor can prevent the reading of or writing to the log.
-    The existing SigmaHQ rule only matches descriptors with deny entries for specific groups.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.002/eventlog_sddl_tampering/cisco_evm_windows_new_custom_security_descriptor_set_on_eventlog_channel.log
 author: Thomas Patzke (AI assisted)
@@ -23,13 +22,18 @@ detection:
         TargetObject|contains: '\Services\EventLog\'
         TargetObject|endswith: '\CustomSD'
     filter_main_system:
-        Image|endswith:
-            - '\TiWorker.exe'
-            - '\svchost.exe'
-            - '\services.exe'
-            - '\msiexec.exe'
-            - '\poqexec.exe'
-            - '\wevtutil.exe'
+        Image:
+            - 'C:\Windows\servicing\TrustedInstaller.exe'
+            - 'C:\Windows\System32\msiexec.exe'
+            - 'C:\Windows\System32\poqexec.exe'
+            - 'C:\Windows\System32\services.exe'
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\wevtutil.exe'
+            - 'C:\Windows\SysWOW64\msiexec.exe'
+            - 'C:\Windows\SysWOW64\wevtutil.exe'
+    filter_main_tiworker:
+        Image|startswith: 'C:\Windows\WinSxS\'
+        Image|endswith: '\TiWorker.exe'
     condition: 1 of selection_* and not 1 of filter_main_*
 falsepositives:
     - Installation of event manifests by software installers

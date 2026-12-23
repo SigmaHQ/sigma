@@ -1,8 +1,8 @@
-title: Obfuscated Download Cradle With Alias And String Concatenation
+title: Obfuscated Download Cradle With String Concatenation - PowerShell
 id: 00d2a5d5-2d0e-46f9-ab02-3c3088830dc2
 status: experimental
 description: |
-    Detects script blocks that define an alias for a command name that is built at runtime and that contain a download cradle whose class and method names are split into concatenated strings.
+    Detects script blocks that contain a download cradle whose class names, method names or URL are split into concatenated strings, in combination with an alias definition, "CallByName" or "Invoke-Expression".
     Observed in Agent Tesla infection chains that start from CHM files.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/agent_tesla/chm_powershell/windows-powershell-xml.log
@@ -18,9 +18,10 @@ tags:
 logsource:
     category: ps_script
     product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
 detection:
     selection_concat:
-        ScriptBlockText|re: '(?i)(Down''\s*\+\s*''load|load''\s*\+\s*''Str|Ne''\s*\+\s*''t\.We|bCli''\s*\+\s*''ent|Obje''\s*\+\s*''ct|We''\s*\+\s*''bCl|Str''\s*\+\s*''ing|http''\s*\+\s*''|https''\s*\+\s*''://)'
+        ScriptBlockText|re: '(?i)(Down[''"]\s*\+\s*[''"]load|load[''"]\s*\+\s*[''"]Str|Ne[''"]\s*\+\s*[''"]t\.We|bCli[''"]\s*\+\s*[''"]ent|Obje[''"]\s*\+\s*[''"]ct|We[''"]\s*\+\s*[''"]bCl|Str[''"]\s*\+\s*[''"]ing|http[''"]\s*\+\s*[''"]|https[''"]\s*\+\s*[''"]://)'
     selection_exec:
         ScriptBlockText|contains:
             - 'sal '

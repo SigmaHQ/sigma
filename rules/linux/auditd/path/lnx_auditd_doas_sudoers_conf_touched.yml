@@ -14,7 +14,6 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.privilege-escalation
-    - attack.persistence
     - attack.t1548.003
 logsource:
     product: linux
@@ -30,7 +29,11 @@ detection:
               - 'sudoers'
               - 'doas.conf'
               - 'doas.conf~'
-    condition: all of selection_*
+    filter_main_directory_lookup:
+        # Records for the watched directory itself, e.g. written when the audit rules are loaded
+        name: '/etc/sudoers.d'
+        nametype: 'NORMAL'
+    condition: all of selection_* and not 1 of filter_main_*
 falsepositives:
     - Administrators and configuration management, sudo itself if read access is audited
 level: medium

@@ -20,7 +20,8 @@ detection:
         - Image|endswith: '\MSBuild.exe'
         - OriginalFileName: 'MSBuild.exe'
     selection_cli:
-        CommandLine|re: '(?i)(\\programdata|\\users\\public|\\temp|\\perflogs)\\[^\\ "]+\.(txt|log|dat|tmp|png|jpg|ini|cfg)'
+        # The path must not be the value of a switch like "/flp:logfile=C:\Temp\build.log"
+        CommandLine|re: '(?i)(?:^|\s)"?[^\s"=]*(?:\\programdata|\\users\\public|\\temp|\\perflogs)\\[^\\ "]+\.(?:txt|log|dat|tmp|png|jpg|ini|cfg)(?:[\s"]|$)'
     condition: all of selection_*
 falsepositives:
     - Unlikely

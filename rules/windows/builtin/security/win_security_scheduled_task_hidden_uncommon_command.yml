@@ -18,10 +18,13 @@ tags:
 logsource:
     product: windows
     service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Other Object Access Events" must be configured for Success'
 detection:
     selection:
         EventID: 4698
-        TaskContent|contains: '<Hidden>true</Hidden>'
+        TaskContent|contains|all:
+            - '<Command>'
+            - '<Hidden>true</Hidden>'
     filter_main_common:
         TaskContent|re: '(?i)<Command>"?(?:[a-z]:\\Program Files|[a-z]:\\Windows\\|%windir%|%systemroot%|%programfiles)'
     condition: selection and not 1 of filter_main_*

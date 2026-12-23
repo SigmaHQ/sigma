@@ -18,21 +18,28 @@ logsource:
     product: windows
 detection:
     selection_img:
-        Image|endswith:
-            - '\putty.exe'
-            - '\plink.exe'
-            - '\pscp.exe'
-            - '\psftp.exe'
-            - '\kitty.exe'
+        - Image|endswith:
+              - '\kitty.exe'
+              - '\plink.exe'
+              - '\pscp.exe'
+              - '\psftp.exe'
+              - '\putty.exe'
+        - OriginalFileName:
+              - 'Plink'
+              - 'PSCP'
+              - 'PSFTP'
+              - 'PuTTY'
     selection_path:
         Image|contains:
-            - ':\Users\Public\'
-            - '\AppData\Local\Temp\'
-            - ':\ProgramData\'
-            - ':\Windows\Temp\'
-            - ':\Temp\'
             - ':\Perflogs\'
-    condition: all of selection_*
+            - ':\ProgramData\'
+            - ':\Temp\'
+            - ':\Users\Public\'
+            - ':\Windows\Temp\'
+            - '\AppData\Local\Temp\'
+    filter_optional_chocolatey:
+        Image|contains: ':\ProgramData\chocolatey\'
+    condition: all of selection_* and not 1 of filter_optional_*
 falsepositives:
     - Portable use of PuTTY by administrators
 level: medium

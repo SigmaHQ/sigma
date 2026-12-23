@@ -1,9 +1,7 @@
 title: Service Installed For Known Vulnerable Driver
 id: dd1ea349-f07a-4e73-9247-93490dd409a2
 status: experimental
-description: |
-    Detects the installation of a kernel mode driver service for a driver file name that is well known for its abuse in bring your own vulnerable driver attacks.
-    The SigmaHQ rules for vulnerable drivers only cover the driver load event of Sysmon.
+description: Detects the installation of a kernel mode driver service for a driver file name that is well known for its abuse in bring your own vulnerable driver attacks.
 references:
     - https://www.loldrivers.io/
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-security.log
@@ -22,6 +20,7 @@ logsource:
     service: system
 detection:
     selection:
+        Provider_Name: 'Service Control Manager'
         EventID: 7045
         ServiceType: 'kernel mode driver'
         ImagePath|endswith:
@@ -45,6 +44,7 @@ detection:
             - '\viragt64.sys'
             - '\TfSysMon.sys'
     selection_bare:
+        Provider_Name: 'Service Control Manager'
         EventID: 7045
         ImagePath: 'dbutil_2_3.sys'
     condition: 1 of selection*
