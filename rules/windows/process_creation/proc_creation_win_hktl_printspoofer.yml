@@ -1,0 +1,51 @@
+title: HackTool - PrintSpoofer Execution
+id: 8d280471-b4a1-4105-8417-c6edc0c3bf9b
+status: experimental
+description: |
+    Detects the execution of PrintSpoofer, a privilege escalation hacking tool that abuses the Print Spooler service
+    and named pipe impersonation to escalate privileges from LOCAL SERVICE or NETWORK SERVICE to SYSTEM.
+    It requires the SeImpersonatePrivilege token privilege, commonly held by IIS and SQL Server service accounts.
+references:
+    - https://github.com/itm4n/PrintSpoofer
+    - https://itm4n.github.io/printspoofer-abusing-impersonate-privileges/
+    - https://book.hacktricks.xyz/windows-hardening/windows-local-privilege-escalation/roguepotato-and-printspoofer
+author: Ashish Pulivarthy (ashish-cybersec). Swachchhanda Shrawan Poudel (Nextron Systems)
+date: 2026-12-23
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1134.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_binary:
+        - Image|contains: '\PrintSpoofer'
+        - Hashes|contains:
+              - 'IMPHASH=368E7A5F6ABE48AE2BEE847B357CD091'
+              - 'IMPHASH=4F0BA62C14423794E06D9161D3D089B2'
+              - 'IMPHASH=545A81240793F9CA97306FA5B3AD76DF'
+              - 'IMPHASH=7B8F939BDC8C5C012AE2D37D3E480FA5'
+              - 'IMPHASH=94CF76AD39EC88550B5BBEC4624467FB'
+              - 'IMPHASH=C8BF48E03C8C37268B47F1D2591AA6FD'
+              - 'IMPHASH=F2FF4474739CACB754B8B8BD36C0C9A3'
+              - 'IMPHASH=F791CD4A748CCD343B08474C3039D254'
+    selection_cli:
+        CommandLine|re: '(-d\s{1,3}\d{1,2}|-i)\s{1,3}-c' # covers both PrintSpoofer.exe -d 1 -c cmd.exe or PrintSpoofer.exe -i -c cmd.exe
+        CommandLine|endswith:
+            - 'cmd.exe'
+            - 'cmd.exe"'
+            - 'cmd'
+            - 'powershell.exe'
+            - 'powershell.exe"'
+            - 'powershell'
+    filter_main_shells:
+        Image|endswith:
+            - '\bash.exe'
+            - '\sh.exe'
+        CommandLine|contains: ' -i -c '
+    condition: selection_binary or (selection_cli and not filter_main_shells)
+falsepositives:
+    - Unknown
+level: high
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_hktl_printspoofer/info.yml
