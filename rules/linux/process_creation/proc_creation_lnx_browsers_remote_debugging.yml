@@ -1,12 +1,9 @@
-title: Potential Cookie Theft via Chromium Remote Debugging
-    on Linux
+title: Potential Cookie Theft via Chromium Remote Debugging on Linux
 id: 8263330b-3689-428b-b1ec-fe363579223a
 related:
-    - id: 4dee5c6e-8824-4c05-b9f4-f3045af663e2
+    - id: b3d34dc5-2efd-4ae3-845f-8ec14921f449
       type: similar
     - id: 4b2de598-14c6-4bab-8e40-446d695fc185
-      type: similar
-    - id: 027ff9ea-85e7-42e3-99d2-bbb7069e02eb
       type: similar
 status: experimental
 description: |
@@ -34,14 +31,16 @@ detection:
     selection:
         CommandLine|contains:
             - '--remote-debugging-port='
-            - '--remote-debugging-pipe='
+            - '--remote-debugging-pipe'
             - '--remote-debugging-targets='
-    filter_disabled:
+    filter_optional_random_port:
         CommandLine|contains: '--remote-debugging-port=0'
-    condition: selection and not filter_disabled
+    condition: selection and not filter_optional_random_port
 falsepositives:
     - Developers debugging browser extensions or web
       applications
     - Automated testing frameworks using remote debugging
     - CI/CD pipelines running browser automation tests
+    - Random port selection, excluded by
+      filter_optional_random_port
 level: medium
