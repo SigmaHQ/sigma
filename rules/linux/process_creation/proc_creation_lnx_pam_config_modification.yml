@@ -1,0 +1,42 @@
+title: PAM Configuration Modified Via Command Line
+id: dd62e1ae-16cb-4362-ba5f-e60b5392ba6f
+status: experimental
+description: Detects modifications of PAM configuration files under /etc/pam.d using stream editors or shell redirection,
+    and the insertion of PAM rules that let every user authenticate, such as 'pam_succeed_if.so uid >= 0' or 'auth
+    sufficient pam_permit.so'.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1556.003/T1556.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.credential-access
+    - attack.persistence
+    - attack.t1556.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_sed:
+        Image|endswith:
+            - /sed
+            - /perl
+        CommandLine|contains|all:
+            - ' -i'
+            - /etc/pam.d/
+    selection_shell:
+        Image|endswith:
+            - /bash
+            - /dash
+            - /sh
+            - /zsh
+            - /ksh
+            - /fish
+        CommandLine|re: '>>?\s*/etc/pam\.d/'
+    selection_rule:
+        CommandLine|contains:
+            - pam_succeed_if.so uid >= 0
+            - auth sufficient pam_permit.so
+    condition: 1 of selection_*
+falsepositives:
+    - Configuration management tools changing PAM settings
+level: high

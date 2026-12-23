@@ -1,0 +1,38 @@
+title: Shell History File Cleared Or Redirected To Null
+id: b9c8940e-be60-4fee-8a82-a583fa9b7286
+status: experimental
+description: Detects attempts to empty a shell history file or to replace it with a link to /dev/null, e.g. 'cat
+    /dev/null > ~/.bash_history', 'echo "" > ~/.bash_history' or 'ln -sf /dev/null ~/.bash_history'. Attackers do
+    this to remove evidence of executed commands.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.003/T1070.003.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1690/T1690.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.stealth
+    - attack.t1070.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_link:
+        Image|endswith: /ln
+        CommandLine|contains: /dev/null
+    selection_link_target:
+        CommandLine|contains:
+            - _history
+            - .history
+    selection_redirect_shell:
+        Image|endswith:
+            - /bash
+            - /dash
+            - /sh
+            - /zsh
+            - /ksh
+            - /fish
+        CommandLine|re: (>|/dev/null\s*>)\s*\S*(_history|\.history|\$HISTFILE)
+    condition: (selection_link and selection_link_target) or selection_redirect_shell
+falsepositives:
+    - Users intentionally clearing their own history
+level: medium

@@ -1,0 +1,31 @@
+title: Mailbox Data Copied Or Moved On Linux
+id: dfba06d1-3a30-42d6-afab-7713d6f629cd
+status: experimental
+description: Detects copying or moving of local mail spool data under /var/spool/mail or /var/mail, which can be
+    used to collect or tamper with emails.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.008/T1070.008.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.stealth
+    - attack.collection
+    - attack.t1070.008
+    - attack.t1114.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+            - /cp
+            - /mv
+            - /rsync
+            - /tar
+        CommandLine|contains:
+            - /var/spool/mail/
+            - /var/mail/
+    condition: selection
+falsepositives:
+    - Mail server maintenance and backups
+level: low

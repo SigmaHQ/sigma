@@ -1,0 +1,22 @@
+title: Sudo Credential Caching Weakened Via tty_tickets
+id: d0fe8cf7-50b4-423a-b75a-7f5b96cebfd1
+status: experimental
+description: Detects command lines that add 'Defaults !tty_tickets' to sudoers. This makes sudo share cached credentials
+    across terminals, so that a process in another session can reuse them.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.003/T1548.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains: '!tty_tickets'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

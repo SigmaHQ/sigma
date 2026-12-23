@@ -1,0 +1,24 @@
+title: Shell Spawned Via Busybox
+id: 46966709-df38-450f-aed4-76f9dd51a06f
+status: experimental
+description: Detects busybox being used to start an interactive shell. Busybox is often present on minimal systems
+    and containers and is a known way to obtain a shell that bypasses restrictions on the regular shell binaries.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059.004/T1059.004.md
+    - https://gtfobins.github.io/gtfobins/busybox/
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: /busybox
+        CommandLine|re: busybox\s+(sh|ash|bash|hush)(\s|$)
+    condition: selection
+falsepositives:
+    - Embedded systems and containers that use busybox as their shell
+level: low

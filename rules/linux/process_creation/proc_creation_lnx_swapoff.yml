@@ -1,0 +1,25 @@
+title: Swap Disabled Via Swapoff
+id: 0e81087a-bc42-4702-9350-b71ebc9fde88
+status: experimental
+description: Detects the use of 'swapoff -a', which disables all swap areas. Attackers use this to prevent memory
+    content, such as keys or injected code, from being written to disk where forensic tools could find it.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: /swapoff
+        CommandLine|contains:
+            - ' -a'
+            - ' --all'
+    condition: selection
+falsepositives:
+    - System administration and container hosts that run without swap
+level: low
