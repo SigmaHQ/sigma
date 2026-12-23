@@ -1,0 +1,39 @@
+title: Potential Cookie Theft via Chromium Remote Debugging on macOS
+id: 4b2de598-14c6-4bab-8e40-446d695fc185
+related:
+    - id: b3d34dc5-2efd-4ae3-845f-8ec14921f449
+      type: similar
+    - id: 8263330b-3689-428b-b1ec-fe363579223a
+      type: similar
+status: experimental
+description: |
+    Detects the use of Chromium remote debugging arguments which can be abused to steal browser cookies, session data, and credentials.
+    An adversary may launch a browser with --remote-debugging-port or --remote-debugging-pipe and connect via Chrome DevTools Protocol to extract sensitive data without requiring any extension or exploit.
+references:
+    - https://developer.chrome.com/docs/devtools/remote-debugging
+    - https://github.com/defaultnamehere/cookie_crimes
+    - https://github.com/rapid7/metasploit-framework/blob/40f3d4b72ebce54297ffa5bdf59ed6daf6c7c524/documentation/modules/post/multi/gather/chrome_cookies.md
+    - https://posts.specterops.io/hands-in-the-cookie-jar-dumping-cookies-with-chromiums-remote-debugger-port-34c4f468844e
+author: PersonalRules
+date: 2026-12-23
+tags:
+    - attack.collection
+    - attack.credential-access
+    - attack.t1185
+    - attack.t1539
+logsource:
+    product: macos
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains:
+            - '--remote-debugging-port='
+            - '--remote-debugging-pipe'
+    filter_optional_random_port:
+        CommandLine|contains: '--remote-debugging-port=0'
+    condition: selection and not filter_optional_random_port
+falsepositives:
+    - Developers debugging browser extensions or web applications
+    - Automated testing frameworks using remote debugging
+    - CI/CD pipelines running browser automation tests
+level: medium
