@@ -1,0 +1,29 @@
+title: SMB Signing Requirement Disabled Via Registry
+id: 8cd6b2fa-db00-4812-ab9f-3a90479c038f
+status: experimental
+description: |
+    Detects when the "RequireSecuritySignature" registry value of the SMB server (LanmanServer) or the SMB client (LanmanWorkstation) is set to "0".
+    This corresponds to disabling the policies "Microsoft network server: Digitally sign communications (always)" or "Microsoft network client: Digitally sign communications (always)".
+    SMB signing protects against tampering and relay attacks. For SMB 2 and later, signing is controlled only by this value; if neither side requires signing, the connection is not signed.
+    Attackers may disable the requirement to make a host usable as a target or source in NTLM relay attacks.
+references:
+    - https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/overview-server-message-block-signing
+author: zazockeraz
+date: 2026-12-14
+tags:
+    - attack.persistence
+    - attack.defense-impairment
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\Services\LanmanServer\Parameters\RequireSecuritySignature'
+            - '\Services\LanmanWorkstation\Parameters\RequireSecuritySignature'
+        Details: 'DWORD (0x00000000)'
+    condition: selection
+falsepositives:
+    - Group Policy or configuration management tools that explicitly set SMB signing to "not required", for example for compatibility with legacy devices such as NAS systems or printers. These writes typically recur at each policy refresh and can be filtered by host or process.
+level: medium
