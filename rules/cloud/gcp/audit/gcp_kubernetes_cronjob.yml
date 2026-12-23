@@ -9,9 +9,11 @@ references:
     - https://cloud.google.com/kubernetes-engine/docs
     - https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/
     - https://kubernetes.io/docs/concepts/workloads/controllers/job/
+    - https://github.com/panther-labs/panther-analysis/blob/7918d8026ae2c6ebfe2da23ea0661b8345568a82/rules/kubernetes_rules/k8s_cronjob_created_or_modified.yml
+    - https://github.com/google/ml-workload-debugging-wiki/blob/c9e71cf8d5fc1bc85f68058d81b094fa2cfc8ece/_wiki/playbooks/gotchas-cloud-logging.md
 author: Austin Songer @austinsonger
 date: 2021-11-22
-modified: 2022-12-25
+modified: 2026-12-23
 tags:
     - attack.persistence
     - attack.privilege-escalation
@@ -22,8 +24,8 @@ logsource:
 detection:
     selection:
         gcp.audit.method_name:
-            - io.k8s.api.batch.v*.Job
-            - io.k8s.api.batch.v*.CronJob
+            - io.k8s.batch.v*.jobs.create
+            - io.k8s.batch.v*.cronjobs.create
     condition: selection
 falsepositives:
     - Google Cloud Kubernetes CronJob/Job may be done by a system administrator.
