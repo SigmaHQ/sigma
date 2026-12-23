@@ -9,10 +9,10 @@ references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f296668303c29d3f4c07e42bdd2b28d8dd6625f9/atomics/T1112/T1112.md
 author: Nasreddine Bencherchali (Nextron Systems)
 date: 2023-02-17
-modified: 2023-03-05
+modified: 2026-12-18
 tags:
     - attack.persistence
-    - attack.defense-evasion
+    - attack.defense-impairment
     - attack.t1112
 logsource:
     category: registry_set
@@ -31,7 +31,7 @@ detection:
     filter_default_redirect_program_cli:
         Image|endswith: 'C:\WINDOWS\system32\svchost.exe' # Set via GPO
         TargetObject|endswith: '\Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionProgramCommandLineParameters'
-        Details: '-url hcp://services/centers/support?topic=%%s'
+        Details: '-url hcp://services/centers/support\?topic=%%s'
     filter_url:
         Details: 'http://go.microsoft.com/fwlink/events.asp'
     filter_cleaner:
@@ -40,3 +40,12 @@ detection:
 falsepositives:
     - Unknown
 level: medium
+simulation:
+    - type: atomic-red-team
+      name: Event Viewer Registry Modification - Redirection URL
+      technique: T1112
+      atomic_guid: 6174be7f-5153-4afd-92c5-e0c3b7cdb5ae
+    - type: atomic-red-team
+      name: Event Viewer Registry Modification - Redirection Program
+      technique: T1112
+      atomic_guid: 81483501-b8a5-4225-8b32-52128e2f69db
