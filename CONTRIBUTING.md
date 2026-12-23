@@ -58,12 +58,12 @@ git checkout -b your-feature-branch
      --validate-only
    ```
 
-   To also run the tests against EVTX files, you first need to download the [`evtx-sigma-checker`](https://github.com/NextronSystems/evtx-baseline) binary according to your operating-system:
+   To also run the tests against EVTX files, you first need to download the [`rsigma`](https://github.com/timescale/rsigma/releases) binary according to your operating-system in the version specified in `.github/workflows/regression-tests.yml`:
 
    ```bash
    python tests/regression_tests_runner.py \
      --rules-paths rules/ rules-emerging-threats/ rules-threat-hunting/ \
-     --evtx-checker /path/to/evtx-sigma-checker \
+     --rsigma /path/to/rsigma \
      --thor-config tests/thor.yml
    ```
 

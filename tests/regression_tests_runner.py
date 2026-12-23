@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,10 @@ try:
     from yaml import CSafeLoader as _YAMLLoader
 except ImportError:
     from yaml import SafeLoader as _YAMLLoader  # type: ignore[assignment]
+
+
+# Evaluates rules against EVTX files with rsigma
+EVTX_CHECKER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_baseline.py")
 
 
 def get_absolute_path(base_path: str, relative_path: str) -> str:
@@ -253,10 +258,10 @@ def _link(src: str, dst: str) -> None:
 
 def run_evtx_batch(
     evtx_test_items: List[tuple],
-    evtx_checker_path: str,
+    rsigma_path: str,
     thor_config: str,
 ) -> Optional[Dict[str, List[str]]]:
-    """Run evtx-sigma-checker once for all EVTX tests.
+    """Run rsigma once for all EVTX tests.
 
     Returns:
         Dict mapping rule_id -> list of matching JSON output lines, or None if the subprocess failed.
@@ -291,7 +296,9 @@ def run_evtx_batch(
                     )
 
         cmd = [
-            evtx_checker_path,
+            sys.executable,
+            EVTX_CHECKER,
+            "--rsigma", rsigma_path,
             "--log-source", thor_config,
             "--evtx-path", evtx_dir,
             "--rule-level", "informational",
@@ -301,14 +308,16 @@ def run_evtx_batch(
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
         except subprocess.TimeoutExpired:
-            print("  Timeout: batched evtx-sigma-checker timed out")
+            print("  Timeout: batched rsigma run timed out")
             return None
 
         if result.returncode != 0:
             stderr = result.stderr
             for rule_id, rule_path in id_to_path.items():
-                stderr = stderr.replace(os.path.join(rules_dir, f"{rule_id}.yml"), rule_path)
-            print(f"  Error: evtx-sigma-checker exited with code {result.returncode}: {stderr.strip()}")
+                stderr = re.sub(
+                    rf"\S*/{re.escape(rule_id)}\.yml", lambda _, path=rule_path: path, stderr
+                )
+            print(f"  Error: rsigma run exited with code {result.returncode}: {stderr.strip()}")
             print("  Aborting further EVTX tests. Fix the errors above before retrying.")
             return None
 
@@ -434,8 +443,8 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
-        "--evtx-checker",
-        help="Path to evtx-sigma-checker binary (required unless using --validate-only)",
+        "--rsigma",
+        help="Path to rsigma binary (required unless using --validate-only)",
     )
 
     parser.add_argument(
@@ -487,15 +496,15 @@ def init_checks(args: argparse.Namespace) -> None:
         print("Starting Regression Tests...")
 
         # Check required arguments for test execution
-        if not args.evtx_checker or not args.thor_config:
+        if not args.rsigma or not args.thor_config:
             print(
-                "Error: --evtx-checker and --thor-config are required unless using --validate-only"
+                "Error: --rsigma and --thor-config are required unless using --validate-only"
             )
             sys.exit(1)
 
-        # Check if evtx-sigma-checker exists
-        if not os.path.exists(args.evtx_checker):
-            print(f"Error: evtx-sigma-checker not found at {args.evtx_checker}")
+        # Check if rsigma exists
+        if not os.path.exists(args.rsigma):
+            print(f"Error: rsigma not found at {args.rsigma}")
             sys.exit(1)
 
         # Check if THOR config exists
@@ -510,7 +519,7 @@ def init_checks(args: argparse.Namespace) -> None:
         print(f"Rules paths: {args.rules_paths}")
 
     if not args.validate_only:
-        print(f"EVTX checker: {args.evtx_checker}")
+        print(f"rsigma: {args.rsigma}")
         print(f"Thor config: {args.thor_config}")
     print()
 
@@ -534,7 +543,7 @@ def run_tests(
 
     # --- EVTX: single batched subprocess call ---
     if evtx_items:
-        batch_matches = run_evtx_batch(evtx_items, args.evtx_checker, args.thor_config)
+        batch_matches = run_evtx_batch(evtx_items, args.rsigma, args.thor_config)
 
         for rule_info, i, test_data in evtx_items:
             rule_id = rule_info["id"]
@@ -742,7 +751,7 @@ def print_summary(total_tests: int, passed_tests: int, failures: List[Dict]) -> 
         print("-" * 40)
         batch_failures = [f for f in failures if f.get("batch_failed")]
         if batch_failures:
-            print(f"  evtx-sigma-checker batch failed ({len(batch_failures)} test(s) affected)\n")
+            print(f"  rsigma batch failed ({len(batch_failures)} test(s) affected)\n")
         for failure in failures:
             if failure.get("batch_failed"):
                 continue

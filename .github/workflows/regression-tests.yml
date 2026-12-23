@@ -10,7 +10,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  EVTX_BASELINE_VERSION: v0.8.5
+  RSIGMA_VERSION: v0.31.0
+  # Checksum of rsigma-x86_64-unknown-linux-gnu.tar.gz, must be updated with the version
+  RSIGMA_SHA256: f5bcca611c60134e1e51691674a94207468711eef5e3e0663699086b31c054ad
   JSON_MATCHER_VERSION: v0.0.2
 
 jobs:
@@ -34,22 +36,11 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r tests/regression_requirements.txt
 
-    - name: Cache evtx-sigma-checker
-      id: cache-evtx-checker
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-      with:
-        path: evtx-sigma-checker
-        key: evtx-sigma-checker-${{ env.EVTX_BASELINE_VERSION }}
-
-    - name: Download evtx-sigma-checker
-      if: steps.cache-evtx-checker.outputs.cache-hit != 'true'
+    - name: Install rsigma
       run: |
-        wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
-        chmod +x evtx-sigma-checker
-
-    - name: Set evtx-sigma-checker permissions
-      if: steps.cache-evtx-checker.outputs.cache-hit == 'true'
-      run: chmod +x evtx-sigma-checker
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
 
     - name: Cache json-checker
       id: cache-json-checker
@@ -70,4 +61,4 @@ jobs:
 
     - name: Run regression tests
       run: |
-        python tests/regression_tests_runner.py --rules-paths rules rules-emerging-threats rules-threat-hunting --evtx-checker ./evtx-sigma-checker --thor-config tests/thor.yml --ignore-validation --json-checker ./json_checker
+        python tests/regression_tests_runner.py --rules-paths rules rules-emerging-threats rules-threat-hunting --rsigma ./rsigma --thor-config tests/thor.yml --ignore-validation --json-checker ./json_checker
