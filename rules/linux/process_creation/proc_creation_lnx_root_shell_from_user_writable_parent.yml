@@ -1,51 +1,53 @@
 title: Root Shell Spawned By Binary In User Writable Directory
 id: eda100b7-da86-4ab4-a392-30dd46b4d59b
 status: experimental
-description: Detects a shell or su that runs as root and whose parent process image is located in a home, download or temporary directory. This is the typical result of a local privilege escalation exploit, e.g. Dirty Frag, Dirty Pipe or PwnKit proofs of concept.
+description: |
+    Detects a shell or su that runs as root and whose parent process image is located in a home, download or temporary directory.
+    This is the typical result of a local privilege escalation exploit, e.g. Dirty Frag, Dirty Pipe or PwnKit proofs of concept.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_dirtyfrag/linux_sysmon.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_dirtyfrag/linux_sysmon.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.t1068
+    - attack.privilege-escalation
+    - attack.t1068
 logsource:
     category: process_creation
     product: linux
 detection:
     selection:
-        User: root
+        User: 'root'
         Image|endswith:
-        - /sh
-        - /bash
-        - /dash
-        - /zsh
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
         ParentImage|startswith:
-        - /home/
-        - /tmp/
-        - /var/tmp/
-        - /dev/shm/
+            - '/home/'
+            - '/tmp/'
+            - '/var/tmp/'
+            - '/dev/shm/'
     filter_main_tools:
         ParentImage|endswith:
-        - /sudo
-        - /su
-        - /bash
-        - /sh
-        - /zsh
-        - /dash
-        - /python
-        - /python3
-        - /node
-        - /code
+            - '/sudo'
+            - '/su'
+            - '/bash'
+            - '/sh'
+            - '/zsh'
+            - '/dash'
+            - '/python'
+            - '/python3'
+            - '/node'
+            - '/code'
     filter_main_dirs:
         ParentImage|contains:
-        - /.vscode-server/
-        - /.nvm/
-        - /.cargo/
-        - /.local/share/
-        - /go/bin/
-        - /snap/
+            - '/.vscode-server/'
+            - '/.nvm/'
+            - '/.cargo/'
+            - '/.local/share/'
+            - '/go/bin/'
+            - '/snap/'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Administrators that run self-built tools as root from their home directory
+    - Administrators that run self-built tools as root from their home directory
 level: high

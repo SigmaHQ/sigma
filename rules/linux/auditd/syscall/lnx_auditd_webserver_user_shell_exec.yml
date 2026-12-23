@@ -1,52 +1,54 @@
 title: Shell Executed By Web Server Account
 id: ede5b263-0cbd-4eda-a90c-9acd9d85c1b3
 status: experimental
-description: Detects the execution of a shell by the account of the web server (www-data, apache, nginx). This indicates command execution via a web shell or a vulnerability of a web application.
+description: |
+    Detects the execution of a shell by the account of the web server (www-data, apache, nginx).
+    This indicates command execution via a web shell or a vulnerability of a web application.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php2shell/audit.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php2shell/audit.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.initial-access
-- attack.execution
-- attack.t1505.003
-- attack.t1190
-- attack.t1059.004
+    - attack.persistence
+    - attack.initial-access
+    - attack.execution
+    - attack.t1505.003
+    - attack.t1190
+    - attack.t1059.004
 logsource:
     product: linux
     service: auditd
 detection:
     selection_type:
-        type: SYSCALL
+        type: 'SYSCALL'
         exe|endswith:
-        - /sh
-        - /bash
-        - /dash
-        - /zsh
-        - /busybox
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/busybox'
     selection_syscall:
-    - syscall:
-      - 59
-      - 221
-      - execve
-    - SYSCALL: execve
+        - syscall:
+              - 59
+              - 221
+              - 'execve'
+        - SYSCALL: 'execve'
     selection_user:
-    - uid:
-      - 33
-      - 48
-      - www-data
-      - apache
-      - nginx
-      - http
-      - wwwrun
-    - UID:
-      - www-data
-      - apache
-      - nginx
-      - http
-      - wwwrun
+        - uid:
+              - 33
+              - 48
+              - 'www-data'
+              - 'apache'
+              - 'nginx'
+              - 'http'
+              - 'wwwrun'
+        - UID:
+              - 'www-data'
+              - 'apache'
+              - 'nginx'
+              - 'http'
+              - 'wwwrun'
     condition: all of selection_*
 falsepositives:
-- Web applications that call external programs via a shell, e.g. image converters or git
+    - Web applications that call external programs via a shell, e.g. image converters or git
 level: medium

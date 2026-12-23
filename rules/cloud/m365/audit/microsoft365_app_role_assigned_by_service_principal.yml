@@ -1,26 +1,28 @@
 title: Microsoft 365 App Role Assigned By Service Principal
 id: 1844da38-30c8-41da-a83e-20f8b94b819b
 status: experimental
-description: Detects an app role assignment to a service principal that was performed by a service principal instead of a user. A service principal with AppRoleAssignment.ReadWrite.All can grant itself any application permission and thereby bypass the admin consent process.
+description: |
+    Detects an app role assignment to a service principal that was performed by a service principal instead of a user.
+    A service principal with AppRoleAssignment.ReadWrite.All can grant itself any application permission and thereby bypass the admin consent process.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_bypass_admin_consent/o365_bypass_admin_consent.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_spn_privesc/o365_spn_privesc.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_bypass_admin_consent/o365_bypass_admin_consent.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_spn_privesc/o365_spn_privesc.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.persistence
-- attack.t1098.003
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1098.003
 logsource:
     product: m365
     service: audit
 detection:
     selection:
-        Workload: AzureActiveDirectory
-        Operation: Add app role assignment to service principal.
-        UserId|startswith: ServicePrincipal_
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Add app role assignment to service principal.'
+        UserId|startswith: 'ServicePrincipal_'
     condition: selection
 falsepositives:
-- Provisioning automation that runs as service principal
-- Microsoft first party services
+    - Provisioning automation that runs as service principal
+    - Microsoft first party services
 level: medium

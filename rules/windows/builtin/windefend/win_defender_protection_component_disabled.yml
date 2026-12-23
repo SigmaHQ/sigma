@@ -1,15 +1,17 @@
 title: Windows Defender Protection Component Disabled
 id: b7bd2535-3d87-497e-84d3-2a4df18fa90a
 status: experimental
-description: Detects configuration changes that disable protection components of Windows Defender like script scanning, behavior monitoring or controlled folder access. These values are not covered by the existing SigmaHQ rule for suspicious configuration changes.
+description: |
+    Detects configuration changes that disable protection components of Windows Defender like script scanning, behavior monitoring or controlled folder access.
+    These values are not covered by the existing SigmaHQ rule for suspicious configuration changes.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/defender/asr_registry.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.001/disable_defender_operational_wineventlog/disable_defender_component.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/defender/asr_registry.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.001/disable_defender_operational_wineventlog/disable_defender_component.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.defense-impairment
-- attack.t1685
+    - attack.defense-impairment
+    - attack.t1685
 logsource:
     product: windows
     service: windefend
@@ -18,22 +20,22 @@ detection:
         EventID: 5007
     selection_disable:
         NewValue|contains:
-        - \Real-Time Protection\DisableScriptScanning = 0x1
-        - \Real-Time Protection\DisableBehaviorMonitoring = 0x1
-        - \Real-Time Protection\DisableIOAVProtection = 0x1
-        - \Real-Time Protection\DisableOnAccessProtection = 0x1
-        - \Real-Time Protection\DisableRealtimeMonitoring = 0x1
-        - \Real-Time Protection\DisableScanOnRealtimeEnable = 0x1
-        - \Real-Time Protection\DisableIntrusionPreventionSystem = 0x1
-        - \Scan\DisableArchiveScanning = 0x1
-        - \Scan\DisableEmailScanning = 0x1
-        - \MpEngine\MpEnablePus = 0x0
-        - \SpyNet\SpyNetReporting = 0x0
+            - '\Real-Time Protection\DisableScriptScanning = 0x1'
+            - '\Real-Time Protection\DisableBehaviorMonitoring = 0x1'
+            - '\Real-Time Protection\DisableIOAVProtection = 0x1'
+            - '\Real-Time Protection\DisableOnAccessProtection = 0x1'
+            - '\Real-Time Protection\DisableRealtimeMonitoring = 0x1'
+            - '\Real-Time Protection\DisableScanOnRealtimeEnable = 0x1'
+            - '\Real-Time Protection\DisableIntrusionPreventionSystem = 0x1'
+            - '\Scan\DisableArchiveScanning = 0x1'
+            - '\Scan\DisableEmailScanning = 0x1'
+            - '\MpEngine\MpEnablePus = 0x0'
+            - '\SpyNet\SpyNetReporting = 0x0'
     selection_cfa:
-        OldValue|contains: \Controlled Folder Access\EnableControlledFolderAccess = 0x1
-        NewValue|contains: \Controlled Folder Access\EnableControlledFolderAccess = 0x0
+        OldValue|contains: '\Controlled Folder Access\EnableControlledFolderAccess = 0x1'
+        NewValue|contains: '\Controlled Folder Access\EnableControlledFolderAccess = 0x0'
     condition: selection_event and (selection_disable or selection_cfa)
 falsepositives:
-- Administrators that change the Defender configuration
-- Installation of another antivirus product
+    - Administrators that change the Defender configuration
+    - Installation of another antivirus product
 level: high

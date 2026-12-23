@@ -1,14 +1,17 @@
 title: Anonymous Access To LSARPC Or EFSRPC Named Pipe
 id: c16d8704-b772-4dda-8c47-c6fdd400b787
 status: experimental
-description: Detects the access to the named pipes lsarpc and efsrpc by the anonymous logon, independent of the share name reported in the event. This is an indicator of authentication coercion with PetitPotam. The existing SigmaHQ rule requires the share name IPC$.
+description: |
+    Detects the access to the named pipes lsarpc and efsrpc by the anonymous logon, independent of the share name reported in the event.
+    This is an indicator of authentication coercion with PetitPotam.
+    The existing SigmaHQ rule requires the share name IPC$.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1187/petitpotam/windows-xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1187/petitpotam/windows-xml.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.t1187
+    - attack.credential-access
+    - attack.t1187
 logsource:
     product: windows
     service: security
@@ -16,18 +19,18 @@ detection:
     selection:
         EventID: 5145
         RelativeTargetName:
-        - lsarpc
-        - efsrpc
-        - lsass
-        - samr
-        - netlogon
-        SubjectUserName: ANONYMOUS LOGON
+            - 'lsarpc'
+            - 'efsrpc'
+            - 'lsass'
+            - 'samr'
+            - 'netlogon'
+        SubjectUserName: 'ANONYMOUS LOGON'
     filter_main_netlogon:
         RelativeTargetName:
-        - samr
-        - netlogon
-        - lsass
+            - 'samr'
+            - 'netlogon'
+            - 'lsass'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Legacy systems that use anonymous access to the local security authority
+    - Legacy systems that use anonymous access to the local security authority
 level: high

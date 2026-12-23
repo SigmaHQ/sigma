@@ -1,63 +1,65 @@
 title: Executable With System Binary Name Started From Temp Or Public Directory
 id: 718dbcf3-45c6-4e7c-999e-6ee50ba44c5a
 status: experimental
-description: Detects the start of an executable that has the file name of a Windows system utility but is located in a temporary directory or in the public user profile. Attackers copy system binaries to other locations to evade detections that are based on the path or use the names for their own binaries.
+description: |
+    Detects the start of an executable that has the file name of a Windows system utility but is located in a temporary directory or in the public user profile.
+    Attackers copy system binaries to other locations to evade detections that are based on the path or use the names for their own binaries.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.003/atomic_red_team/cisco_evm.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/cmd_lolbas_usage/cisco_evm.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/excessive_distinct_processes_from_windows_temp/cisco_evm.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204.002/windows_binary_execution_from_an_archive/cisco_evm.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204/rare_executables/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.003/atomic_red_team/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/cmd_lolbas_usage/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/excessive_distinct_processes_from_windows_temp/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204.002/windows_binary_execution_from_an_archive/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204/rare_executables/cisco_evm.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.stealth
-- attack.t1036.003
-- attack.t1036.005
+    - attack.stealth
+    - attack.t1036.003
+    - attack.t1036.005
 logsource:
     category: process_creation
     product: windows
 detection:
     selection_path:
         Image|contains:
-        - \Windows\Temp\
-        - \AppData\Local\Temp\
-        - \Users\Public\
-        - \PerfLogs\
+            - '\Windows\Temp\'
+            - '\AppData\Local\Temp\'
+            - '\Users\Public\'
+            - '\PerfLogs\'
     selection_name:
         Image|endswith:
-        - \findstr.exe
-        - \cmd.exe
-        - \powershell.exe
-        - \rundll32.exe
-        - \regsvr32.exe
-        - \mshta.exe
-        - \certutil.exe
-        - \wscript.exe
-        - \cscript.exe
-        - \net.exe
-        - \net1.exe
-        - \whoami.exe
-        - \notepad.exe
-        - \svchost.exe
-        - \explorer.exe
-        - \reg.exe
-        - \sc.exe
-        - \schtasks.exe
-        - \bitsadmin.exe
-        - \msbuild.exe
-        - \installutil.exe
-        - \conhost.exe
-        - \dllhost.exe
-        - \taskhostw.exe
-        - \lsass.exe
-        - \services.exe
-        - \wmic.exe
-        - \curl.exe
-        - \tar.exe
-        - \expand.exe
-        - \makecab.exe
+            - '\findstr.exe'
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+            - '\mshta.exe'
+            - '\certutil.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\whoami.exe'
+            - '\notepad.exe'
+            - '\svchost.exe'
+            - '\explorer.exe'
+            - '\reg.exe'
+            - '\sc.exe'
+            - '\schtasks.exe'
+            - '\bitsadmin.exe'
+            - '\msbuild.exe'
+            - '\installutil.exe'
+            - '\conhost.exe'
+            - '\dllhost.exe'
+            - '\taskhostw.exe'
+            - '\lsass.exe'
+            - '\services.exe'
+            - '\wmic.exe'
+            - '\curl.exe'
+            - '\tar.exe'
+            - '\expand.exe'
+            - '\makecab.exe'
     condition: all of selection_*
 falsepositives:
-- Installers that extract helper copies of system tools
+    - Installers that extract helper copies of system tools
 level: medium

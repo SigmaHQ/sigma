@@ -3,30 +3,30 @@ id: 3aac5aac-c15d-4907-8991-c9bbb44b6108
 status: experimental
 description: Detects the system call ptrace, which is used to attach to other processes for debugging, credential theft from memory and process injection.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1055.008/linux_auditd_ptrace/linux_auditd_ptrace.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1055.008/linux_auditd_ptrace/linux_auditd_ptrace.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.stealth
-- attack.t1055.008
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055.008
 logsource:
     product: linux
     service: auditd
 detection:
     selection:
-    - type: SYSCALL
-      SYSCALL: ptrace
-    - type: SYSCALL
-      syscall:
-      - 101
-      - ptrace
+        - type: 'SYSCALL'
+          SYSCALL: 'ptrace'
+        - type: 'SYSCALL'
+          syscall:
+              - 101
+              - 'ptrace'
     filter_optional_debugger:
         exe|endswith:
-        - /gdb
-        - /lldb
-        - /ltrace
+            - '/gdb'
+            - '/lldb'
+            - '/ltrace'
     condition: selection and not 1 of filter_optional_*
 falsepositives:
-- Developers and administrators that use strace or debuggers
+    - Developers and administrators that use strace or debuggers
 level: medium

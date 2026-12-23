@@ -1,28 +1,30 @@
 title: Printer Driver File Staged By Spooler Service
 id: 6e39563d-88a4-4d1d-afdc-4d4109b20c82
 status: experimental
-description: Detects the creation of DLL files in the "New" staging directory of the printer driver store by the spooler service. This happens during the installation of a printer driver and was the visible artifact of the exploitation of PrintNightmare (CVE-2021-34527, CVE-2021-1675).
+description: |
+    Detects the creation of DLL files in the "New" staging directory of the printer driver store by the spooler service.
+    This happens during the installation of a printer driver and was the visible artifact of the exploitation of PrintNightmare (CVE-2021-34527, CVE-2021-1675).
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.012/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.012/snapattack/snapattack.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.persistence
-- attack.t1547.012
-- attack.t1068
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1547.012
+    - attack.t1068
 logsource:
     category: file_event
     product: windows
 detection:
     selection:
-        Image|endswith: \spoolsv.exe
+        Image|endswith: '\spoolsv.exe'
         TargetFilename|contains:
-        - \spool\drivers\x64\3\New\
-        - \spool\drivers\W32X86\3\New\
-        - \spool\drivers\ARM64\3\New\
-        TargetFilename|endswith: .dll
+            - '\spool\drivers\x64\3\New\'
+            - '\spool\drivers\W32X86\3\New\'
+            - '\spool\drivers\ARM64\3\New\'
+        TargetFilename|endswith: '.dll'
     condition: selection
 falsepositives:
-- Legitimate installation of printer drivers
+    - Legitimate installation of printer drivers
 level: low

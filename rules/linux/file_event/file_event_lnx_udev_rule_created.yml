@@ -1,37 +1,39 @@
 title: Udev Rule Created
 id: 54ff3b58-9142-4aa3-aa84-1d1dcab66e12
 status: experimental
-description: Detects the creation of a udev rule file. Udev rules can run arbitrary programs as root when a device event occurs and are used for persistence, e.g. by the sedexp malware.
+description: |
+    Detects the creation of a udev rule file.
+    Udev rules can run arbitrary programs as root when a device event occurs and are used for persistence, e.g. by the sedexp malware.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547/linux_udev_rule_created/snapattack_linux.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547/snapattack/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547/linux_udev_rule_created/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547/snapattack/snapattack_linux.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.t1546.017
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546.017
 logsource:
     category: file_event
     product: linux
 detection:
     selection:
         TargetFilename|startswith:
-        - /etc/udev/rules.d/
-        - /lib/udev/rules.d/
-        - /usr/lib/udev/rules.d/
-        - /run/udev/rules.d/
+            - '/etc/udev/rules.d/'
+            - '/lib/udev/rules.d/'
+            - '/usr/lib/udev/rules.d/'
+            - '/run/udev/rules.d/'
     filter_main_pkg:
         Image|endswith:
-        - /dpkg
-        - /rpm
-        - /apt
-        - /apt-get
-        - /snapd
-        - /systemd-udevd
-        - /cloud-init
-        - /netplan
+            - '/dpkg'
+            - '/rpm'
+            - '/apt'
+            - '/apt-get'
+            - '/snapd'
+            - '/systemd-udevd'
+            - '/cloud-init'
+            - '/netplan'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Driver installations and administrators that add device rules
+    - Driver installations and administrators that add device rules
 level: medium

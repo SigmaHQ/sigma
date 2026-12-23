@@ -1,30 +1,32 @@
 title: Wallpaper Change Disabled Via Registry
 id: b9ba36d4-46b6-4d6f-97f9-9e997b69797b
 status: experimental
-description: Detects that the policy "NoChangingWallPaper" is enabled in the registry. Ransomware and wipers set this value to prevent that the user removes a ransom note which was set as desktop wallpaper.
+description: |
+    Detects that the policy "NoChangingWallPaper" is enabled in the registry.
+    Ransomware and wipers set this value to prevent that the user removes a ransom note which was set as desktop wallpaper.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/no_changing_wallpaper/NoChangingWallPaper.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/no_changing_wallpaper/NoChangingWallPaper.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.impact
-- attack.defense-impairment
-- attack.persistence
-- attack.t1491.001
-- attack.t1112
+    - attack.impact
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1491.001
+    - attack.t1112
 logsource:
     category: registry_set
     product: windows
 detection:
     selection:
-        TargetObject|endswith: \Policies\ActiveDesktop\NoChangingWallPaper
+        TargetObject|endswith: '\Policies\ActiveDesktop\NoChangingWallPaper'
     filter_main_disabled:
         Details:
-        - 0
-        - DWORD (0x00000000)
+            - 0
+            - 'DWORD (0x00000000)'
     filter_main_gpo:
-        Image|endswith: \svchost.exe
+        Image|endswith: '\svchost.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Locked down kiosk systems
+    - Locked down kiosk systems
 level: medium

@@ -3,27 +3,27 @@ id: a073d591-a2f3-4ee1-8480-af28f6097643
 status: experimental
 description: Detects access to the SAM, SYSTEM or SECURITY hive or to ntds.dit in a volume shadow copy from a PowerShell script block, e.g. with [System.IO.File]::Copy as used for HiveNightmare/SeriousSAM (CVE-2021-36934).
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.002/serioussam/windows-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.002/serioussam/windows-powershell.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.t1003.002
-- attack.t1003.003
-- cve.2021-36934
+    - attack.credential-access
+    - attack.t1003.002
+    - attack.t1003.003
+    - cve.2021-36934
 logsource:
     category: ps_script
     product: windows
 detection:
     selection_shadow:
-        ScriptBlockText|contains: HarddiskVolumeShadowCopy
+        ScriptBlockText|contains: 'HarddiskVolumeShadowCopy'
     selection_target:
         ScriptBlockText|contains:
-        - \config\SAM
-        - \config\SYSTEM
-        - \config\SECURITY
-        - \NTDS\ntds.dit
+            - '\config\SAM'
+            - '\config\SYSTEM'
+            - '\config\SECURITY'
+            - '\NTDS\ntds.dit'
     condition: all of selection_*
 falsepositives:
-- Backup and forensic scripts
+    - Backup and forensic scripts
 level: high

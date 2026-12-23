@@ -1,36 +1,38 @@
 title: Debugger Executed From Uncommon Location
 id: e27aeafa-e665-4013-8cff-fbd62bfaa541
 status: experimental
-description: Detects the execution of the debuggers x32dbg, x64dbg and WinDbg from temporary or user writable locations. Signed debugger binaries are abused for DLL side-loading, e.g. by PlugX and DarkGate.
+description: |
+    Detects the execution of the debuggers x32dbg, x64dbg and WinDbg from temporary or user writable locations.
+    Signed debugger binaries are abused for DLL side-loading, e.g. by PlugX and DarkGate.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/debugger_execution/cisco_evm.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/debugger_execution/debugger.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/debugger_execution/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/debugger_execution/debugger.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.stealth
-- attack.execution
-- attack.t1036
-- attack.t1574.001
+    - attack.stealth
+    - attack.execution
+    - attack.t1036
+    - attack.t1574.001
 logsource:
     category: process_creation
     product: windows
 detection:
     selection_img:
         Image|endswith:
-        - \x32dbg.exe
-        - \x64dbg.exe
-        - \windbg.exe
+            - '\x32dbg.exe'
+            - '\x64dbg.exe'
+            - '\windbg.exe'
     selection_path:
         Image|contains:
-        - \Temp\
-        - \AppData\
-        - \Users\Public\
-        - \ProgramData\
-        - \Downloads\
-        - \Desktop\
-        - :\Perflogs\
+            - '\Temp\'
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\ProgramData\'
+            - '\Downloads\'
+            - '\Desktop\'
+            - ':\Perflogs\'
     condition: all of selection_*
 falsepositives:
-- Portable debugger installations of developers and analysts
+    - Portable debugger installations of developers and analysts
 level: medium

@@ -5,35 +5,35 @@ description: |-
     Detects the creation or change of a Duo policy with a setting that weakens the authentication.
     Covered are access without 2FA (also as default for user locations), no screen lock requirement, allowed rooted or tampered devices, no remediation for outdated Flash or Java plugins and networks that are exempt from 2FA.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_devices_without_screen_lock/cisco_duo_administrator.json
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_network_bypass_2fa/cisco_duo_administrator.json
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_old_flash_and_java/cisco_duo_administrator.json
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_tampered_devices/cisco_duo_administrator.json
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_bypass_2FA/cisco_duo_administrator.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_devices_without_screen_lock/cisco_duo_administrator.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_network_bypass_2fa/cisco_duo_administrator.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_old_flash_and_java/cisco_duo_administrator.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_allow_tampered_devices/cisco_duo_administrator.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_policy_bypass_2FA/cisco_duo_administrator.json
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.persistence
-- attack.defense-impairment
-- attack.t1556.006
+    - attack.credential-access
+    - attack.persistence
+    - attack.defense-impairment
+    - attack.t1556.006
 logsource:
     product: cisco
     service: duo
 detection:
     selection:
         action:
-        - policy_create
-        - policy_update
+            - 'policy_create'
+            - 'policy_update'
     selection_setting_keywords:
         description|contains:
-        - Allow access without 2FA
-        - '"require_lock": false'
-        - '"allow_rooted_devices": true'
-        - 'remediation": "no remediation'
+            - 'Allow access without 2FA'
+            - '"require_lock": false'
+            - '"allow_rooted_devices": true'
+            - 'remediation": "no remediation'
     selection_setting_network:
         description|re: '"networks_allow"\s*:\s*"[^"]'
     condition: selection and 1 of selection_setting_*
 falsepositives:
-- Planned policy changes
+    - Planned policy changes
 level: medium

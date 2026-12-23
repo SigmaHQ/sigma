@@ -1,18 +1,20 @@
 title: Snake Malware WerFault Service Installation
 id: a0427058-4a44-4b40-96e9-89f4901e8122
 status: experimental
-description: Detects the installation of the service "WerFault Service" that points to a WerFault.exe in a WinSxS directory or another unusual location. The Snake malware of Turla uses this service for persistence.
+description: |
+    Detects the installation of the service "WerFault Service" that points to a WerFault.exe in a WinSxS directory or another unusual location.
+    The Snake malware of Turla uses this service for persistence.
 references:
-- https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-129a
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/snakemalware/snake-service-windows-system.log
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-129a
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/snakemalware/snake-service-windows-system.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.stealth
-- attack.t1543.003
-- attack.t1036.004
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1543.003
+    - attack.t1036.004
 logsource:
     product: windows
     service: system
@@ -20,10 +22,10 @@ detection:
     selection_event:
         EventID: 7045
     selection_name:
-        ServiceName: WerFault Service
+        ServiceName: 'WerFault Service'
     selection_path:
-        ImagePath|contains: \WinSxS\x86_microsoft-windows-errorreportingfaults_
+        ImagePath|contains: '\WinSxS\x86_microsoft-windows-errorreportingfaults_'
     condition: selection_event and (selection_name or selection_path)
 falsepositives:
-- Unlikely
+    - Unlikely
 level: critical

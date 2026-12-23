@@ -3,39 +3,39 @@ id: 4b22c744-c153-4047-a32e-a5ccc1ab9d88
 status: experimental
 description: Detects a successful network level authentication of a Remote Desktop connection from a public IP address in the log of the Remote Connection Manager.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1563.002/rdphijack/remoteconnectionmanager.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1563.002/rdphijack/remoteconnectionmanager.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.initial-access
-- attack.lateral-movement
-- attack.persistence
-- attack.t1133
-- attack.t1021.001
+    - attack.initial-access
+    - attack.lateral-movement
+    - attack.persistence
+    - attack.t1133
+    - attack.t1021.001
 logsource:
     product: windows
 detection:
     selection:
-        Channel: Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational
+        Channel: 'Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational'
         EventID: 1149
     filter_main_private:
         Param3|cidr:
-        - 10.0.0.0/8
-        - 172.16.0.0/12
-        - 192.168.0.0/16
-        - 127.0.0.0/8
-        - 169.254.0.0/16
-        - 100.64.0.0/10
-        - ::1/128
-        - fe80::/10
-        - fc00::/7
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '127.0.0.0/8'
+            - '169.254.0.0/16'
+            - '100.64.0.0/10'
+            - '::1/128'
+            - 'fe80::/10'
+            - 'fc00::/7'
     filter_main_empty:
         Param3:
-        - ''
-        - '-'
-        - LOCAL
+            - ''
+            - '-'
+            - 'LOCAL'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Systems that are intentionally reachable via RDP from the internet
-- Remote users without VPN
+    - Systems that are intentionally reachable via RDP from the internet
+    - Remote users without VPN
 level: medium

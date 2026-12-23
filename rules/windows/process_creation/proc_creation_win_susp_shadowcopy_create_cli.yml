@@ -1,31 +1,33 @@
 title: Shadow Copy Creation Via WMIC In Arbitrary Command Line
 id: 41303caa-1317-488c-bc79-bd55de860d3d
 status: experimental
-description: Detects the creation of a volume shadow copy via "wmic shadowcopy call create" in the command line of any process, e.g. cmd.exe /c. The existing SigmaHQ rule requires that the image is wmic.exe, powershell.exe or vssadmin.exe.
+description: |
+    Detects the creation of a volume shadow copy via "wmic shadowcopy call create" in the command line of any process, e.g. cmd.exe /c.
+    The existing SigmaHQ rule requires that the image is wmic.exe, powershell.exe or vssadmin.exe.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.003/cmd_arguments/windows-security.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.003/cmd_arguments/windows-security.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.t1003.002
-- attack.t1003.003
+    - attack.credential-access
+    - attack.t1003.002
+    - attack.t1003.003
 logsource:
     category: process_creation
     product: windows
 detection:
     selection:
         CommandLine|contains|all:
-        - shadowcopy
-        - call
-        - create
+            - 'shadowcopy'
+            - 'call'
+            - 'create'
     filter_main_wmic:
         Image|endswith:
-        - \wmic.exe
-        - \powershell.exe
-        - \pwsh.exe
-        - \vssadmin.exe
+            - '\wmic.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\vssadmin.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Backup scripts
+    - Backup scripts
 level: medium

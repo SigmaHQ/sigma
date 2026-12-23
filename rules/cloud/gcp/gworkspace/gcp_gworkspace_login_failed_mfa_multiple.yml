@@ -2,37 +2,39 @@ title: Google Workspace Login Failed During 2-Step Verification
 id: a854be07-505f-4209-a715-99c2528b1647
 name: gcp_gworkspace_login_failed_mfa_multiple_base
 status: experimental
-description: Detects a failed login to Google Workspace in which a second factor was challenged, which means that the password was correct. Single events are a weak indicator, the correlation rule detects repeated failures.
+description: |
+    Detects a failed login to Google Workspace in which a second factor was challenged, which means that the password was correct.
+    Single events are a weak indicator, the correlation rule detects repeated failures.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/gcp_failed_mfa/gws_login.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/multiple_failed_mfa_gws/gws_login.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/gcp_failed_mfa/gws_login.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/multiple_failed_mfa_gws/gws_login.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.stealth
-- attack.persistence
-- attack.privilege-escalation
-- attack.initial-access
-- attack.t1621
-- attack.t1078.004
+    - attack.credential-access
+    - attack.stealth
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.initial-access
+    - attack.t1621
+    - attack.t1078.004
 logsource:
     product: gcp
     service: google_workspace.login
 detection:
     selection:
-        eventName: login_failure
+        eventName: 'login_failure'
         login_challenge_method|contains:
-        - google_authenticator
-        - google_prompt
-        - security_key
-        - backup_code
-        - totp
-        - idv_
-        - sms
-        - passkey
-        - offline_otp
+            - 'google_authenticator'
+            - 'google_prompt'
+            - 'security_key'
+            - 'backup_code'
+            - 'totp'
+            - 'idv_'
+            - 'sms'
+            - 'passkey'
+            - 'offline_otp'
     condition: selection
 falsepositives:
-- Users mistyping codes or ignoring a prompt
+    - Users mistyping codes or ignoring a prompt
 level: low

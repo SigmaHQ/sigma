@@ -1,46 +1,49 @@
 title: Kernel Driver Service Installed From Unusual Location
 id: 93378b40-1a52-436a-9a94-e99120abb469
 status: experimental
-description: Detects the installation of a kernel mode driver service whose driver file is located in a user profile, ProgramData, a temporary directory or is referenced with a relative path. Legitimate drivers are loaded from the driver store or the program directory of the product. This is typical for bring your own vulnerable driver attacks and rootkits.
+description: |
+    Detects the installation of a kernel mode driver service whose driver file is located in a user profile, ProgramData, a temporary directory or is referenced with a relative path.
+    Legitimate drivers are loaded from the driver store or the program directory of the product.
+    This is typical for bring your own vulnerable driver attacks and rootkits.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-security.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-system.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/drivers/7045_kerneldrivers.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-security.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-system.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/drivers/7045_kerneldrivers.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.stealth
-- attack.t1543.003
-- attack.t1068
-- attack.t1014
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1543.003
+    - attack.t1068
+    - attack.t1014
 logsource:
     product: windows
     service: system
 detection:
     selection:
         EventID: 7045
-        ServiceType: kernel mode driver
+        ServiceType: 'kernel mode driver'
     selection_path:
-    - ImagePath|contains:
-      - \Users\
-      - \ProgramData\
-      - \Temp\
-      - \Downloads\
-      - Downloads/
-      - \Desktop\
-      - \PerfLogs\
-      - \AppData\
-    - ImagePath|startswith:
-      - ./
-      - .\
-      - /
+        - ImagePath|contains:
+              - '\Users\'
+              - '\ProgramData\'
+              - '\Temp\'
+              - '\Downloads\'
+              - 'Downloads/'
+              - '\Desktop\'
+              - '\PerfLogs\'
+              - '\AppData\'
+        - ImagePath|startswith:
+              - './'
+              - '.\'
+              - '/'
     condition: all of selection* and not 1 of filter_main_*
     filter_main_defender:
-        ImagePath|contains: \ProgramData\Microsoft\Windows Defender\Definition Updates\
-        ImagePath|endswith: .sys
-        ServiceName|startswith: MpKsl
+        ImagePath|contains: '\ProgramData\Microsoft\Windows Defender\Definition Updates\'
+        ImagePath|endswith: '.sys'
+        ServiceName|startswith: 'MpKsl'
 falsepositives:
-- Portable hardware diagnostic tools that load their driver from the extraction directory
+    - Portable hardware diagnostic tools that load their driver from the extraction directory
 level: high

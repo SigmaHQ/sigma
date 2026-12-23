@@ -1,35 +1,38 @@
 title: Exchange Mailbox Export To Web Script File
 id: e65619b5-8ea6-488c-aebc-396abcca6683
 status: experimental
-description: Detects New-MailboxExportRequest with a target file that has a web script extension. This is the method that is used in ProxyShell to write a web shell. The existing SigmaHQ rule for process creation doesn't cover script block logs.
+description: |
+    Detects New-MailboxExportRequest with a target file that has a web script extension.
+    This is the method that is used in ProxyShell to write a web shell.
+    The existing SigmaHQ rule for process creation doesn't cover script block logs.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/exchange/windows-powershell.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/pwsh_multipass.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/exchange/windows-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/pwsh_multipass.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.initial-access
-- attack.t1505.003
-- attack.t1190
+    - attack.persistence
+    - attack.initial-access
+    - attack.t1505.003
+    - attack.t1190
 logsource:
     category: ps_script
     product: windows
 detection:
     selection_cmd:
         ScriptBlockText|contains|all:
-        - New-MailboxExportRequest
-        - -FilePath
+            - 'New-MailboxExportRequest'
+            - '-FilePath'
     selection_ext:
         ScriptBlockText|contains:
-        - .aspx
-        - .asp"
-        - '.asp '
-        - .ashx
-        - .asmx
-        - .php
-        - .jsp
+            - '.aspx'
+            - '.asp"'
+            - '.asp '
+            - '.ashx'
+            - '.asmx'
+            - '.php'
+            - '.jsp'
     condition: all of selection_*
 falsepositives:
-- Unlikely
+    - Unlikely
 level: critical

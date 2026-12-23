@@ -1,33 +1,36 @@
 title: Event Log Channel Security Descriptor Modified
 id: d8ba4495-7c86-4e44-be93-29a446525465
 status: experimental
-description: Detects modifications of the access control of event log channels via the values ChannelAccess and CustomSD. A changed descriptor can prevent the reading of or writing to the log. The existing SigmaHQ rule only matches descriptors with deny entries for specific groups.
+description: |
+    Detects modifications of the access control of event log channels via the values ChannelAccess and CustomSD.
+    A changed descriptor can prevent the reading of or writing to the log.
+    The existing SigmaHQ rule only matches descriptors with deny entries for specific groups.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.002/eventlog_sddl_tampering/cisco_evm_windows_new_custom_security_descriptor_set_on_eventlog_channel.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.002/eventlog_sddl_tampering/cisco_evm_windows_new_custom_security_descriptor_set_on_eventlog_channel.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.defense-impairment
-- attack.t1685.001
+    - attack.defense-impairment
+    - attack.t1685.001
 logsource:
     category: registry_set
     product: windows
 detection:
     selection_channel:
-        TargetObject|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\
-        TargetObject|endswith: \ChannelAccess
+        TargetObject|contains: '\Microsoft\Windows\CurrentVersion\WINEVT\Channels\'
+        TargetObject|endswith: '\ChannelAccess'
     selection_classic:
-        TargetObject|contains: \Services\EventLog\
-        TargetObject|endswith: \CustomSD
+        TargetObject|contains: '\Services\EventLog\'
+        TargetObject|endswith: '\CustomSD'
     filter_main_system:
         Image|endswith:
-        - \TiWorker.exe
-        - \svchost.exe
-        - \services.exe
-        - \msiexec.exe
-        - \poqexec.exe
-        - \wevtutil.exe
+            - '\TiWorker.exe'
+            - '\svchost.exe'
+            - '\services.exe'
+            - '\msiexec.exe'
+            - '\poqexec.exe'
+            - '\wevtutil.exe'
     condition: 1 of selection_* and not 1 of filter_main_*
 falsepositives:
-- Installation of event manifests by software installers
+    - Installation of event manifests by software installers
 level: medium

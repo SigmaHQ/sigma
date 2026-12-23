@@ -1,15 +1,17 @@
 title: Directory Replication Rights Used By User Account - Rendered Properties
 id: 861c1573-b7eb-486a-a0f5-1bff6f73e0e3
 status: experimental
-description: Detects the use of the extended rights "Replicating Directory Changes" and "Replicating Directory Changes All" by a non machine account, which is caused by DCSync. This variant matches the rendered names of the rights as they appear in forwarded or text based event logs, while the existing SigmaHQ rule only matches the GUIDs.
+description: |
+    Detects the use of the extended rights "Replicating Directory Changes" and "Replicating Directory Changes All" by a non machine account, which is caused by DCSync.
+    This variant matches the rendered names of the rights as they appear in forwarded or text based event logs, while the existing SigmaHQ rule only matches the GUIDs.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.006/impacket/windows-security.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.006/mimikatz/windows-security.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.006/impacket/windows-security.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.006/mimikatz/windows-security.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.t1003.006
+    - attack.credential-access
+    - attack.t1003.006
 logsource:
     product: windows
     service: security
@@ -17,13 +19,13 @@ detection:
     selection:
         EventID: 4662
         Properties|contains:
-        - Replicating Directory Changes All
-        - Replicating Directory Changes In Filtered Set
+            - 'Replicating Directory Changes All'
+            - 'Replicating Directory Changes In Filtered Set'
     filter_main_machine:
-        SubjectUserName|endswith: $
+        SubjectUserName|endswith: '$'
     filter_main_system:
-        SubjectUserName|startswith: MSOL_
+        SubjectUserName|startswith: 'MSOL_'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Azure AD Connect and other directory synchronisation accounts
+    - Azure AD Connect and other directory synchronisation accounts
 level: high

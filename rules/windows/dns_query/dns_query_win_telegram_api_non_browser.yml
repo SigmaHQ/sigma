@@ -1,36 +1,38 @@
 title: DNS Query To Telegram API By Non-Browser Process
 id: 03c43a25-075f-4a48-87c0-72736e8c9474
 status: experimental
-description: Detects DNS queries for the Telegram bot API by processes that are not browsers or the Telegram client. Malware uses the Telegram bot API as command and control and exfiltration channel.
+description: |
+    Detects DNS queries for the Telegram bot API by processes that are not browsers or the Telegram client.
+    Malware uses the Telegram bot API as command and control and exfiltration channel.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1071.001/cisco_secure_firewall_braodo/braodo_sysmon_dns_events.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1102.002/telegram_api_dns/telegram_dns.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1071.001/cisco_secure_firewall_braodo/braodo_sysmon_dns_events.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1102.002/telegram_api_dns/telegram_dns.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.command-and-control
-- attack.exfiltration
-- attack.t1102.002
-- attack.t1567
+    - attack.command-and-control
+    - attack.exfiltration
+    - attack.t1102.002
+    - attack.t1567
 logsource:
     category: dns_query
     product: windows
 detection:
     selection:
-        QueryName|endswith: api.telegram.org
+        QueryName|endswith: 'api.telegram.org'
     filter_main_browsers:
         Image|endswith:
-        - \chrome.exe
-        - \msedge.exe
-        - \firefox.exe
-        - \brave.exe
-        - \opera.exe
-        - \vivaldi.exe
-        - \iexplore.exe
-        - \msedgewebview2.exe
-        - \safari.exe
-        - \Telegram.exe
+            - '\chrome.exe'
+            - '\msedge.exe'
+            - '\firefox.exe'
+            - '\brave.exe'
+            - '\opera.exe'
+            - '\vivaldi.exe'
+            - '\iexplore.exe'
+            - '\msedgewebview2.exe'
+            - '\safari.exe'
+            - '\Telegram.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Legitimate tools and scripts that send notifications via Telegram bots
+    - Legitimate tools and scripts that send notifications via Telegram bots
 level: medium

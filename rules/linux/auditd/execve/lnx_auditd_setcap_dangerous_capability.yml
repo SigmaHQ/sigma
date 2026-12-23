@@ -3,57 +3,57 @@ id: b5fc8a34-f0dd-4f1b-b845-bd46e991ea9c
 status: experimental
 description: Detects setcap commands that assign capabilities which allow privilege escalation to a file.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/auditd_execve_setcap.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/linux_auditd_setcap_priv.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/auditd_proctitle_sudo.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/linux_auditd_sudo_su.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/auditd_execve_setcap.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/linux_auditd_setcap_priv.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/auditd_proctitle_sudo.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/linux_auditd_sudo_su.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.persistence
-- attack.t1548.001
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1548.001
 logsource:
     product: linux
     service: auditd
 detection:
     selection_direct:
-        type: EXECVE
-        a0: setcap
+        type: 'EXECVE'
+        a0: 'setcap'
         a1|contains:
-        - cap_setuid
-        - cap_setgid
-        - cap_sys_admin
-        - cap_dac_override
-        - cap_dac_read_search
-        - cap_sys_ptrace
-        - cap_sys_module
-        - all+
-        - all=
+            - 'cap_setuid'
+            - 'cap_setgid'
+            - 'cap_sys_admin'
+            - 'cap_dac_override'
+            - 'cap_dac_read_search'
+            - 'cap_sys_ptrace'
+            - 'cap_sys_module'
+            - 'all+'
+            - 'all='
     selection_sudo:
-        type: EXECVE
-        a0: sudo
-        a1: setcap
+        type: 'EXECVE'
+        a0: 'sudo'
+        a1: 'setcap'
         a2|contains:
-        - cap_setuid
-        - cap_setgid
-        - cap_sys_admin
-        - cap_dac_override
-        - cap_dac_read_search
-        - cap_sys_ptrace
-        - cap_sys_module
-        - all+
-        - all=
+            - 'cap_setuid'
+            - 'cap_setgid'
+            - 'cap_sys_admin'
+            - 'cap_dac_override'
+            - 'cap_dac_read_search'
+            - 'cap_sys_ptrace'
+            - 'cap_sys_module'
+            - 'all+'
+            - 'all='
     selection_proctitle:
-        type: PROCTITLE
+        type: 'PROCTITLE'
         proctitle|contains:
-        - setcap cap_setuid
-        - setcap cap_setgid
-        - setcap cap_sys_admin
-        - setcap cap_dac_override
-        - setcap cap_sys_ptrace
-        - setcap cap_sys_module
+            - 'setcap cap_setuid'
+            - 'setcap cap_setgid'
+            - 'setcap cap_sys_admin'
+            - 'setcap cap_dac_override'
+            - 'setcap cap_sys_ptrace'
+            - 'setcap cap_sys_module'
     condition: 1 of selection_*
 falsepositives:
-- Installation of software that needs these capabilities
+    - Installation of software that needs these capabilities
 level: high

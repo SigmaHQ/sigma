@@ -1,26 +1,28 @@
 title: Impacket Wmiexec Output File On ADMIN$ Share
 id: 230af40a-fc83-4deb-bdd3-7f13e34e6c7d
 status: experimental
-description: Detects access to a file whose name consists of two underscores followed by a number on the ADMIN$ share. Impacket wmiexec and dcomexec redirect the output of the executed commands to a file with such a name and read it via SMB.
+description: |
+    Detects access to a file whose name consists of two underscores followed by a number on the ADMIN$ share.
+    Impacket wmiexec and dcomexec redirect the output of the executed commands to a file with such a name and read it via SMB.
 references:
-- https://github.com/fortra/impacket
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.006/snapattack/snapattack.log
+    - https://github.com/fortra/impacket
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.006/snapattack/snapattack.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.lateral-movement
-- attack.execution
-- attack.t1021.002
-- attack.t1047
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1047
 logsource:
     product: windows
     service: security
 detection:
     selection:
         EventID: 5145
-        ShareName|endswith: \ADMIN$
-        RelativeTargetName|re: (?i)^(?:temp\\)?__\d{5,}(?:\.\d+)?$
+        ShareName|endswith: '\ADMIN$'
+        RelativeTargetName|re: '(?i)^(?:temp\\)?__\d{5,}(?:\.\d+)?$'
     condition: selection
 falsepositives:
-- Unlikely
+    - Unlikely
 level: high

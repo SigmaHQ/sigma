@@ -1,33 +1,36 @@
 title: System Binary Written By Shell Process
 id: b4588390-a1b9-4ba9-81e9-60d99cf7983b
 status: experimental
-description: Detects that a shell process creates or overwrites a file in a system binary directory. Binaries are usually installed by package managers. A shell that writes to these directories indicates a backdoored or replaced system binary.
+description: |
+    Detects that a shell process creates or overwrites a file in a system binary directory.
+    Binaries are usually installed by package managers.
+    A shell that writes to these directories indicates a backdoored or replaced system binary.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/linux_possible_system_binary_backdoor/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/linux_possible_system_binary_backdoor/snapattack_linux.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.stealth
-- attack.t1036.005
-- attack.t1554
+    - attack.persistence
+    - attack.stealth
+    - attack.t1036.005
+    - attack.t1554
 logsource:
     category: file_event
     product: linux
 detection:
     selection:
         Image|endswith:
-        - /bash
-        - /sh
-        - /dash
-        - /zsh
-        - /ksh
+            - '/bash'
+            - '/sh'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
         TargetFilename|startswith:
-        - /usr/bin/
-        - /bin/
-        - /usr/sbin/
-        - /sbin/
+            - '/usr/bin/'
+            - '/bin/'
+            - '/usr/sbin/'
+            - '/sbin/'
     condition: selection
 falsepositives:
-- Installation scripts that create wrapper scripts with output redirection
+    - Installation scripts that create wrapper scripts with output redirection
 level: medium

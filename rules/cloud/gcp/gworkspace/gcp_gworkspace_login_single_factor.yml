@@ -1,37 +1,39 @@
 title: Google Workspace Successful Login Without Second Factor
 id: 0f9e5c4a-fef8-43f6-bcbc-c7dfb413ae9d
 status: experimental
-description: Detects a successful login to Google Workspace for which no challenge method besides the password was used. The rule shows accounts that are not protected by 2-step verification.
+description: |
+    Detects a successful login to Google Workspace for which no challenge method besides the password was used.
+    The rule shows accounts that are not protected by 2-step verification.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078.004/gcp_single_factor_auth/gws_login.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078.004/gcp_single_factor_auth/gws_login.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.initial-access
-- attack.stealth
-- attack.persistence
-- attack.privilege-escalation
-- attack.t1078.004
+    - attack.initial-access
+    - attack.stealth
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1078.004
 logsource:
     product: gcp
     service: google_workspace.login
 detection:
     selection:
-        eventName: login_success
-        login_challenge_method|contains: password
+        eventName: 'login_success'
+        login_challenge_method|contains: 'password'
     filter_second_factor:
         login_challenge_method|contains:
-        - google_authenticator
-        - google_prompt
-        - security_key
-        - backup_code
-        - totp
-        - idv_
-        - sms
-        - passkey
-        - offline_otp
-        - internal_two_factor
+            - 'google_authenticator'
+            - 'google_prompt'
+            - 'security_key'
+            - 'backup_code'
+            - 'totp'
+            - 'idv_'
+            - 'sms'
+            - 'passkey'
+            - 'offline_otp'
+            - 'internal_two_factor'
     condition: selection and not filter_second_factor
 falsepositives:
-- Accounts without enforced 2-step verification, logins from trusted devices
+    - Accounts without enforced 2-step verification, logins from trusted devices
 level: low

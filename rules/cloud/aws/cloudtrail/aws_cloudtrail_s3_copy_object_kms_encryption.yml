@@ -1,24 +1,26 @@
 title: AWS S3 Object Copied With KMS Encryption
 id: 09174fb3-3074-4c9f-8607-9a6821617b69
 status: experimental
-description: Detects S3 CopyObject calls that request server-side encryption with a specific KMS key. Ransomware actors re-encrypt objects in place with a KMS key under their control.
+description: |
+    Detects S3 CopyObject calls that request server-side encryption with a specific KMS key.
+    Ransomware actors re-encrypt objects in place with a KMS key under their control.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1486/s3_file_encryption/aws_cloudtrail_events.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1486/s3_file_encryption/aws_cloudtrail_events.json
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.impact
-- attack.t1486
+    - attack.impact
+    - attack.t1486
 logsource:
     product: aws
     service: cloudtrail
 detection:
     selection:
-        eventSource: s3.amazonaws.com
-        eventName: CopyObject
-        requestParameters.x-amz-server-side-encryption: aws:kms
-        requestParameters.x-amz-server-side-encryption-aws-kms-key-id|contains: :key/
+        eventSource: 's3.amazonaws.com'
+        eventName: 'CopyObject'
+        requestParameters.x-amz-server-side-encryption: 'aws:kms'
+        requestParameters.x-amz-server-side-encryption-aws-kms-key-id|contains: ':key/'
     condition: selection
 falsepositives:
-- Applications and backup jobs that copy objects with customer managed keys
+    - Applications and backup jobs that copy objects with customer managed keys
 level: medium

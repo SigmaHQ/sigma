@@ -1,16 +1,18 @@
 title: Kubernetes Pod Created With Host Network, PID Or IPC Namespace
 id: 61c7c3da-5b2d-4bd5-979b-6fc1a1e143b8
 status: experimental
-description: Detects the creation of a pod that shares the network, process or IPC namespace of the node. Such a pod can see the traffic and the processes of the node and is a step to a container escape.
+description: |
+    Detects the creation of a pod that shares the network, process or IPC namespace of the node.
+    Such a pod can see the traffic and the processes of the node and is a step to a container escape.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204/kubernetes_privileged_pod/kubernetes_privileged_pod.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204/kubernetes_privileged_pod/kubernetes_privileged_pod.json
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.execution
-- attack.t1611
-- attack.t1610
+    - attack.privilege-escalation
+    - attack.execution
+    - attack.t1611
+    - attack.t1610
 logsource:
     category: application
     product: kubernetes
@@ -18,10 +20,10 @@ logsource:
 detection:
     selection:
         verb:
-        - create
-        - update
-        - patch
-        objectRef.resource: pods
+            - 'create'
+            - 'update'
+            - 'patch'
+        objectRef.resource: 'pods'
     selection_net:
         requestObject.spec.hostNetwork: 'true'
     selection_pid:
@@ -30,5 +32,5 @@ detection:
         requestObject.spec.hostIPC: 'true'
     condition: selection and (selection_net or selection_pid or selection_ipc)
 falsepositives:
-- System pods like CNI plugins and node exporters
+    - System pods like CNI plugins and node exporters
 level: medium

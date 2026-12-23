@@ -1,28 +1,30 @@
 title: Executable Written To ADMIN$ Share
 id: 32f07549-0965-433b-b0d7-516cc54cf41a
 status: experimental
-description: Detects write access to an executable file in the root of the ADMIN$ share. Remote execution tools like PsExec and its clones copy their service binary to this location.
+description: |
+    Detects write access to an executable file in the root of the ADMIN$ share.
+    Remote execution tools like PsExec and its clones copy their service binary to this location.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.002/executable_in_share/windows_security_xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.002/executable_in_share/windows_security_xml.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.lateral-movement
-- attack.execution
-- attack.t1021.002
-- attack.t1569.002
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1569.002
 logsource:
     product: windows
     service: security
 detection:
     selection:
         EventID: 5145
-        ShareName|endswith: \ADMIN$
-        RelativeTargetName|endswith: .exe
+        ShareName|endswith: '\ADMIN$'
+        RelativeTargetName|endswith: '.exe'
         AccessMask: '0x2'
     filter_main_subdir:
-        RelativeTargetName|contains: \
+        RelativeTargetName|contains: '\'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Legitimate use of PsExec and software deployment tools
+    - Legitimate use of PsExec and software deployment tools
 level: medium

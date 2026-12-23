@@ -1,37 +1,39 @@
 title: Shared Object With Python Standard Library Package Name Created
 id: 36d443a0-d3e0-43f9-9c84-90e7bb08d8f9
 status: experimental
-description: Detects the creation of a file __init__.so in a directory with the name of a Python standard library package outside of the Python installation. Such a file is loaded instead of the original package if the directory is in the module search path, which is used for privilege escalation via PYTHONPATH.
+description: |
+    Detects the creation of a file __init__.so in a directory with the name of a Python standard library package outside of the Python installation.
+    Such a file is loaded instead of the original package if the directory is in the module search path, which is used for privilege escalation via PYTHONPATH.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_possible_privilege_escalation_via_pythonpath/snapattack_linux.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/snapattack/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_possible_privilege_escalation_via_pythonpath/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/snapattack/snapattack_linux.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.persistence
-- attack.stealth
-- attack.execution
-- attack.t1574.007
-- attack.t1068
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.stealth
+    - attack.execution
+    - attack.t1574.007
+    - attack.t1068
 logsource:
     category: file_event
     product: linux
 detection:
     selection:
         TargetFilename|endswith:
-        - /importlib/__init__.so
-        - /encodings/__init__.so
-        - /site/__init__.so
-        - /os/__init__.so
-        - /json/__init__.so
-        - /collections/__init__.so
+            - '/importlib/__init__.so'
+            - '/encodings/__init__.so'
+            - '/site/__init__.so'
+            - '/os/__init__.so'
+            - '/json/__init__.so'
+            - '/collections/__init__.so'
     filter_main_python:
         TargetFilename|startswith:
-        - /usr/lib/python
-        - /usr/lib64/python
-        - /usr/local/lib/python
+            - '/usr/lib/python'
+            - '/usr/lib64/python'
+            - '/usr/local/lib/python'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Unlikely
+    - Unlikely
 level: high

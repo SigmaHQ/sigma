@@ -1,34 +1,36 @@
 title: WSUS Web Service Request With Script User Agent
 id: fb56f048-4dc2-45c7-8faf-3de0b886b0d8
 status: experimental
-description: Detects requests to the web services of Windows Server Update Services with the user agent of a scripting library or command line tool instead of the Windows Update Agent. Exploits for the deserialization vulnerability CVE-2025-59287 are sent this way.
+description: |
+    Detects requests to the web services of Windows Server Update Services with the user agent of a scripting library or command line tool instead of the Windows Update Agent.
+    Exploits for the deserialization vulnerability CVE-2025-59287 are sent this way.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.003/suricata.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.003/suricata.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.initial-access
-- attack.t1190
-- cve.2025-59287
+    - attack.initial-access
+    - attack.t1190
+    - cve.2025-59287
 logsource:
     category: webserver
 detection:
     selection:
         cs-uri-query|contains:
-        - /ReportingWebService/ReportingWebService.asmx
-        - /ClientWebService/Client.asmx
-        - /SimpleAuthWebService/SimpleAuth.asmx
-        - /ApiRemoting30/WebService.asmx
+            - '/ReportingWebService/ReportingWebService.asmx'
+            - '/ClientWebService/Client.asmx'
+            - '/SimpleAuthWebService/SimpleAuth.asmx'
+            - '/ApiRemoting30/WebService.asmx'
     selection_ua:
         cs-user-agent|contains:
-        - python-requests
-        - curl/
-        - Go-http-client
-        - python-urllib
-        - aiohttp
-        - libwww-perl
-        - Wget/
+            - 'python-requests'
+            - 'curl/'
+            - 'Go-http-client'
+            - 'python-urllib'
+            - 'aiohttp'
+            - 'libwww-perl'
+            - 'Wget/'
     condition: all of selection*
 falsepositives:
-- Monitoring scripts
+    - Monitoring scripts
 level: high

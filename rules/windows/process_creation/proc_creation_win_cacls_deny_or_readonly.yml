@@ -1,25 +1,27 @@
 title: File Access Removed Or Reduced Via Cacls
 id: e5929448-f61e-42ca-82c1-837a2b9b39b2
 status: experimental
-description: Detects the usage of cacls with the parameter to replace the permissions of a user by no access or read only access. Malware like Amadey uses this to prevent that its files are deleted or modified.
+description: |
+    Detects the usage of cacls with the parameter to replace the permissions of a user by no access or read only access.
+    Malware like Amadey uses this to prevent that its files are deleted or modified.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/amadey/access_permission/amadey_sysmon2.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/amadey/access_permission/amadey_sysmon2.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.defense-impairment
-- attack.t1222.001
+    - attack.defense-impairment
+    - attack.t1222.001
 logsource:
     category: process_creation
     product: windows
 detection:
     selection_img:
-    - Image|endswith: \cacls.exe
-    - OriginalFileName: CACLS.EXE
+        - Image|endswith: '\cacls.exe'
+        - OriginalFileName: 'CACLS.EXE'
     selection_cli:
         CommandLine|contains: ' /P '
-        CommandLine|re: (?i):[NR]"?(?:\s|$)
+        CommandLine|re: '(?i):[NR]"?(?:\s|$)'
     condition: all of selection_*
 falsepositives:
-- Legacy administration scripts
+    - Legacy administration scripts
 level: medium

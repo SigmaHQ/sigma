@@ -1,34 +1,36 @@
 title: Google Chrome Automatic Update Disabled Via Registry
 id: c332d1dd-4359-4e34-89f2-601a27452ccf
 status: experimental
-description: Detects that the automatic update of Google Chrome is disabled with policy values in the registry by a process other than the group policy client. Attackers disable updates to keep a vulnerable browser version or to prevent that malicious extensions are removed.
+description: |
+    Detects that the automatic update of Google Chrome is disabled with policy values in the registry by a process other than the group policy client.
+    Attackers disable updates to keep a vulnerable browser version or to prevent that malicious extensions are removed.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1185/disable_chrome_update/disable_chrome_update.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1185/disable_chrome_update/disable_chrome_update.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.defense-impairment
-- attack.persistence
-- attack.t1685
-- attack.t1112
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1685
+    - attack.t1112
 logsource:
     category: registry_set
     product: windows
 detection:
     selection_key:
-        TargetObject|contains: \Policies\Google\Update\
+        TargetObject|contains: '\Policies\Google\Update\'
     selection_value_zero:
         TargetObject|contains:
-        - \UpdateDefault
-        - \AutoUpdateCheckPeriodMinutes
-        - \Update{
-        Details: DWORD (0x00000000)
+            - '\UpdateDefault'
+            - '\AutoUpdateCheckPeriodMinutes'
+            - '\Update{'
+        Details: 'DWORD (0x00000000)'
     selection_value_one:
-        TargetObject|endswith: \DisableAutoUpdateChecksCheckboxValue
-        Details: DWORD (0x00000001)
+        TargetObject|endswith: '\DisableAutoUpdateChecksCheckboxValue'
+        Details: 'DWORD (0x00000001)'
     filter_main_gpo:
-        Image|endswith: \svchost.exe
+        Image|endswith: '\svchost.exe'
     condition: selection_key and 1 of selection_value_* and not 1 of filter_main_*
 falsepositives:
-- Environments with centrally managed browser updates
+    - Environments with centrally managed browser updates
 level: medium

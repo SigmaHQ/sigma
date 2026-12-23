@@ -1,25 +1,27 @@
 title: File System Information Discovery Via Fsutil
 id: 845a0be8-1000-49eb-b2a0-313ae9544982
 status: experimental
-description: Detects the usage of the fsinfo subcommand of fsutil to query information about drives and file systems. Privilege escalation enumeration scripts like winPEAS and ransomware use it for discovery.
+description: |
+    Detects the usage of the fsinfo subcommand of fsutil to query information about drives and file systems.
+    Privilege escalation enumeration scripts like winPEAS and ransomware use it for discovery.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/winpeas_fsutil/fsutil-fsinfo-sysmon.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/winpeas_fsutil/fsutil-fsinfo-sysmon.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.discovery
-- attack.t1082
+    - attack.discovery
+    - attack.t1082
 logsource:
     category: process_creation
     product: windows
 detection:
     selection_img:
-    - Image|endswith: \fsutil.exe
-    - OriginalFileName: fsutil.exe
+        - Image|endswith: '\fsutil.exe'
+        - OriginalFileName: 'fsutil.exe'
     selection_cli:
-        CommandLine|contains: fsinfo
+        CommandLine|contains: 'fsinfo'
     condition: all of selection_*
 falsepositives:
-- Administrative activity
-- Inventory software
+    - Administrative activity
+    - Inventory software
 level: low

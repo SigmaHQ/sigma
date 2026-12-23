@@ -1,27 +1,29 @@
 title: Nuitka Onefile Executable Unpacked In Temp Folder
 id: faecb118-c72e-43ff-8e4b-04a656bc9016
 status: experimental
-description: Detects the creation of executables in a Nuitka "onefile_<pid>_<time>" directory below the temp folder. Python based malware like the Exela stealer is frequently compiled with Nuitka in onefile mode and unpacks itself to this location on execution.
+description: |
+    Detects the creation of executables in a Nuitka "onefile_<pid>_<time>" directory below the temp folder.
+    Python based malware like the Exela stealer is frequently compiled with Nuitka in onefile mode and unpacks itself to this location on execution.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1027/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1027/snapattack/snapattack.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.stealth
-- attack.t1027.002
+    - attack.stealth
+    - attack.t1027.002
 logsource:
     category: file_event
     product: windows
 detection:
     selection:
         TargetFilename|contains|all:
-        - \AppData\Local\Temp\
-        - \onefile_
+            - '\AppData\Local\Temp\'
+            - '\onefile_'
         TargetFilename|endswith:
-        - .exe
-        - .dll
-        - .pyd
+            - '.exe'
+            - '.dll'
+            - '.pyd'
     condition: selection
 falsepositives:
-- Legitimate software compiled with Nuitka
+    - Legitimate software compiled with Nuitka
 level: low

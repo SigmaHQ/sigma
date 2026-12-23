@@ -1,31 +1,33 @@
 title: AF_ALG Socket Created By Unprivileged User
 id: 7d79bb67-0462-4eab-9422-37db6c283fd7
 status: experimental
-description: Detects the creation of a socket of the kernel crypto API family AF_ALG by a non root user. The interface is rarely used by regular applications and is the entry point of several kernel privilege escalation exploits like Copy Fail.
+description: |
+    Detects the creation of a socket of the kernel crypto API family AF_ALG by a non root user.
+    The interface is rarely used by regular applications and is the entry point of several kernel privilege escalation exploits like Copy Fail.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_auditd_copy_fail/linux_auditd.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_auditd_copy_fail/linux_auditd.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.t1068
+    - attack.privilege-escalation
+    - attack.t1068
 logsource:
     product: linux
     service: auditd
 detection:
     selection:
-        type: SYSCALL
+        type: 'SYSCALL'
         syscall:
-        - 41
-        - socket
+            - 41
+            - 'socket'
         a0:
-        - 26
-        - '0x26'
+            - 26
+            - '0x26'
     filter_main_root:
         uid:
-        - 0
-        - root
+            - 0
+            - 'root'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Applications that use the kernel crypto API like iwd, cryptsetup benchmarks or libkcapi tools
+    - Applications that use the kernel crypto API like iwd, cryptsetup benchmarks or libkcapi tools
 level: medium

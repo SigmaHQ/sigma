@@ -1,27 +1,29 @@
 title: Microsoft 365 Tenant Wide Admin Consent Granted To Application
 id: 0049d3f5-17d5-49bc-a400-3c993ce02b5d
 status: experimental
-description: Detects an administrator consent to the permissions of an application for the whole tenant. Consent phishing against administrators and attackers with administrative access use this to give a malicious application access to the data of all users.
+description: |
+    Detects an administrator consent to the permissions of an application for the whole tenant.
+    Consent phishing against administrators and attackers with administrative access use this to give a malicious application access to the data of all users.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_admin_consent/o365_admin_consent.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_admin_consent/o365_admin_consent.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.credential-access
-- attack.t1098.003
-- attack.t1528
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.credential-access
+    - attack.t1098.003
+    - attack.t1528
 logsource:
     product: m365
     service: audit
 detection:
     selection:
-        Workload: AzureActiveDirectory
-        Operation: Consent to application.
-        ResultStatus: Success
-        ModifiedProperties|re: IsAdminConsent"\s*,\s*"NewValue"\s*:\s*"True
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Consent to application.'
+        ResultStatus: 'Success'
+        ModifiedProperties|re: 'IsAdminConsent"\s*,\s*"NewValue"\s*:\s*"True'
     condition: selection
 falsepositives:
-- Onboarding of new enterprise applications by administrators
+    - Onboarding of new enterprise applications by administrators
 level: medium

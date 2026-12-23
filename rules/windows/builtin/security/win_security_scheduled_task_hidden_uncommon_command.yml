@@ -1,28 +1,30 @@
 title: Hidden Scheduled Task Created With Command Outside Of Program Directories
 id: 1cb70694-7939-4bfc-863c-4f649aa70783
 status: experimental
-description: Detects the creation of a scheduled task with the hidden setting enabled whose command isn't located in the Windows or program directories. Malware installers use hidden tasks for persistence.
+description: |
+    Detects the creation of a scheduled task with the hidden setting enabled whose command isn't located in the Windows or program directories.
+    Malware installers use hidden tasks for persistence.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053/hidden_schedule_task/inno_schtask.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053/hidden_schedule_task/inno_schtask.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.execution
-- attack.privilege-escalation
-- attack.stealth
-- attack.t1053.005
-- attack.t1564
+    - attack.persistence
+    - attack.execution
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1053.005
+    - attack.t1564
 logsource:
     product: windows
     service: security
 detection:
     selection:
         EventID: 4698
-        TaskContent|contains: <Hidden>true</Hidden>
+        TaskContent|contains: '<Hidden>true</Hidden>'
     filter_main_common:
-        TaskContent|re: (?i)<Command>"?(?:[a-z]:\\Program Files|[a-z]:\\Windows\\|%windir%|%systemroot%|%programfiles)
+        TaskContent|re: '(?i)<Command>"?(?:[a-z]:\\Program Files|[a-z]:\\Windows\\|%windir%|%systemroot%|%programfiles)'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Software that installs hidden tasks from other directories
+    - Software that installs hidden tasks from other directories
 level: medium

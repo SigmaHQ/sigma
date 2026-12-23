@@ -1,37 +1,39 @@
 title: Shortcut File Created By Office Application
 id: daf408ae-8a13-408d-906c-ad5a1efb0f6b
 status: experimental
-description: Detects the creation of a shortcut file (.lnk) by a Microsoft Office application outside of the recent files directories. Malicious macros create or replace shortcuts on the desktop or in the startup folder for persistence.
+description: |
+    Detects the creation of a shortcut file (.lnk) by a Microsoft Office application outside of the recent files directories.
+    Malicious macros create or replace shortcuts on the desktop or in the startup folder for persistence.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.009/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.009/snapattack/snapattack.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.execution
-- attack.privilege-escalation
-- attack.t1547.009
-- attack.t1204.002
+    - attack.persistence
+    - attack.execution
+    - attack.privilege-escalation
+    - attack.t1547.009
+    - attack.t1204.002
 logsource:
     category: file_event
     product: windows
 detection:
     selection:
         Image|endswith:
-        - \WINWORD.EXE
-        - \EXCEL.EXE
-        - \POWERPNT.EXE
-        - \MSACCESS.EXE
-        - \MSPUB.EXE
-        - \VISIO.EXE
-        - \ONENOTE.EXE
-        TargetFilename|endswith: .lnk
+            - '\WINWORD.EXE'
+            - '\EXCEL.EXE'
+            - '\POWERPNT.EXE'
+            - '\MSACCESS.EXE'
+            - '\MSPUB.EXE'
+            - '\VISIO.EXE'
+            - '\ONENOTE.EXE'
+        TargetFilename|endswith: '.lnk'
     filter_main_recent:
         TargetFilename|contains:
-        - \Microsoft\Office\Recent\
-        - \Microsoft\Windows\Recent\
-        - \Microsoft\Office\Zuletzt verwendet\
+            - '\Microsoft\Office\Recent\'
+            - '\Microsoft\Windows\Recent\'
+            - '\Microsoft\Office\Zuletzt verwendet\'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Office add-ins that create shortcuts
+    - Office add-ins that create shortcuts
 level: high

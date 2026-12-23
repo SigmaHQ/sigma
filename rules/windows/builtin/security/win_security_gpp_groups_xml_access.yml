@@ -1,34 +1,37 @@
 title: Group Policy Preferences Groups.xml Accessed By User Account
 id: 1dc2b5d7-e661-4596-9d2d-207e7557d30d
 status: experimental
-description: Detects the access to the Groups.xml file of group policy preferences on the SYSVOL share by a user account. The file can contain passwords encrypted with a publicly known key and is collected by tools like Get-GPPPassword. Group policy processing reads the file with the machine account.
+description: |
+    Detects the access to the Groups.xml file of group policy preferences on the SYSVOL share by a user account.
+    The file can contain passwords encrypted with a publicly known key and is collected by tools like Get-GPPPassword.
+    Group policy processing reads the file with the machine account.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087.002/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087.002/snapattack/snapattack.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.credential-access
-- attack.discovery
-- attack.t1552.006
-- attack.t1087.002
+    - attack.credential-access
+    - attack.discovery
+    - attack.t1552.006
+    - attack.t1087.002
 logsource:
     product: windows
     service: security
 detection:
     selection:
         EventID: 5145
-        ShareName|endswith: \SYSVOL
+        ShareName|endswith: '\SYSVOL'
         RelativeTargetName|endswith:
-        - \Groups.xml
-        - \Services.xml
-        - \ScheduledTasks.xml
-        - \DataSources.xml
-        - \Drives.xml
-        - \Printers.xml
+            - '\Groups.xml'
+            - '\Services.xml'
+            - '\ScheduledTasks.xml'
+            - '\DataSources.xml'
+            - '\Drives.xml'
+            - '\Printers.xml'
     filter_main_machine:
-        SubjectUserName|endswith: $
+        SubjectUserName|endswith: '$'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Administrators editing group policy preferences
-- User side group policy processing
+    - Administrators editing group policy preferences
+    - User side group policy processing
 level: medium

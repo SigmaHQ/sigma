@@ -1,24 +1,26 @@
 title: AWS S3 High Number Of Object Downloads By One Identity
 id: e7033b9c-f81e-4755-b307-2cebac295d23
 status: experimental
-description: Detects fifty or more successful S3 GetObject calls by one identity within ten minutes, which can indicate the exfiltration of bucket content. The threshold has to be adapted to the environment and known applications need to be excluded.
+description: |
+    Detects fifty or more successful S3 GetObject calls by one identity within ten minutes, which can indicate the exfiltration of bucket content.
+    The threshold has to be adapted to the environment and known applications need to be excluded.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1530/aws_exfil_high_no_getobject/cloudtrail.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1530/aws_exfil_high_no_getobject/cloudtrail.json
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.exfiltration
-- attack.collection
-- attack.t1530
+    - attack.exfiltration
+    - attack.collection
+    - attack.t1530
 correlation:
     type: event_count
     rules:
-    - aws_cloudtrail_s3_getobject_high_volume_base
+        - aws_cloudtrail_s3_getobject_high_volume_base
     group-by:
-    - userIdentity.arn
+        - userIdentity.arn
     timespan: 10m
     condition:
         gte: 50
 falsepositives:
-- Regular application access
+    - Regular application access
 level: medium

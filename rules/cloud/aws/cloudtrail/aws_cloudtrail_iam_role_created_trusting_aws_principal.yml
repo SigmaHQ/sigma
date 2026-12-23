@@ -1,24 +1,27 @@
 title: AWS IAM Role Created With Trust To An AWS Principal
 id: 61f30b58-f644-4c5e-b76a-f7c038aea0a1
 status: experimental
-description: Detects the creation of an IAM role whose trust policy names an AWS account, user or role as principal instead of a service. Roles that trust a foreign account are a common persistence mechanism. The account id in the trust policy has to be compared to the own accounts by the analyst.
+description: |
+    Detects the creation of an IAM role whose trust policy names an AWS account, user or role as principal instead of a service.
+    Roles that trust a foreign account are a common persistence mechanism.
+    The account id in the trust policy has to be compared to the own accounts by the analyst.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/aws_iam_role_created_with_external_trust/aws_iam_role_created_with_external_trust.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/aws_iam_role_created_with_external_trust/aws_iam_role_created_with_external_trust.json
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.t1098.003
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.003
 logsource:
     product: aws
     service: cloudtrail
 detection:
     selection:
-        eventSource: iam.amazonaws.com
-        eventName: CreateRole
+        eventSource: 'iam.amazonaws.com'
+        eventName: 'CreateRole'
         requestParameters.assumeRolePolicyDocument|contains: 'arn:aws:iam::'
     condition: selection
 falsepositives:
-- Legitimate cross-account roles, roles for third-party SaaS integrations
+    - Legitimate cross-account roles, roles for third-party SaaS integrations
 level: low

@@ -1,16 +1,18 @@
 title: Administrative Share Accessed By User Account
 id: cdc229a8-4bf6-49cb-881b-bf2f446a006b
 status: experimental
-description: Detects the access to the administrative shares ADMIN$ and C$ by a user account. The existing SigmaHQ rule for ADMIN$ compares the share name with the literal value "Admin$", which doesn't match the format "\\*\ADMIN$" of the event.
+description: |
+    Detects the access to the administrative shares ADMIN$ and C$ by a user account.
+    The existing SigmaHQ rule for ADMIN$ compares the share name with the literal value "Admin$", which doesn't match the format "\\*\ADMIN$" of the event.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1135/net_share_discovery_via_dir/smb_access_security_xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1135/net_share_discovery_via_dir/smb_access_security_xml.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.lateral-movement
-- attack.discovery
-- attack.t1021.002
-- attack.t1135
+    - attack.lateral-movement
+    - attack.discovery
+    - attack.t1021.002
+    - attack.t1135
 logsource:
     product: windows
     service: security
@@ -18,16 +20,16 @@ detection:
     selection:
         EventID: 5140
         ShareName|endswith:
-        - \ADMIN$
-        - \C$
+            - '\ADMIN$'
+            - '\C$'
     filter_main_machine:
-        SubjectUserName|endswith: $
+        SubjectUserName|endswith: '$'
     condition: selection and not 1 of filter_main_*
     filter_main_local:
         IpAddress:
-        - ::1
-        - 127.0.0.1
+            - '::1'
+            - '127.0.0.1'
 falsepositives:
-- Administrative activity
-- Software deployment and vulnerability scanners
+    - Administrative activity
+    - Software deployment and vulnerability scanners
 level: low

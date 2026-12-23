@@ -1,28 +1,30 @@
 title: Routing And Remote Access Router Manager Registry Tampering
 id: 9e39bf54-8f7f-4503-9094-5e6b2010b6a9
 status: experimental
-description: Detects changes below the RouterManagers key of the Routing and Remote Access service by a process other than the service host. The DLL configured there is loaded by the service, which is abused for persistence and privileged code execution.
+description: |
+    Detects changes below the RouterManagers key of the Routing and Remote Access service by a process other than the service host.
+    The DLL configured there is loaded by the service, which is abused for persistence and privileged code execution.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/remote_access_reg/remote_access_reg.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/remote_access_reg/remote_access_reg.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.defense-impairment
-- attack.t1543.003
-- attack.t1112
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.defense-impairment
+    - attack.t1543.003
+    - attack.t1112
 logsource:
     category: registry_set
     product: windows
 detection:
     selection:
-        TargetObject|contains: \Services\RemoteAccess\RouterManagers\
+        TargetObject|contains: '\Services\RemoteAccess\RouterManagers\'
     filter_main_svchost:
         Image|endswith:
-        - \svchost.exe
-        - \services.exe
+            - '\svchost.exe'
+            - '\services.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Unknown
+    - Unknown
 level: high

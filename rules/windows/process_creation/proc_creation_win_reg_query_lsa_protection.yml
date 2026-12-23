@@ -1,34 +1,36 @@
 title: LSA Protection Settings Queried Via Reg.EXE
 id: 88c0b9b4-a643-430c-8e5d-daa80ac671e1
 status: experimental
-description: Detects reg.exe queries for the LSA protection and credential guard settings or for the registered security packages. Attackers check these values before they dump credentials from LSASS.
+description: |
+    Detects reg.exe queries for the LSA protection and credential guard settings or for the registered security packages.
+    Attackers check these values before they dump credentials from LSASS.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_security_support_provider_reg_query.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_security_support_provider_reg_query.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.discovery
-- attack.credential-access
-- attack.persistence
-- attack.privilege-escalation
-- attack.t1012
-- attack.t1003.001
-- attack.t1547.005
+    - attack.discovery
+    - attack.credential-access
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1012
+    - attack.t1003.001
+    - attack.t1547.005
 logsource:
     category: process_creation
     product: windows
 detection:
     selection:
-        Image|endswith: \reg.exe
+        Image|endswith: '\reg.exe'
         CommandLine|contains|all:
-        - ' query '
-        - \Control\LSA
+            - ' query '
+            - '\Control\LSA'
         CommandLine|contains:
-        - RunAsPPL
-        - LsaCfgFlags
-        - Security Packages
-        - OSConfig
+            - 'RunAsPPL'
+            - 'LsaCfgFlags'
+            - 'Security Packages'
+            - 'OSConfig'
     condition: selection
 falsepositives:
-- Compliance scanners
+    - Compliance scanners
 level: medium

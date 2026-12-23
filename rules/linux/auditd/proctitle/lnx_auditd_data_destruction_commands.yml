@@ -3,55 +3,55 @@ id: f78db315-18e3-47ce-a21b-99a2246e7146
 status: experimental
 description: Detects command lines that overwrite files with dd from /dev/zero or /dev/urandom, that use shred with deletion or that call rm with the option --no-preserve-root.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_dd_overwrite/auditd_proctitle_dd_overwrite.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_dd_overwrite/linux_auditd_dd_overwrite.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_no_preserve_root/auditd_proctitle_rm_rf.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_no_preserve_root/linux_auditd_no_preserve_root.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_shred/auditd_proctitle_shred.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_dd_overwrite/auditd_proctitle_dd_overwrite.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_dd_overwrite/linux_auditd_dd_overwrite.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_no_preserve_root/auditd_proctitle_rm_rf.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_no_preserve_root/linux_auditd_no_preserve_root.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_shred/auditd_proctitle_shred.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.impact
-- attack.t1485
-- attack.t1561
+    - attack.impact
+    - attack.t1485
+    - attack.t1561
 logsource:
     product: linux
     service: auditd
 detection:
     selection_dd:
-        type: PROCTITLE
+        type: 'PROCTITLE'
         proctitle|contains|all:
-        - 'dd '
-        - of=
+            - 'dd '
+            - 'of='
         proctitle|contains:
-        - if=/dev/zero
-        - if=/dev/urandom
-        - if=/dev/random
+            - 'if=/dev/zero'
+            - 'if=/dev/urandom'
+            - 'if=/dev/random'
     selection_shred:
-        type: PROCTITLE
+        type: 'PROCTITLE'
         proctitle|startswith:
-        - 'shred '
-        - 'sudo shred '
+            - 'shred '
+            - 'sudo shred '
         proctitle|contains:
-        - ' -u'
-        - ' -z'
-        - ' --remove'
-        - ' -n '
+            - ' -u'
+            - ' -z'
+            - ' --remove'
+            - ' -n '
     selection_rm:
-        type: PROCTITLE
+        type: 'PROCTITLE'
         proctitle|contains|all:
-        - 'rm '
-        - --no-preserve-root
+            - 'rm '
+            - '--no-preserve-root'
     selection_rm_execve:
-        type: EXECVE
-        a0: rm
-        a3: --no-preserve-root
+        type: 'EXECVE'
+        a0: 'rm'
+        a3: '--no-preserve-root'
     selection_rm_execve2:
-        type: EXECVE
-        a0: rm
-        a2: --no-preserve-root
+        type: 'EXECVE'
+        a0: 'rm'
+        a2: '--no-preserve-root'
     condition: 1 of selection_*
 falsepositives:
-- Creation of swap files and disk images with dd
-- Secure deletion by administrators
+    - Creation of swap files and disk images with dd
+    - Secure deletion by administrators
 level: medium

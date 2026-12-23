@@ -1,33 +1,35 @@
 title: Outlook Data File Created Outside Of Outlook Directories
 id: ea7f95d1-36af-4c27-abc2-e37b8a45b8a4
 status: experimental
-description: Detects the creation of Outlook data files (.pst, .ost) outside of the default directories by a process other than Outlook. This can indicate collection of mailbox data for exfiltration.
+description: |
+    Detects the creation of Outlook data files (.pst, .ost) outside of the default directories by a process other than Outlook.
+    This can indicate collection of mailbox data for exfiltration.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.001/windows_email_files_outside_email_dir/sysmon.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.001/windows_email_files_outside_email_dir/sysmon.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.collection
-- attack.t1114.001
+    - attack.collection
+    - attack.t1114.001
 logsource:
     category: file_event
     product: windows
 detection:
     selection:
         TargetFilename|endswith:
-        - .pst
-        - .ost
+            - '.pst'
+            - '.ost'
     filter_main_path:
         TargetFilename|contains:
-        - \AppData\Local\Microsoft\Outlook\
-        - \Documents\Outlook Files\
-        - \Documents\Outlook-Dateien\
+            - '\AppData\Local\Microsoft\Outlook\'
+            - '\Documents\Outlook Files\'
+            - '\Documents\Outlook-Dateien\'
     filter_main_outlook:
         Image|endswith:
-        - \outlook.exe
-        - \olk.exe
-        - \scanpst.exe
+            - '\outlook.exe'
+            - '\olk.exe'
+            - '\scanpst.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Mailbox backup and migration tools
+    - Mailbox backup and migration tools
 level: medium

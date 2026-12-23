@@ -1,34 +1,36 @@
 title: Doas Or Sudoers Configuration Touched
 id: a4a135e0-7587-48a1-98cc-c1e030f40499
 status: experimental
-description: Detects PATH records for the doas configuration and the sudoers files. With the usual audit watches this means that the configuration of privilege elevation was changed.
+description: |
+    Detects PATH records for the doas configuration and the sudoers files.
+    With the usual audit watches this means that the configuration of privilege elevation was changed.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/auditd_path_cwd_doas_conf/path_doas.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/auditd_path_sudoers/path_sudoers.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudoers_access/linux_auditd_sudoers_access.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudoers_access/linux_path_sudoers.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_audited_doas_conf/linux_audited_doas_conf.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/auditd_path_cwd_doas_conf/path_doas.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/auditd_path_sudoers/path_sudoers.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudoers_access/linux_auditd_sudoers_access.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudoers_access/linux_path_sudoers.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_audited_doas_conf/linux_audited_doas_conf.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.privilege-escalation
-- attack.persistence
-- attack.t1548.003
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1548.003
 logsource:
     product: linux
     service: auditd
 detection:
     selection_type:
-        type: PATH
+        type: 'PATH'
     selection_name:
-    - name|startswith:
-      - /etc/doas.conf
-      - /etc/sudoers
-    - name:
-      - sudoers
-      - doas.conf
-      - doas.conf~
+        - name|startswith:
+              - '/etc/doas.conf'
+              - '/etc/sudoers'
+        - name:
+              - 'sudoers'
+              - 'doas.conf'
+              - 'doas.conf~'
     condition: all of selection_*
 falsepositives:
-- Administrators and configuration management, sudo itself if read access is audited
+    - Administrators and configuration management, sudo itself if read access is audited
 level: medium

@@ -1,32 +1,34 @@
 title: Renamed Python Interpreter Execution
 id: 6c2fc44d-de4a-4d0b-8a92-12f02e72bb7a
 status: experimental
-description: Detects the execution of a renamed Python interpreter based on the original file name. Attackers rename interpreters to evade detections based on process names.
+description: |
+    Detects the execution of a renamed Python interpreter based on the original file name.
+    Attackers rename interpreters to evade detections based on process names.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.003/renamed_python_binary/renamed_python_binary.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.003/renamed_python_binary/renamed_python_binary.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.execution
-- attack.stealth
-- attack.t1036.003
-- attack.t1059.006
+    - attack.execution
+    - attack.stealth
+    - attack.t1036.003
+    - attack.t1059.006
 logsource:
     category: process_creation
     product: windows
 detection:
     selection:
         OriginalFileName:
-        - python.exe
-        - pythonw.exe
-        - py.exe
-        - pyw.exe
+            - 'python.exe'
+            - 'pythonw.exe'
+            - 'py.exe'
+            - 'pyw.exe'
     filter_main_name:
         Image|contains:
-        - \python
-        - \py.exe
-        - \pyw.exe
+            - '\python'
+            - '\py.exe'
+            - '\pyw.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Software that bundles a renamed Python interpreter
+    - Software that bundles a renamed Python interpreter
 level: medium

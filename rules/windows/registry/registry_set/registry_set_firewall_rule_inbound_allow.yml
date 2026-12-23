@@ -3,34 +3,34 @@ id: 275a0a4f-c923-47c7-b5c1-b962856bf802
 status: experimental
 description: Detects the creation or modification of an active inbound allow rule of the Windows firewall for an application that isn't located in the Windows or program directories.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/firewall_modify_delete/firewall-mod-delete.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/firewall_modify_delete/firewall_mod_delete.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/firewall_modify_delete/firewall-mod-delete.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/firewall_modify_delete/firewall_mod_delete.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.defense-impairment
-- attack.persistence
-- attack.t1686
-- attack.t1112
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1686
+    - attack.t1112
 logsource:
     category: registry_set
     product: windows
 detection:
     selection:
-        TargetObject|contains: \Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules\
+        TargetObject|contains: '\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules\'
         Details|contains|all:
-        - Action=Allow
-        - Active=TRUE
-        - Dir=In
-        - App=
+            - 'Action=Allow'
+            - 'Active=TRUE'
+            - 'Dir=In'
+            - 'App='
     filter_main_common:
         Details|contains:
-        - App=%
-        - App=C:\Windows\
-        - App=C:\Program Files
-        - App=System|
-        - App=C:\ProgramData\Microsoft\
+            - 'App=%'
+            - 'App=C:\Windows\'
+            - 'App=C:\Program Files'
+            - 'App=System|'
+            - 'App=C:\ProgramData\Microsoft\'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-- Software installed in custom directories or user profiles that registers firewall rules
+    - Software installed in custom directories or user profiles that registers firewall rules
 level: low

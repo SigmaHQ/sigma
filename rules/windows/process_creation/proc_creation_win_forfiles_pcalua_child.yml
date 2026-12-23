@@ -1,25 +1,28 @@
 title: Process Started By Forfiles Or Pcalua
 id: 029ace2f-55a7-4d97-9495-5e7738bce079
 status: experimental
-description: Detects child processes of forfiles.exe and pcalua.exe. Both tools start arbitrary programs and are used for indirect command execution to break process chains. This rule is based on the parent image and works when the event of the proxy process itself is missing.
+description: |
+    Detects child processes of forfiles.exe and pcalua.exe.
+    Both tools start arbitrary programs and are used for indirect command execution to break process chains.
+    This rule is based on the parent image and works when the event of the proxy process itself is missing.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1202/atomic_red_team/cisco_evm.log
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1202/atomic_red_team/cisco_evm_windows_indirect_command_execution_via_pcalua.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1202/atomic_red_team/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1202/atomic_red_team/cisco_evm_windows_indirect_command_execution_via_pcalua.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.stealth
-- attack.t1202
+    - attack.stealth
+    - attack.t1202
 logsource:
     category: process_creation
     product: windows
 detection:
     selection:
         ParentImage|endswith:
-        - \forfiles.exe
-        - \pcalua.exe
+            - '\forfiles.exe'
+            - '\pcalua.exe'
     condition: selection
 falsepositives:
-- Cleanup scripts that use forfiles
-- Program compatibility assistant
+    - Cleanup scripts that use forfiles
+    - Program compatibility assistant
 level: medium

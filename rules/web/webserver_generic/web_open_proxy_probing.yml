@@ -1,26 +1,28 @@
 title: Proxy Request To Web Server
 id: 25d88b25-b78b-4e20-b92c-b48381e59225
 status: experimental
-description: Detects CONNECT requests and requests with an absolute URL to a web server. Attackers probe web servers and ingress controllers this way for open proxies and for server side request forgery.
+description: |
+    Detects CONNECT requests and requests with an absolute URL to a web server.
+    Attackers probe web servers and ingress controllers this way for open proxies and for server side request forgery.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1212/kuberntest_nginx_rfi_attack/kubernetes_nginx_rfi_attack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1212/kuberntest_nginx_rfi_attack/kubernetes_nginx_rfi_attack.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.initial-access
-- attack.command-and-control
-- attack.t1190
-- attack.t1090
+    - attack.initial-access
+    - attack.command-and-control
+    - attack.t1190
+    - attack.t1090
 logsource:
     category: webserver
 detection:
     selection_connect:
-        cs-method: CONNECT
+        cs-method: 'CONNECT'
     selection_absolute:
         cs-uri-stem|startswith:
-        - http://
-        - https://
+            - 'http://'
+            - 'https://'
     condition: 1 of selection_*
 falsepositives:
-- Forward proxies whose logs are collected as web server logs
+    - Forward proxies whose logs are collected as web server logs
 level: low

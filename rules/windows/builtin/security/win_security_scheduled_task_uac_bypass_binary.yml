@@ -1,25 +1,28 @@
 title: Scheduled Task Created For Auto-Elevating System Binary
 id: 934bbe8a-ee50-486e-b9b5-f04566f0bce2
 status: experimental
-description: Detects the creation of a scheduled task that starts CompMgmtLauncher.exe or eventvwr.exe. These binaries are auto-elevating and execute handlers that can be hijacked in the user registry. ValleyRAT registers such tasks to run its payload elevated.
+description: |
+    Detects the creation of a scheduled task that starts CompMgmtLauncher.exe or eventvwr.exe.
+    These binaries are auto-elevating and execute handlers that can be hijacked in the user registry.
+    ValleyRAT registers such tasks to run its payload elevated.
 references:
-- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053/valleyrat_schedtask/valleyrat_schedtask.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053/valleyrat_schedtask/valleyrat_schedtask.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-- attack.persistence
-- attack.privilege-escalation
-- attack.execution
-- attack.t1053.005
-- attack.t1548.002
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.execution
+    - attack.t1053.005
+    - attack.t1548.002
 logsource:
     product: windows
     service: security
 detection:
     selection:
         EventID: 4698
-        TaskContent|re: (?i)<Command>"?[^<]*\\(?:CompMgmtLauncher|eventvwr|fodhelper|ComputerDefaults|sdclt)\.exe
+        TaskContent|re: '(?i)<Command>"?[^<]*\\(?:CompMgmtLauncher|eventvwr|fodhelper|ComputerDefaults|sdclt)\.exe'
     condition: selection
 falsepositives:
-- Unlikely
+    - Unlikely
 level: high
