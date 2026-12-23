@@ -1,0 +1,31 @@
+title: Active Directory Snapshot Created Or Mounted Via Dsdbutil
+id: ea8bec5d-243e-4f34-a8a2-dad7618bc29a
+status: experimental
+description: |
+    Detects the use of dsdbutil.exe to activate the NTDS instance and create or mount a snapshot of the Active Directory database.
+    Attackers can mount the snapshot to copy ntds.dit and the SYSTEM hive offline and extract domain credential hashes.
+references:
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc753242(v=ws.11)
+author: ZweeTy23
+date: 2026-12-21
+tags:
+    - attack.credential-access
+    - attack.t1003.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\dsdbutil.exe'
+        - OriginalFileName: 'dsdbutil.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'snapshot'
+            - 'ntds'
+        CommandLine|contains:
+            - 'create'
+            - 'mount'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate Active Directory backup or maintenance performed by a domain administrator
+level: medium
