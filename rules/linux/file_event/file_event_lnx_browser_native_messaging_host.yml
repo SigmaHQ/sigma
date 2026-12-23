@@ -19,25 +19,18 @@ logsource:
     product: linux
     category: file_event
 detection:
-    selection_chrome_system:
-        TargetFilename|contains: '/etc/opt/chrome/native-messaging-hosts/'
-    selection_chrome_user:
-        TargetFilename|contains: '/.config/google-chrome/NativeMessagingHosts/'
-    selection_chromium_system:
-        TargetFilename|contains: '/etc/chromium/native-messaging-hosts/'
-    selection_chromium_user:
-        TargetFilename|contains: '/.config/chromium/NativeMessagingHosts/'
-    selection_edge_system:
-        TargetFilename|contains: '/etc/opt/edge/native-messaging-hosts/'
-    selection_edge_user:
-        TargetFilename|contains: '/.config/microsoft-edge/NativeMessagingHosts/'
-    selection_firefox_system:
+    selection:
         TargetFilename|contains:
+            - '/etc/opt/chrome/native-messaging-hosts/'
+            - '/.config/google-chrome/NativeMessagingHosts/'
+            - '/etc/chromium/native-messaging-hosts/'
+            - '/.config/chromium/NativeMessagingHosts/'
+            - '/etc/opt/edge/native-messaging-hosts/'
+            - '/.config/microsoft-edge/NativeMessagingHosts/'
             - '/usr/lib/mozilla/native-messaging-hosts/'
             - '/usr/lib64/mozilla/native-messaging-hosts/'
-    selection_firefox_user:
-        TargetFilename|contains: '/.mozilla/native-messaging-hosts/'
-    condition: 1 of selection_*
+            - '/.mozilla/native-messaging-hosts/'
+    condition: selection
 falsepositives:
     - Legitimate browser extensions installing native messaging hosts (password managers, screen readers, etc.)
     - Package managers (apt, yum, dnf) installing browser extension packages
