@@ -10,7 +10,7 @@ description: |
     or kill (or a sh, bash or dash command line that runs pkill or killall) whose command
     line names a known rival miner, and on systemctl stopping, disabling, masking or killing
     a c3pool unit. pkill is also matched when it is reported under the pgrep binary it
-    links to on Debian, or as a BusyBox applet. The bare words "miner" and "monero" are
+    links to on Debian, and pkill, kill or killall when they run as BusyBox applets. The bare words "miner" and "monero" are
     left out on purpose because they appear in ordinary process names (for example a
     Monero wallet); "moneroocean" stays in.
 references:
@@ -19,7 +19,7 @@ references:
     - https://github.com/SigmaHQ/sigma/blob/7e5653f48a85fd2e12f79f2ead7451776e49dce0/rules-threat-hunting/linux/process_creation/proc_creation_lnx_susp_process_termination_via_kill.yml
 author: Damian Villarreal (VISI)
 date: 2026-12-15
-modified: 2026-12-22
+modified: 2026-12-23
 tags:
     - attack.impact
     - attack.t1496.001
@@ -41,7 +41,9 @@ detection:
             - '/pgrep'
             - '/busybox'
     selection_killer_alias_cmd:
-        CommandLine|contains: 'kill '
+        CommandLine|contains:
+            - 'kill '
+            - 'killall '
     selection_killer_shell_img:
         Image|endswith:
             - '/sh'
