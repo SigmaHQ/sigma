@@ -10,19 +10,21 @@ description: |
     Detects the use of Chromium remote debugging arguments
     which can be abused to steal browser cookies, session
     data, and credentials. An adversary may launch a browser
-    with --remote-debugging-port, --remote-debugging-pipe,
-    or --remote-debugging-targets and connect via Chrome
-    DevTools Protocol to extract sensitive data without
-    requiring any extension or exploit.
+    with --remote-debugging-port or --remote-debugging-pipe
+    and connect via Chrome DevTools Protocol to extract
+    sensitive data without requiring any extension or
+    exploit.
 references:
-    - https://chromium.googlesource.com/chromium/src/+/main/docs/linux_debugging.md
+    - https://developer.chrome.com/docs/devtools/remote-debugging
     - https://github.com/defaultnamehere/cookie_crimes
     - https://github.com/rapid7/metasploit-framework/blob/40f3d4b72ebce54297ffa5bdf59ed6daf6c7c524/documentation/modules/post/multi/gather/chrome_cookies.md
     - https://posts.specterops.io/hands-in-the-cookie-jar-dumping-cookies-with-chromiums-remote-debugger-port-34c4f468844e
 author: PersonalRules
-date: 2026-04-23
+date: 2026-12-23
 tags:
     - attack.credential-access
+    - attack.collection
+    - attack.t1185
     - attack.t1539
 logsource:
     product: linux
@@ -32,7 +34,6 @@ detection:
         CommandLine|contains:
             - '--remote-debugging-port='
             - '--remote-debugging-pipe'
-            - '--remote-debugging-targets='
     filter_optional_random_port:
         CommandLine|contains: '--remote-debugging-port=0'
     condition: selection and not filter_optional_random_port
