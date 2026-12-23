@@ -1,0 +1,35 @@
+title: User Added to Group
+id: 3d32c7bb-e64d-4ccb-afdf-e7d760bda527
+status: experimental
+description: |
+    Detects when a user is added to any group in Entra ID ("Add member to group"
+    in the audit log, category GroupManagement). Group membership is a quiet
+    persistence move: an attacker holding a compromised account adds a user they
+    control to a privileged group and keeps access long after the initial
+    compromise, without needing the victim's credentials again. This rule covers
+    additions to all groups. It is deliberately broader than the shipped sibling
+    azure_group_user_addition_ca_modification.yml, which only fires for groups
+    that have Conditional Access policy modification access — and which selects
+    on a misspelled activity string ("Add member from group", see the PR
+    description). Group additions are also the first step toward privilege
+    escalation when the group grants access to applications or resources.
+references:
+    - https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities
+author: Haroon Arshad
+date: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.003
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection:
+        Category: 'GroupManagement'
+        OperationName: 'Add member to group'
+    condition: selection
+falsepositives:
+    - Legitimate group administration — helpdesk and identity teams add users to groups every day (onboarding, role changes, project access). Baseline which admins add members to which groups and treat additions outside that pattern, especially to privileged groups, as worth a look.
+    - Bulk member imports generate one "Add member to group" event per member, so a large import will fire this rule repeatedly. Correlate with the "Bulk import group members - finished (bulk)" completion event before escalating.
+level: medium
