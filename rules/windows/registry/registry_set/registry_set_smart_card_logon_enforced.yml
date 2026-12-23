@@ -24,7 +24,10 @@ detection:
         TargetObject|endswith: '\Policies\System\scforceoption'
         Details: 'DWORD (0x00000001)'
     filter_main_group_policy:
-        Image: 'C:\Windows\System32\svchost.exe'
+        # Security options are written by the security configuration engine in services.exe
+        Image:
+            - 'C:\Windows\System32\services.exe'
+            - 'C:\Windows\System32\svchost.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Environments that enforce smart card logon with local scripts instead of group policy

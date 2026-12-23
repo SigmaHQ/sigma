@@ -1,0 +1,32 @@
+title: Microsoft 365 Failed Logins From Many Sources In Tenant
+id: 4e03efcf-6320-4ab8-a091-1cde34b1f4b7
+related:
+    - id: 5f7dbd5b-218c-42e7-af1a-923d40ffebe7 # Sign-Ins With Invalid Password From Many Sources In Tenant
+      type: similar
+status: experimental
+description: |
+    Detects logins with invalid password from more than twenty source IP addresses in one tenant within five minutes.
+    Attackers distribute password spraying over many proxies so that each source and each user only shows a single failure.
+    The threshold has to be adapted to the size of the tenant.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1110.003/o365_distributed_spray/o365_distributed_spray.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.t1110.003
+    - attack.t1110.001
+    - detection.threat-hunting
+correlation:
+    type: value_count
+    rules:
+        - microsoft365_login_failed_invalid_password_base
+    group-by:
+        - OrganizationId
+    timespan: 5m
+    condition:
+        field: ClientIP
+        gte: 21
+falsepositives:
+    - Large tenants in which failed logins from many networks at the same time are normal
+level: low

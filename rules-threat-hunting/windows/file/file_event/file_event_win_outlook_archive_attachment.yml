@@ -16,20 +16,25 @@ logsource:
     category: file_event
     product: windows
 detection:
-    selection:
-        Image|endswith: '\OUTLOOK.EXE'
-        TargetFilename|contains: '\Content.Outlook\'
+    selection_location:
+        - Image|endswith: '\OUTLOOK.EXE'
+          TargetFilename|contains: '\Content.Outlook\'
+        - Image|endswith: '\olk.exe'
+          TargetFilename|contains:
+              - '\AppData\Local\Microsoft\Olk\Attachments\'
+              - '\AppData\Local\Packages\Microsoft.Outlook_'
+    selection_extension:
         TargetFilename|endswith:
-            - '.zip'
-            - '.rar'
             - '.7z'
+            - '.ace'
+            - '.cab'
+            - '.gz'
             - '.img'
+            - '.rar'
             - '.vhd'
             - '.vhdx'
-            - '.cab'
-            - '.ace'
-            - '.gz'
-    condition: selection
+            - '.zip'
+    condition: all of selection_*
 falsepositives:
     - Legitimate archive attachments
 level: low

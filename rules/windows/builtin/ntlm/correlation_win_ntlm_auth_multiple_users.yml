@@ -1,8 +1,8 @@
-title: NTLM Authentication For Many Users Against Same Server
+title: NTLM Authentication For Many Users From Same Workstation
 id: c0b55edc-b5f6-415f-91a8-142547edb309
 status: experimental
 description: |
-    Detects NTLM authentication attempts for ten or more different user names against the same server within ten minutes.
+    Detects NTLM authentication attempts for ten or more different user names that originate from the same workstation and target the same server within ten minutes.
     This is caused by password spraying and user name brute forcing.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1110.003/ntlm_bruteforce/ntlm_bruteforce.log
@@ -17,10 +17,12 @@ correlation:
         - win_ntlm_auth_multiple_users_base
     group-by:
         - SChannelName
+        - WorkstationName
     timespan: 10m
     condition:
         field: UserName
         gte: 10
 falsepositives:
-    - Regular NTLM authentication
+    - Multi user systems like terminal servers and proxies that authenticate many users against the same server
+    - Vulnerability scanners
 level: medium

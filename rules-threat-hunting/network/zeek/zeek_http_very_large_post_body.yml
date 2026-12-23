@@ -1,0 +1,28 @@
+title: HTTP POST With Very Large Request Body
+id: 5d705394-c89c-4ddd-a900-c24fd5de32b7
+status: experimental
+description: |
+    Detects POST requests with a body of more than 20 MB in Zeek HTTP logs.
+    Besides uploads this size appears in exploits that exhaust memory or overflow buffers in multipart and JSON parsers.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/node2shell/zeek_large_post_body.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php2shell/zeek_large_post_body.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.impact
+    - attack.t1190
+    - attack.t1499.004
+    - detection.threat-hunting
+logsource:
+    product: zeek
+    service: http
+detection:
+    selection:
+        method: 'POST'
+        request_body_len|gte: 20971520
+    condition: selection
+falsepositives:
+    - Upload of large files, endpoints for imports and backups should be excluded
+level: low

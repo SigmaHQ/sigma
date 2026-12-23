@@ -22,9 +22,13 @@ detection:
     selection:
         verb: 'create'
         objectRef.resource: 'daemonsets'
-    filter_main_system:
-        user.username|startswith: 'system:'
-    condition: selection and not 1 of filter_main_*
+    filter_main_kube_system:
+        user.username|startswith: 'system:serviceaccount:kube-system:'
+    filter_optional_addon_manager:
+        user.username:
+            - 'eks:addon-manager'
+            - 'system:addon-manager'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
 falsepositives:
     - Deployment of logging, monitoring and network agents by cluster administrators
 level: low

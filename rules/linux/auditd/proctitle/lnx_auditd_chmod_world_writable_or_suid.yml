@@ -1,5 +1,10 @@
 title: Chmod Sets World Writable Or SUID Permissions
 id: 3efcdbca-a6e7-47a7-8ddc-3f81280187cd
+related:
+    - id: 74c01ace-0152-4094-8ae2-6fd776dd43e5 # File or Folder Permissions Change
+      type: derived
+    - id: c21c4eaa-ba2e-419a-92b2-8371703cbe21 # Setuid and Setgid
+      type: similar
 status: experimental
 description: Detects chmod commands that set full permissions for everyone or the SUID or SGID bit.
 references:
@@ -18,6 +23,10 @@ tags:
 logsource:
     product: linux
     service: auditd
+    definition: |
+        Requires decoded PROCTITLE records.
+        The audit daemon writes the proctitle value hex encoded with NUL separated arguments if a command has arguments.
+        The value has to be converted to plain text with spaces as separator, e.g. by ausearch -i or by the log shipper.
 detection:
     selection_type:
         type: 'PROCTITLE'

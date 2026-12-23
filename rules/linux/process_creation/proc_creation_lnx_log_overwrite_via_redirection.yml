@@ -29,8 +29,11 @@ detection:
             - '/sh'
             - '/zsh'
     selection_redirect_cli:
-        # Commands without real output that are redirected to a log, e.g. echo 0> /var/log/secure
-        CommandLine|re: '(?:echo|printf|true|:|cat\s+/dev/(?:null|zero))[^|;&]{0,20}[^>]>\s*/var/(?:log|spool/mail|mail)/'
+        CommandLine|re:
+            # Commands without real output that are redirected to a log, e.g. echo 0> /var/log/secure
+            - '(?:echo|printf|cat\s+/dev/(?:null|zero))[^|;&>]{0,20}>\s*/var/(?:log|spool/mail|mail)/'
+            # No-op commands or a redirection without command, e.g. : > /var/log/wtmp
+            - '(?:[\s;&|](?::|true)|\s-c|;|&&)\s*>\s*/var/(?:log|spool/mail|mail)/'
     selection_truncate:
         Image|endswith: '/truncate'
         CommandLine|contains:

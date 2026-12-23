@@ -1,11 +1,10 @@
-title: Potential Document Collection Via Xcopy Or Robocopy
+title: Potential Document Collection Via Xcopy Or Robocopy With Wildcards
 id: 4de5340d-3ab2-4847-a911-814726abc845
 status: experimental
 description: |
-    Detects the usage of xcopy or robocopy with a document file extension and a common staging directory in the command line.
+    Detects the usage of xcopy or robocopy to copy documents selected by a wildcard and file extension, with a common staging directory in the command line.
     Malware like LameHug collects documents of the user this way before the exfiltration.
 references:
-    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/lamehug/T1119/doc_collection/cisco_evm.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/lamehug/T1119/doc_collection/xcopy_event.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
@@ -19,30 +18,22 @@ logsource:
 detection:
     selection_img:
         - Image|endswith:
-              - '\xcopy.exe'
               - '\robocopy.exe'
+              - '\xcopy.exe'
         - OriginalFileName:
-              - 'XCOPY.EXE'
               - 'robocopy.exe'
+              - 'XCOPY.EXE'
     selection_ext:
-        CommandLine|contains:
-            - '.pdf'
-            - '.doc'
-            - '.xls'
-            - '.ppt'
-            - '.txt'
-            - '.rtf'
-            - '.kdbx'
-            - '.pst'
-            - '.odt'
+        # Note: A regular expression is used to match the literal asterisk of the wildcard, e.g. "*.pdf" or "*.doc*"
+        CommandLine|re: '(?i)\*\.(doc|kdbx|odt|pdf|ppt|pst|rtf|txt|xls)'
     selection_target:
         CommandLine|contains:
+            - ':\Perflogs\'
             - ':\ProgramData\'
-            - '\AppData\Local\Temp\'
+            - ':\Temp\'
             - ':\Users\Public\'
             - ':\Windows\Temp\'
-            - ':\Temp\'
-            - ':\Perflogs\'
+            - '\AppData\Local\Temp\'
     condition: all of selection_*
 falsepositives:
     - Backup scripts

@@ -1,12 +1,15 @@
 title: Dangerous Capability Assigned Via Setcap
 id: b5fc8a34-f0dd-4f1b-b845-bd46e991ea9c
+related:
+    - id: ed447910-bc30-4575-a598-3a2e49516a7a # Linux Setuid Capability Set on a Binary via Setcap Utility
+      type: similar
+    - id: 3a716279-c18c-4488-83be-f9ececbfb9fc # Linux Setgid Capability Set on a Binary via Setcap Utility
+      type: similar
 status: experimental
 description: Detects setcap commands that assign capabilities which allow privilege escalation to a file.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/auditd_execve_setcap.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/linux_auditd_setcap_priv.log
-    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/auditd_proctitle_sudo.log
-    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/linux_auditd_sudo_su.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
@@ -16,43 +19,20 @@ logsource:
     product: linux
     service: auditd
 detection:
-    selection_direct:
+    selection:
         type: 'EXECVE'
         a0|endswith: 'setcap'
         a1|contains:
-            - 'cap_setuid'
-            - 'cap_setgid'
-            - 'cap_sys_admin'
-            - 'cap_dac_override'
-            - 'cap_dac_read_search'
-            - 'cap_sys_ptrace'
-            - 'cap_sys_module'
             - 'all+'
             - 'all='
-    selection_sudo:
-        type: 'EXECVE'
-        a0: 'sudo'
-        a1|endswith: 'setcap'
-        a2|contains:
-            - 'cap_setuid'
-            - 'cap_setgid'
-            - 'cap_sys_admin'
             - 'cap_dac_override'
             - 'cap_dac_read_search'
-            - 'cap_sys_ptrace'
+            - 'cap_setgid'
+            - 'cap_setuid'
+            - 'cap_sys_admin'
             - 'cap_sys_module'
-            - 'all+'
-            - 'all='
-    selection_proctitle:
-        type: 'PROCTITLE'
-        proctitle|contains:
-            - 'setcap cap_setuid'
-            - 'setcap cap_setgid'
-            - 'setcap cap_sys_admin'
-            - 'setcap cap_dac_override'
-            - 'setcap cap_sys_ptrace'
-            - 'setcap cap_sys_module'
-    condition: 1 of selection_*
+            - 'cap_sys_ptrace'
+    condition: selection
 falsepositives:
     - Installation of software that needs these capabilities
 level: high

@@ -2,7 +2,7 @@ title: File Written To EFI System Partition By Uncommon Process
 id: 50270f36-8d65-4557-a048-c237767ef7bb
 status: experimental
 description: |
-    Detects the creation of files in the boot directories of the EFI system partition by a process that is not part of the boot servicing of Windows.
+    Detects the creation of files in the boot directories in the root of a volume, which is the layout of the EFI system partition, by a process that is not part of the boot servicing of Windows.
     Bootkits like BlackLotus replace the boot manager or place additional files there.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1542.001/snapattack/snapattack.log
@@ -18,9 +18,8 @@ logsource:
     product: windows
 detection:
     selection:
-        TargetFilename|contains:
-            - '\EFI\Boot\'
-            - '\EFI\Microsoft\Boot\'
+        # Boot directories in the root of a volume that is addressed by drive letter, volume GUID or device path
+        TargetFilename|re: '(?i)^(?:[a-z]:|\\\\\?\\Volume\{[0-9a-f-]{36}\}|\\Device\\HarddiskVolume\d+)\\EFI\\(?:Microsoft\\)?Boot\\'
     filter_main_system:
         Image|contains:
             - ':\$WINDOWS.~BT\Sources\'
@@ -38,6 +37,6 @@ detection:
         Image: 'System'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Creation of bootable media and extraction or deletion of copies of installation media
+    - Creation of bootable media
     - Installation of other operating systems or boot managers
-level: medium
+level: high

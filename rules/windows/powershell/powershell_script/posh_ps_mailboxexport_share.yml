@@ -10,8 +10,11 @@ references:
     - https://blog.orange.tw/2021/08/proxylogon-a-new-attack-surface-on-ms-exchange-part-1.html
     - https://peterjson.medium.com/reproducing-the-proxyshell-pwn2own-exploit-49743a4ea9a1
     - https://m365internals.com/2022/10/07/hunting-in-on-premises-exchange-server-logs/
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/exchange/windows-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/pwsh_multipass.log
 author: Nasreddine Bencherchali (Nextron Systems)
 date: 2022-10-26
+modified: 2026-12-23
 tags:
     - attack.exfiltration
 logsource:
@@ -23,7 +26,10 @@ detection:
         ScriptBlockText|contains|all:
             - 'New-MailboxExportRequest'
             - ' -Mailbox '
+        ScriptBlockText|contains:
             - ' -FilePath \\\\'
+            - ' -FilePath "\\\\'
+            - ' -FilePath ''\\\\'
     condition: selection
 falsepositives:
     - Unknown

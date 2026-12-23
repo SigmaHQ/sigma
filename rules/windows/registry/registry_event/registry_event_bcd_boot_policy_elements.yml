@@ -1,5 +1,10 @@
 title: Boot Configuration Recovery Elements Modified In BCD Hive
 id: fd57be50-d173-4c68-81f4-90c82d5e16f3
+related:
+    - id: 1444443e-6757-43e4-9ea4-c8fc705f79a2 # Boot Configuration Tampering Via Bcdedit.EXE
+      type: similar
+    - id: c9fbe8e9-119d-40a6-9b59-dd58a5d84429 # Potential Ransomware or Unauthorized MBR Tampering Via Bcdedit.EXE
+      type: similar
 status: experimental
 description: |
     Detects the creation or modification of the BCD store elements for the boot status policy, the recovery option or the safe boot mode in the registry view of the BCD hive.
@@ -26,7 +31,11 @@ detection:
             - '\Elements\25000080\Element'
             - '\Elements\250000e0'
             - '\Elements\250000e0\Element'
-    condition: selection
+    filter_main_delete:
+        EventType:
+            - 'DeleteKey'
+            - 'DeleteValue'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Administrators changing the boot configuration
     - Windows setup and servicing

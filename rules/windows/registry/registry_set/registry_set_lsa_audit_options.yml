@@ -15,11 +15,14 @@ logsource:
 detection:
     selection:
         TargetObject|endswith:
-            - '\Control\Lsa\AuditBaseObjects'
             - '\Control\Lsa\AuditBaseDirectories'
-            - '\Control\Lsa\FullPrivilegeAuditing'
+            - '\Control\Lsa\AuditBaseObjects'
             - '\Control\Lsa\CrashOnAuditFail'
-    condition: selection
+            - '\Control\Lsa\FullPrivilegeAuditing'
+    filter_main_security_policy:
+        # Security options applied by local or group policy are written by the security configuration engine
+        Image: 'C:\Windows\System32\services.exe'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Hardening by administrators or group policy
+    - Administrators that change the auditing options with "auditpol.exe" or scripts
 level: low

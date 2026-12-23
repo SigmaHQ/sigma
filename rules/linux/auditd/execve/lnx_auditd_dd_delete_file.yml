@@ -4,8 +4,10 @@ status: stable
 description: Detects overwriting (effectively wiping/deleting) of a file.
 references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1485/T1485.md
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_dd_overwrite/linux_auditd_dd_overwrite.log
 author: Jakob Weinzettl, oscd.community
 date: 2019-10-23
+modified: 2026-12-23
 tags:
     - attack.impact
     - attack.t1485
@@ -13,13 +15,17 @@ logsource:
     product: linux
     service: auditd
 detection:
-    selection:
+    selection_cmd:
         type: 'EXECVE'
         a0|contains: 'dd'
-        a1|contains:
-            - 'if=/dev/null'
-            - 'if=/dev/zero'
-    condition: selection
+    selection_input:
+        - a1|contains:
+              - 'if=/dev/null'
+              - 'if=/dev/zero'
+        - a2|contains:
+              - 'if=/dev/null'
+              - 'if=/dev/zero'
+    condition: all of selection_*
 falsepositives:
     - Appending null bytes to files.
     - Legitimate overwrite of files.

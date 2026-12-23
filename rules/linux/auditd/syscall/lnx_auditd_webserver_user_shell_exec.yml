@@ -1,5 +1,8 @@
 title: Shell Executed By Web Server Account
 id: ede5b263-0cbd-4eda-a90c-9acd9d85c1b3
+related:
+    - id: c0d3734d-330f-4a03-aae2-65dacc6a8222 # Webshell Remote Command Execution
+      type: similar
 status: experimental
 description: |
     Detects the execution of a shell by the account of the web server (www-data, apache, nginx).
@@ -34,20 +37,15 @@ detection:
               - 'execve'
         - SYSCALL: 'execve'
     selection_user:
-        - uid:
-              - 33
-              - 48
-              - 'www-data'
-              - 'apache'
-              - 'nginx'
-              - 'http'
-              - 'wwwrun'
-        - UID:
-              - 'www-data'
-              - 'apache'
-              - 'nginx'
-              - 'http'
-              - 'wwwrun'
+        uid:
+            - 33 # www-data (Debian, Ubuntu), http (Arch)
+            - 48 # apache (RHEL, Fedora)
+            # Names for log pipelines that resolve the numeric id
+            - 'apache'
+            - 'http'
+            - 'nginx'
+            - 'www-data'
+            - 'wwwrun'
     condition: all of selection_*
 falsepositives:
     - Web applications that call external programs via a shell, e.g. image converters or git

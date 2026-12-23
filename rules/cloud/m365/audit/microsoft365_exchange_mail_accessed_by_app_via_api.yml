@@ -3,7 +3,7 @@ id: b5776b68-521b-48fa-bfdd-5a9ac4c7d84a
 name: microsoft365_exchange_mail_accessed_by_app_via_api_base
 status: experimental
 description: |
-    Detects access to mail items by an OAuth application through Exchange Web Services or the Graph API.
+    Detects access to mail items by an OAuth application through Exchange Web Services or the Microsoft Graph API.
     Used as low level indicator and as base rule; known applications should be excluded by their id.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.002/o365_multiple_mailboxes_accessed_via_api/o365_multiple_mailboxes_accessed_via_api.log
@@ -21,11 +21,10 @@ detection:
     selection:
         Workload: 'Exchange'
         Operation: 'MailItemsAccessed'
-        ClientInfoString|contains:
-            - 'Client=WebServices'
-            - 'Client=REST'
-    selection_app:
         ClientAppId|contains: '-'
+    selection_api:
+        - AppId: '00000003-0000-0000-c000-000000000000' # Microsoft Graph
+        - ClientInfoString|startswith: 'Client=WebServices;ExchangeWebServices'
     condition: all of selection*
 falsepositives:
     - Mail clients and integrations that use EWS or Graph, which are common

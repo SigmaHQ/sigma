@@ -1,5 +1,8 @@
 title: Kerberos TGT Requested With RC4 Encryption By User Account
 id: f6356802-238d-42ad-84d1-69d8ef64361c
+related:
+    - id: 3e2f1b2c-4d5e-11ee-be56-0242ac120002 # Potential AS-REP Roasting via Kerberos TGT Requests
+      type: similar
 status: experimental
 description: |
     Detects successful requests of Kerberos ticket granting tickets for user accounts with RC4 encryption.
@@ -24,6 +27,8 @@ detection:
         Status: '0x0'
     filter_main_machine:
         TargetUserName|endswith: '$'
+    filter_main_no_preauth:
+        PreAuthType: 0 # Covered by the AS-REP roasting rule
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Legacy systems and accounts without AES keys

@@ -1,7 +1,7 @@
-title: Remote Process Creation Via Invoke-WmiMethod
+title: Remote Process Creation Via Invoke-WmiMethod Or Invoke-CimMethod
 id: 628a5b31-a120-49bd-892e-616c8b990b27
 status: experimental
-description: Detects the creation of a process on a remote computer with the cmdlet Invoke-WmiMethod and the class Win32_Process.
+description: Detects the creation of a process on a remote computer with the cmdlets "Invoke-WmiMethod" or "Invoke-CimMethod" and the class "Win32_Process".
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1047/lateral_movement/windows-powershell.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1047/lateral_movement/wmi_remote_process_powershell.log
@@ -15,16 +15,20 @@ logsource:
     product: windows
     definition: 'Requirements: Script Block Logging must be enabled'
 detection:
-    selection:
-        ScriptBlockText|contains|all:
+    selection_cmdlet:
+        ScriptBlockText|contains:
+            - 'Invoke-CimMethod'
             - 'Invoke-WmiMethod'
-            - 'Win32_process'
+    selection_class:
+        ScriptBlockText|contains|all:
+            - 'Win32_Process'
             - 'Create'
     selection_remote:
         ScriptBlockText|contains:
-            - '-ComputerName'
+            - '-CimSession'
             - '-CN '
-    condition: all of selection*
+            - '-ComputerName'
+    condition: all of selection_*
 falsepositives:
     - Administrative scripts and software deployment
 level: medium

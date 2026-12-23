@@ -1,7 +1,12 @@
 title: PowerView Domain Reconnaissance Cmdlets
 id: 6a9bfdba-69f3-44c9-9e81-b1f5cea0c76c
+related:
+    - id: dcd74b95-3f36-4ed9-9598-0490951643aa # PowerView PowerShell Cmdlets - ScriptBlock
+      type: similar
+    - id: 7b754c20-e3ca-4d65-acaa-7b9c1d1cc1bd # Roastable Account Discovery Via PowerView
+      type: similar
 status: experimental
-description: Detects PowerView cmdlets for the enumeration of domain groups, policies, trusts, domain controllers, users and computers.
+description: Detects PowerView cmdlets for the enumeration of domain groups, policies, trusts, users and computers.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/constrained/windows-powershell.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/unconstrained/windows-powershell.log
@@ -24,18 +29,15 @@ logsource:
 detection:
     selection:
         ScriptBlockText|contains:
+            - 'Get-DomainComputer'
             - 'Get-DomainGroup'
             - 'Get-DomainPolicy'
             - 'Get-DomainTrust'
-            - 'Get-DomainController'
             - 'Get-DomainUser'
-            - 'Get-DomainComputer'
-            - 'Get-DomainSPNTicket'
-            - 'Get-NetUser'
-            - 'Get-NetGroup'
             - 'Get-NetComputer'
-            - 'Get-NetForestTrust'
             - 'Get-NetDomain' # Covers: Get-NetDomainController, Get-NetDomainTrust
+            - 'Get-NetGroup' # Covers: Get-NetGroupMember
+            - 'Get-NetUser'
     condition: selection
 falsepositives:
     - Unknown

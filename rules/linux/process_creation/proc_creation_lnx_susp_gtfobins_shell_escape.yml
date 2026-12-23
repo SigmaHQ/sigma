@@ -9,6 +9,20 @@ references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/busybox/sysmon_linux.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/composer/sysmon_linux.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/cpulimit/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/csvtool/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/emacs/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/gdb/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/gem/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/make/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/mysql/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/node/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/octave/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/openvpn/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/php/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/puppet/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/rpm/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/ruby/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/sqlite3/sysmon_linux.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
@@ -60,18 +74,20 @@ detection:
         CommandLine|contains:
             - '!/bin/'
             - '!bash'
+            - '!dash'
             - '!sh'
+            - '!zsh'
             - 'python import os'
     selection_gem:
+        Image|contains: '/ruby'
         CommandLine|contains|all:
             - 'gem open'
             - ' -e '
             - '/bin/'
     selection_make:
+        # A rule with a recipe is passed via --eval, e.g. make -s --eval=$'x:\n\t-'"/bin/sh"
         Image|endswith: '/make'
-        CommandLine|contains|all:
-            - '--eval='
-            - '/bin/'
+        CommandLine|re: '--eval=[^:\s]+:\s+-'
     selection_mysql:
         Image|endswith: '/mysql'
         CommandLine|contains|all:
@@ -119,14 +135,15 @@ detection:
             - '/sh")'
             - '/sh");'
     selection_puppet:
+        Image|contains: '/ruby'
         CommandLine|contains|all:
             - 'puppet apply'
             - ' -e '
             - 'exec'
             - '/bin/'
     selection_rpm:
-        Image|endswith: '/rpm'
         CommandLine|contains|all:
+            - 'rpm'
             - '--eval'
             - 'lua:os.execute'
     selection_ruby:

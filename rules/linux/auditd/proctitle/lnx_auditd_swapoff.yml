@@ -1,24 +1,35 @@
 title: Swap Disabled Via Swapoff - Auditd
 id: 8923bc4e-c3e1-4d66-b393-5339273b59f1
+related:
+    - id: 0e81087a-bc42-4702-9350-b71ebc9fde88 # Swap Disabled Via Swapoff
+      type: similar
 status: experimental
-description: Detects the command swapoff, which is executed by the wiper AwfulShred before the destruction of data.
+description: |
+    Detects the use of 'swapoff -a', which disables all swap areas.
+    Attackers use this to prevent memory content, such as keys or injected code, from being written to disk where forensic tools could find it.
+    The wiper AwfulShred disables swap before the destruction of data.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1200/linux_auditd_swapoff/linux_auditd_swapoff.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1200/linux_auditd_swapoff/linux_auditd_swapoff2.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
-    - attack.impact
-    - attack.t1485
+    - attack.defense-impairment
+    - attack.t1685
 logsource:
     product: linux
     service: auditd
+    definition: |
+        Requires decoded PROCTITLE records.
+        The audit daemon writes the proctitle value hex encoded with NUL separated arguments if a command has arguments.
+        The value has to be converted to plain text with spaces as separator, e.g. by ausearch -i or by the log shipper.
 detection:
     selection:
         type: 'PROCTITLE'
-        proctitle|contains: 'swapoff '
+        proctitle|contains:
+            - 'swapoff --all'
+            - 'swapoff -a'
     condition: selection
 falsepositives:
-    - Kubernetes node setup
-    - Administrative activity
+    - System administration and container hosts that run without swap, e.g. Kubernetes nodes
 level: low

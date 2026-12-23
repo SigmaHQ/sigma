@@ -1,7 +1,12 @@
-title: Security Monitoring Service Stopped Or Restarted Via Systemctl
+title: Security Monitoring Service Stopped, Restarted Or Disabled Via Systemctl
 id: 14aedebb-d5d2-447c-89de-c7e38ef855bb
+related:
+    - id: 6ca7ed8d-f187-4e41-9093-f4d5730ec762 # Security Monitoring Service Stopped
+      type: similar
+    - id: e3a8a052-111f-4606-9aee-f28ebeb76776 # Disabling Security Tools
+      type: similar
 status: experimental
-description: Detects systemctl commands that stop, restart, disable or mask services of security monitoring tools like auditd, Sysmon for Linux or osquery.
+description: Detects systemctl commands that stop, restart, disable, mask or kill services of security monitoring tools like auditd, Sysmon for Linux or osquery.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.006/linux_services_restart/auditd_proctitle_service_restart.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.006/linux_services_restart/linux_services_restart.log
@@ -17,6 +22,10 @@ tags:
 logsource:
     product: linux
     service: auditd
+    definition: |
+        Requires decoded PROCTITLE records.
+        The audit daemon writes the proctitle value hex encoded with NUL separated arguments if a command has arguments.
+        The value has to be converted to plain text with spaces as separator, e.g. by ausearch -i or by the log shipper.
 detection:
     selection_type:
         type: 'PROCTITLE'

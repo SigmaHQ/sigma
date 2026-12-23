@@ -1,9 +1,13 @@
 title: Microsoft 365 Sensitive API Permission Added To Application
 id: 5c066c45-943e-4a64-b802-e9e6298d42f5
+related:
+    - id: d76e24c2-be0c-4553-834e-dbb589320536 # Sensitive API Permission Added To Application
+      type: similar
 status: experimental
-description: |-
+description: |
     Detects the addition of highly privileged application permissions to an application registration, identified by the permission id.
-    Covered are Exchange full_access_as_app, Graph Mail.Read, Mail.ReadWrite and Mail.Send as well as Application.ReadWrite.All, AppRoleAssignment.ReadWrite.All and RoleManagement.ReadWrite.Directory.
+    Covered are Exchange full_access_as_app, Graph Mail.Read, Mail.ReadWrite and Mail.Send, Files.ReadWrite.All and Sites.FullControl.All as well as Application.ReadWrite.All, AppRoleAssignment.ReadWrite.All, Directory.ReadWrite.All and RoleManagement.ReadWrite.Directory.
+    The event shows that the permission is requested by the application registration, the permission becomes effective with the admin consent.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.002/o365_full_access_as_app_permission_assigned/o365_full_access_as_app_permission_assigned.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_grant_mail_read/o365_grant_mail_read.log
@@ -18,19 +22,24 @@ tags:
 logsource:
     product: m365
     service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
 detection:
     selection:
         Workload: 'AzureActiveDirectory'
         Operation: 'Update application.'
         ModifiedProperties|contains:
-            - 'dc890d15-9560-4a4c-9b7f-a736ec74ec40'
-            - '810c84a8-4a9e-49e6-bf7d-12d183f40d01'
-            - 'e2a3a72e-5f79-4c64-b1b1-878b674786c9'
-            - 'b633e1c5-b582-4048-a93e-9f11b44c7e96'
-            - '1bfefb4e-e0b5-418b-a88f-73c46d2cc8e9'
-            - '06b708a9-e830-4db3-a914-8e69da51d44f'
-            - '9e3f62cf-ca93-4989-b6ce-bf83c28f9fe8'
+            - '06b708a9-e830-4db3-a914-8e69da51d44f' # Microsoft Graph AppRoleAssignment.ReadWrite.All
+            - '19dbc75e-c2e2-444c-a770-ec69d8559fc7' # Microsoft Graph Directory.ReadWrite.All
+            - '1bfefb4e-e0b5-418b-a88f-73c46d2cc8e9' # Microsoft Graph Application.ReadWrite.All
+            - '75359482-378d-4052-8f01-80520e7db3cd' # Microsoft Graph Files.ReadWrite.All
+            - '810c84a8-4a9e-49e6-bf7d-12d183f40d01' # Microsoft Graph Mail.Read
+            - '9e3f62cf-ca93-4989-b6ce-bf83c28f9fe8' # Microsoft Graph RoleManagement.ReadWrite.Directory
+            - 'a82116e5-55eb-4c41-a434-62fe8a61c773' # Microsoft Graph Sites.FullControl.All
+            - 'b633e1c5-b582-4048-a93e-9f11b44c7e96' # Microsoft Graph Mail.Send
+            - 'dc890d15-9560-4a4c-9b7f-a736ec74ec40' # Office 365 Exchange Online full_access_as_app
+            - 'e2a3a72e-5f79-4c64-b1b1-878b674786c9' # Microsoft Graph Mail.ReadWrite
     condition: selection
 falsepositives:
     - Applications that legitimately need these permissions, for example backup products
-level: high
+    - Other changes of the requested permissions of an application that already has one of these permissions, because the old and the new value of the property contain the permission id
+level: medium

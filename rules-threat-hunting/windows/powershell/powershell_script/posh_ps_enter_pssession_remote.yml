@@ -1,0 +1,28 @@
+title: Interactive PowerShell Remoting Session Started
+id: 7c9f1732-223f-4afb-96f1-70c2e843d58c
+status: experimental
+description: |
+    Detects the cmdlet "Enter-PSSession" or its alias "etsn", which start an interactive PowerShell remoting session.
+    This rule is meant for hunting, since interactive remoting is part of ordinary administration.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.006/lateral_movement_pssession/windows-powershell.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.006
+    - attack.t1059.001
+    - detection.threat-hunting
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        - ScriptBlockText|contains: 'Enter-PSSession'
+        - ScriptBlockText|re|i: '(?:^|[\s;|&({])etsn\s'
+    condition: selection
+falsepositives:
+    - Administrative activity
+level: low

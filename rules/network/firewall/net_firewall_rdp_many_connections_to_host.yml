@@ -3,7 +3,7 @@ id: b4e6d214-c770-499c-9678-871b0d7199e7
 name: net_firewall_rdp_many_connections_to_host_base
 status: experimental
 description: |
-    Detects RDP connections in firewall logs.
+    Detects RDP connections that were not denied in firewall logs.
     Used as base rule for a correlation.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/cisco_secure_access/firewall/nmap.log
@@ -20,7 +20,17 @@ logsource:
 detection:
     selection:
         dst_port: 3389
-    condition: selection
+    filter_main_denied:
+        action:
+            - 'block'
+            - 'blocked'
+            - 'denied'
+            - 'deny'
+            - 'drop'
+            - 'dropped'
+            - 'reject'
+            - 'rejected'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Normal usage
 level: informational

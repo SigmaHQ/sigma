@@ -1,7 +1,12 @@
 title: PAM Configuration Modified Via Command Line
 id: dd62e1ae-16cb-4362-ba5f-e60b5392ba6f
+related:
+    - id: 08ed5dc1-98a3-41e3-97f5-f4c410c78feb # PAM Authentication Bypass Rule Added Via Command Line
+      type: similar
 status: experimental
-description: Detects modifications of PAM configuration files under /etc/pam.d using stream editors or shell redirection, and the insertion of PAM rules that let every user authenticate, such as 'pam_succeed_if.so uid >= 0' or 'auth sufficient pam_permit.so'.
+description: |
+    Detects modifications of PAM configuration files under /etc/pam.d using stream editors or shell redirection.
+    Attackers modify the PAM configuration to weaken the authentication or to log credentials.
 references:
     - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1556.003/T1556.003.md
 author: Thomas Patzke (AI assisted)
@@ -31,10 +36,6 @@ detection:
             - '/ksh'
             - '/fish'
         CommandLine|re: '>>?\s*/etc/pam\.d/'
-    selection_rule:
-        CommandLine|re:
-            - 'pam_succeed_if\.so\s+uid\s*>=\s*0'
-            - 'sufficient\s+pam_permit\.so'
     condition: 1 of selection_*
 falsepositives:
     - Configuration management tools changing PAM settings

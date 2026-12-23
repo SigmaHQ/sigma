@@ -3,7 +3,7 @@ id: 3e08aa1e-6f13-4114-92ba-7454f76670c3
 status: experimental
 description: |
     Detects the modification of the registry values "IconStreams" and "PastIconsStream" of the notification area by a process other than the Windows Explorer.
-    The values hold the cache of the notification area icons and their visibility settings and are maintained by "explorer.exe" itself.
+    The values hold the cache of the notification area icons and their visibility settings and are usually maintained by "explorer.exe" itself.
     Adversaries overwrite them in order to hide or reset the tray icons of security tools, so that the user does not notice a changed protection state.
 references:
     - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.003/T1685.003.md
@@ -22,7 +22,12 @@ detection:
             - '\CurrentVersion\TrayNotify\PastIconsStream'
     filter_main_explorer:
         Image: 'C:\Windows\explorer.exe'
-    condition: selection and not 1 of filter_main_*
+    filter_optional_dropbox:
+        Image:
+            - 'C:\Program Files (x86)\Dropbox\Client\Dropbox.exe'
+            - 'C:\Program Files\Dropbox\Client\Dropbox.exe'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
 falsepositives:
+    - Applications that make their own notification area icon visible by editing the cache
     - Support scripts and tuning tools that reset the icon cache of the notification area
 level: low

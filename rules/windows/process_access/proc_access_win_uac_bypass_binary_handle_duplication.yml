@@ -31,17 +31,21 @@ detection:
             - '\wusa.exe'
             - '\msconfig.exe'
         GrantedAccess|endswith:
-            - '7b'
+            # Access masks that include PROCESS_DUP_HANDLE (0x40) without being a full access handle
             - '40'
-            - 'ff'
             - '7a'
+            - '7b' # e.g. 0x12367b
     filter_main_system:
         SourceImage|startswith:
-            - 'C:\Windows\'
-            - 'C:\Program Files\'
             - 'C:\Program Files (x86)\'
+            - 'C:\Program Files\'
             - 'C:\ProgramData\Microsoft\Windows Defender\'
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Windows\ImmersiveControlPanel\'
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SystemApps\'
+            - 'C:\Windows\SysWOW64\'
     condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Unknown
-level: high
+    - Software in other directories that starts one of the auto-elevating binaries
+level: medium

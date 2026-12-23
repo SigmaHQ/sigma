@@ -5,7 +5,6 @@ description: Detects the removal of a kernel module with modprobe -r or rmmod.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.006/linux_auditd_modprobe_unload_module/auditd_execve_modprobe.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.006/linux_auditd_modprobe_unload_module/linux_auditd_modprobe_unload_module.log
-    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/auditd_proctitle_sudo.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
@@ -22,27 +21,11 @@ detection:
         type: 'EXECVE'
         a0|endswith: 'modprobe'
         a1:
-            - '-r'
             - '--remove'
-    selection_sudo:
-        type: 'EXECVE'
-        a0: 'sudo'
-        a1|endswith: 'modprobe'
-        a2:
             - '-r'
-            - '--remove'
     selection_rmmod:
         type: 'EXECVE'
         a0|endswith: 'rmmod'
-    selection_sudo_rmmod:
-        type: 'EXECVE'
-        a0: 'sudo'
-        a1|endswith: 'rmmod'
-    selection_proctitle:
-        type: 'PROCTITLE'
-        proctitle|contains:
-            - 'modprobe -r '
-            - 'rmmod '
     condition: 1 of selection_*
 falsepositives:
     - Administrative activity

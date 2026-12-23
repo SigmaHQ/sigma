@@ -1,7 +1,10 @@
-title: Roastable Or Privileged Account Discovery Via PowerView
+title: Roastable Account Discovery Via PowerView
 id: 7b754c20-e3ca-4d65-acaa-7b9c1d1cc1bd
+related:
+    - id: 6a9bfdba-69f3-44c9-9e81-b1f5cea0c76c # PowerView Domain Reconnaissance Cmdlets
+      type: similar
 status: experimental
-description: Detects the PowerView cmdlets Get-DomainUser and Get-NetUser with parameters that search for accounts without Kerberos pre-authentication, with service principal names, with certain user account control flags, with the adminCount attribute or that are allowed for delegation.
+description: Detects the PowerView cmdlets "Get-DomainUser" and "Get-NetUser" with parameters that search for accounts without Kerberos pre-authentication or with service principal names, which are the targets of AS-REP roasting and Kerberoasting.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/getdomainuser.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087/powerview_get_netuser_preauthnotrequire/get-netuser-not-require-pwh.log
@@ -27,9 +30,7 @@ detection:
         ScriptBlockText|contains:
             - '-PreauthNotRequire'
             - '-SPN'
-            - '-UACFilter'
-            - '-AllowDelegation'
-            - '-AdminCount'
+            - 'DONT_REQ_PREAUTH' # -UACFilter DONT_REQ_PREAUTH
     condition: all of selection_*
 falsepositives:
     - Unknown

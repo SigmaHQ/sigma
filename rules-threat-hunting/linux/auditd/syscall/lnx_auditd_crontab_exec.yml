@@ -1,0 +1,29 @@
+title: Crontab Utility Activity
+id: c0941f09-4556-4b50-b4e1-d3b398a6266f
+related:
+    - id: 6b14bac8-3e3a-4324-8109-42f0546a347f # Scheduled Cron Task/Job - Linux
+      type: similar
+status: experimental
+description: Detects activity of the crontab utility, which is used to edit the cron table of a user.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.003/linux_auditd_crontab_edit/linux_auditd_crontab_edit.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.003/linux_auditd_crontab_edit_new/linux_auditd_new_crontab.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.execution
+    - attack.privilege-escalation
+    - attack.t1053.003
+    - detection.threat-hunting
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: 'SYSCALL'
+        exe|endswith: '/crontab'
+    condition: selection
+falsepositives:
+    - Administrators and users that maintain cron jobs
+level: low

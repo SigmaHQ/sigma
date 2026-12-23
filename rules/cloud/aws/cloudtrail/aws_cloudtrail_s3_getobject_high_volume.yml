@@ -2,7 +2,10 @@ title: AWS S3 Object Download - Base Rule
 id: 6574f8cc-11d8-452a-bbbd-75bfcda926a8
 name: aws_cloudtrail_s3_getobject_high_volume_base
 status: experimental
-description: Detects S3 GetObject data events. Used as base rule for the detection of mass downloads.
+description: |
+    Detects successful S3 GetObject data events of identities that are not role sessions.
+    Used as base rule for the detection of mass downloads.
+    Role sessions are excluded because applications and AWS services read objects with roles in high volume.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1530/aws_exfil_high_no_getobject/cloudtrail.json
 author: Thomas Patzke (AI assisted)
@@ -22,6 +25,8 @@ detection:
         errorCode|contains:
             - 'Denied'
             - 'NoSuch'
+    filter_main_assumed_role:
+        userIdentity.type: 'AssumedRole'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Regular application access

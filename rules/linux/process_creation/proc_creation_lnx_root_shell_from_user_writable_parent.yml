@@ -5,7 +5,7 @@ related:
       type: similar
 status: experimental
 description: |
-    Detects a shell or su that runs as root and whose parent process image is located in a home, download or temporary directory.
+    Detects a shell that runs as root and whose parent process image is located in a home directory or in /var/tmp or /dev/shm.
     This is the typical result of a local privilege escalation exploit, e.g. Dirty Frag, Dirty Pipe or PwnKit proofs of concept.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_dirtyfrag/linux_sysmon.log
@@ -25,23 +25,16 @@ detection:
             - '/bash'
             - '/dash'
             - '/zsh'
-        ParentImage|startswith:
-            - '/home/'
-            - '/tmp/'
-            - '/var/tmp/'
+        ParentImage|startswith: # Parents in /tmp are covered by the related rule
             - '/dev/shm/'
+            - '/home/'
+            - '/var/tmp/'
     filter_optional_tools:
         ParentImage|endswith:
-            - '/sudo'
-            - '/su'
-            - '/bash'
-            - '/sh'
-            - '/zsh'
-            - '/dash'
+            - '/code'
+            - '/node'
             - '/python'
             - '/python3'
-            - '/node'
-            - '/code'
     filter_optional_dirs:
         ParentImage|contains:
             - '/.vscode-server/'

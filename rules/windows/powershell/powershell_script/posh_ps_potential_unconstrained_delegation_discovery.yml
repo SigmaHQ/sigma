@@ -1,12 +1,17 @@
 title: Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock
 id: cdfa73b6-3c9d-4bb8-97f8-ddbd8921f5c5
 status: experimental
-description: Detects the use of the "Get-ADComputer" cmdlet in order to identify systems which are configured for unconstrained delegation.
+description: Detects the use of the "Get-ADComputer" cmdlet or of the equivalent PowerView cmdlets in order to identify systems and accounts which are configured for unconstrained or constrained delegation.
 references:
     - https://pentestlab.blog/2022/03/21/unconstrained-delegation/
     - https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer?view=windowsserver2022-ps
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/constrained/windows-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/unconstrained/windows-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/windows_get_adcomputer_unconstrained_delegation_discovery/windows-xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/windows_powerview_constrained_delegation_discovery/windows-xml.log
 author: frack113
 date: 2025-03-05
+modified: 2026-12-23
 tags:
     - attack.reconnaissance
     - attack.discovery
@@ -26,7 +31,22 @@ detection:
             - '-Properties*msDS-AllowedToDelegateTo'
             - '-Properties*PrincipalsAllowedToDelegateToAccount'
             - '-LDAPFilter*(userAccountControl:1.2.840.113556.1.4.803:=524288)'
-    condition: selection
+    selection_cmdlet_name:
+        ScriptBlockText|contains:
+            - 'Get-ADComputer'
+            - 'Get-ADUser'
+            - 'Get-DomainComputer'
+            - 'Get-DomainUser'
+            - 'Get-NetComputer'
+            - 'Get-NetUser'
+    selection_cmdlet_param:
+        ScriptBlockText|contains:
+            - '-TrustedToAuth'
+            - '-Unconstrained'
+            - 'msDS-AllowedToDelegateTo'
+            - 'TrustedForDelegation'
+            - 'TrustedToAuthForDelegation'
+    condition: selection or all of selection_cmdlet_*
 falsepositives:
     - Legitimate use of the library for administrative activity
 level: medium

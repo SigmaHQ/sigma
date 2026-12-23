@@ -13,7 +13,7 @@ tags:
 logsource:
     category: webserver
 detection:
-    selection:
+    selection_query:
         cs-uri-query|contains:
             - '${script:'
             - '${url:'
@@ -23,7 +23,17 @@ detection:
             - '%24%7bdns%3a'
             - '$%7bscript:'
             - '%24{script:'
-    condition: selection
+    selection_path:
+        cs-uri-stem|contains:
+            - '${script:'
+            - '${url:'
+            - '${dns:'
+            - '%24%7bscript%3a'
+            - '%24%7burl%3a'
+            - '%24%7bdns%3a'
+            - '$%7bscript:'
+            - '%24{script:'
+    condition: 1 of selection_*
 falsepositives:
     - Vulnerability scanners
 level: high

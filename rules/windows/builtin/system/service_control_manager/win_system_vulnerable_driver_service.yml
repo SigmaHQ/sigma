@@ -1,5 +1,10 @@
 title: Service Installed For Known Vulnerable Driver
 id: dd1ea349-f07a-4e73-9247-93490dd409a2
+related:
+    - id: 91c49341-e2ef-40c0-ac45-49ec5c3fe26c # RTCore Suspicious Service Installation
+      type: similar
+    - id: 72cd00d6-490c-4650-86ff-1d11f491daa1 # Vulnerable Driver Load By Name
+      type: similar
 status: experimental
 description: Detects the installation of a kernel mode driver service for a driver file name that is well known for its abuse in bring your own vulnerable driver attacks.
 references:
@@ -23,31 +28,30 @@ detection:
         Provider_Name: 'Service Control Manager'
         EventID: 7045
         ServiceType: 'kernel mode driver'
+        # Note: No leading path separator where the name is distinctive, in order to cover "\", "/" and relative paths
         ImagePath|endswith:
-            - '\dbutil_2_3.sys'
-            - '/dbutil_2_3.sys'
-            - '\capcom.sys'
-            - '\RTCore64.sys'
-            - '\RTCore32.sys'
-            - '\gdrv.sys'
-            - '\mhyprot2.sys'
-            - '\procexp152.sys'
-            - '\aswArPot.sys'
-            - '\iqvw64e.sys'
-            - '\zamguard64.sys'
-            - '\zam64.sys'
-            - '\truesight.sys'
-            - '\kprocesshacker.sys'
-            - '\WinRing0x64.sys'
-            - '\AsrDrv104.sys'
+            - 'AsrDrv104.sys'
+            - 'aswArPot.sys'
+            - 'capcom.sys'
+            - 'dbutil_2_3.sys'
             - '\ene.sys'
-            - '\viragt64.sys'
-            - '\TfSysMon.sys'
-    selection_bare:
-        Provider_Name: 'Service Control Manager'
-        EventID: 7045
-        ImagePath: 'dbutil_2_3.sys'
-    condition: 1 of selection*
+            - '\gdrv.sys'
+            - 'iqvw64e.sys'
+            - 'kprocesshacker.sys'
+            - 'mhyprot2.sys'
+            - 'procexp152.sys'
+            - 'RTCore32.sys'
+            - 'RTCore64.sys'
+            - 'TfSysMon.sys'
+            - 'truesight.sys'
+            - 'viragt64.sys'
+            - 'WinRing0x64.sys'
+            - '\zam64.sys'
+            - 'zamguard64.sys'
+    filter_optional_avast:
+        ServiceName: 'aswArPot'
+        ImagePath|endswith: '\system32\drivers\aswArPot.sys'
+    condition: selection and not 1 of filter_optional_*
 falsepositives:
-    - Legitimate installation of the product the driver belongs to, for example Avast or AVG for aswArPot.sys
+    - Legitimate installation of the product the driver belongs to, for example Process Explorer for procexp152.sys or hardware monitoring tools for WinRing0x64.sys
 level: medium

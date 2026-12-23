@@ -2,7 +2,7 @@ title: Outbound LDAP Or RMI Connection By Java Process
 id: c60dbae4-7de5-4685-9d96-66eca6e50016
 status: experimental
 description: |
-    Detects outbound network connections of a Java process to the default ports of LDAP and RMI services.
+    Detects outbound network connections of a Java process to the default ports of the LDAP and RMI servers of JNDI exploit kits (1389, 1099) or to the LDAP ports of a public IP address.
     This is an indicator of a successful JNDI injection like Log4Shell (CVE-2021-44228), where the Java process loads a payload from an attacker controlled LDAP or RMI server.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1190/outbound_java/windows-sysmon.log
@@ -10,25 +10,37 @@ author: Thomas Patzke (AI assisted)
 date: 2026-12-17
 tags:
     - attack.initial-access
-    - attack.execution
     - attack.t1190
-    - attack.t1203
 logsource:
     category: network_connection
     product: windows
 detection:
-    selection:
+    selection_img:
         Initiated: 'true'
         Image|endswith:
             - '\java.exe'
             - '\javaw.exe'
+    selection_port_exploit_server:
+        # Default ports of the LDAP and RMI reference servers of common JNDI exploit kits
+        DestinationPort:
+            - 1099
+            - 1389
+    selection_port_ldap:
         DestinationPort:
             - 389
             - 636
-            - 1389
-            - 1099
-            - 3268
-    condition: selection
+    filter_main_local_ranges:
+        DestinationIp|cidr:
+            - '127.0.0.0/8'
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '169.254.0.0/16'
+            - '::1/128' # IPv6 loopback
+            - 'fe80::/10' # IPv6 link-local addresses
+            - 'fc00::/7' # IPv6 private addresses
+    condition: selection_img and (selection_port_exploit_server or (selection_port_ldap and not filter_main_local_ranges))
 falsepositives:
-    - Java applications that use LDAP authentication or RMI
+    - Java applications that use RMI or JMX on the default port
+    - Java applications that authenticate against a directory service in the cloud
 level: medium

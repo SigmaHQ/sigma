@@ -1,0 +1,26 @@
+title: Progress WS_FTP Ad Hoc Transfer AuthUser Request
+id: bc80b650-b54e-4d62-bd09-0755e6f0d187
+status: experimental
+description: |
+    Detects POST requests to the AuthUser method of the Ad Hoc Transfer API of WS_FTP Server.
+    The method is the entry point of the deserialization vulnerability CVE-2023-40044, but it is also called by every regular sign-in.
+    The events have to be reviewed for unusual sources, user agents and request sizes.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1190/ws_ftp/wsftpweb.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2023-40044
+    - detection.threat-hunting
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-method: 'POST'
+        cs-uri-stem|contains: '/AHT/AhtApiService.asmx/AuthUser'
+    condition: selection
+falsepositives:
+    - Regular use of the Ad Hoc Transfer module
+level: low

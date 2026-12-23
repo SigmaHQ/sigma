@@ -1,0 +1,26 @@
+title: Renamed ApacheBench Execution
+id: c1a06db5-4686-4d87-8c4f-f705c191a69d
+status: experimental
+description: |
+    Detects the execution of a binary with the version information of the Apache benchmark tool (ab.exe) under a different file name.
+    The default executable template of Metasploit payloads carries the version information of ApacheBench, so that this is an indicator for payloads generated with msfvenom.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1574.008/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.stealth
+    - attack.t1036
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        - OriginalFileName: 'ab.exe'
+        - Description: 'ApacheBench command line utility'
+    filter_main_legit_name:
+        Image|endswith: '\ab.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Renamed copies of the Apache benchmark tool
+level: high

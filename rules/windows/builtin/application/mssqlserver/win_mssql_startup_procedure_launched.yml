@@ -18,8 +18,11 @@ detection:
     selection:
         Provider_Name|contains: 'MSSQL'
         EventID: 17135
-    condition: selection
+    filter_optional_sql_features:
+        Data|contains:
+            - 'sp_MSrepl_startup' # Replication
+            - 'sp_ssis_startup' # Integration Services catalog
+    condition: selection and not 1 of filter_optional_*
 falsepositives:
-    - Startup procedures of SQL Server features, e.g. "sp_ssis_startup" of the Integration Services catalog or "sp_MSrepl_startup" of the replication
     - Legitimate startup procedures of applications, baseline required
 level: medium

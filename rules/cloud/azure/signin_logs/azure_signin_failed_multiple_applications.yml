@@ -2,7 +2,9 @@ title: Failed Or Interrupted User Sign-In - Base Rule
 id: 815097c6-5b67-40fa-9199-11480c7282da
 name: azure_signin_failed_multiple_applications_base
 status: experimental
-description: Detects user sign-ins that did not succeed. Used as base rule.
+description: |
+    Detects interactive user sign-ins that failed because of an invalid password, a required second factor or a conditional access policy.
+    Used as base rule.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078.004/azuread_pws/azure-audit.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078/azure_ad_multiple_appids_and_useragents_auth/azure_ad_multiple_appids_and_useragents_auth.log
@@ -19,12 +21,14 @@ logsource:
     service: signinlogs
 detection:
     selection:
-        category:
-            - 'SignInLogs'
-            - 'NonInteractiveUserSignInLogs'
-    filter_main_success:
-        resultType: 0
-    condition: selection and not 1 of filter_main_*
+        category: 'SignInLogs'
+        resultType:
+            - 50074 # Strong authentication is required
+            - 50076 # MFA required by conditional access or for the location
+            - 50079 # User needs to enroll for MFA
+            - 50126 # Invalid username or password
+            - 53003 # Blocked by conditional access
+    condition: selection
 falsepositives:
-    - Normal usage
+    - Regular sign-ins, which are interrupted by the MFA challenge
 level: informational

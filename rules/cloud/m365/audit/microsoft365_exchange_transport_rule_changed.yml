@@ -1,9 +1,12 @@
 title: Microsoft 365 Exchange Transport Rule Created Or Changed
 id: b96a4f59-1089-4707-834e-4a9518f6045d
+related:
+    - id: 9be750f1-c0f3-42ba-b550-319917667f27 # Microsoft 365 Exchange Transport Rule That Forwards Mail
+      type: similar
 status: experimental
 description: |
-    Detects the creation or change of a mail flow (transport) rule.
-    Transport rules can forward or copy the mail of the whole organization and remove security banners.
+    Detects the creation or change of a mail flow (transport) rule without forwarding action.
+    Transport rules can delete or hide messages like security notifications and remove security banners for the whole organization.
 references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.003/transport_rule_change/transport_rule_change.log
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114/o365_new_forwarding_mailflow_rule_created/o365_new_forwarding_mailflow_rule_created.log
@@ -17,13 +20,19 @@ tags:
 logsource:
     product: m365
     service: audit
+    definition: "Requirements: The 'Parameters' field is a list of dict. A correct mapping to the 'Value' field inside is recommended to avoid greedy search"
 detection:
     selection:
         Workload: 'Exchange'
         Operation:
             - 'New-TransportRule'
             - 'Set-TransportRule'
-    condition: selection
+    filter_main_forwarding:
+        Parameters|contains:
+            - 'AddToRecipients'
+            - 'CopyTo'
+            - 'RedirectMessageTo'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Mail administration
 level: medium

@@ -9,9 +9,11 @@ description: |
   This can be carried out by selectively disabling/removing certain audit policies as well as restoring a custom policy owned by the threat actor.
 references:
     - https://www.microsoft.com/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.002/auditpol_tampering/cisco_evm_windows_audit_policy_excluded_category_via_auditpol.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.002/auditpol_tampering/cisco_evm_windows_audit_policy_security_descriptor_tampering_via_auditpol.log
 author: Janantha Marasinghe (https://github.com/blueteam0ps)
 date: 2021-02-02
-modified: 2023-02-22
+modified: 2026-12-23
 tags:
     - attack.defense-impairment
     - attack.t1685.001
@@ -28,6 +30,8 @@ detection:
             - 'clear'   # delete or clears audit policy
             - 'remove'  # removes an audit policy
             - 'restore' # restores an audit policy
+            - '/exclude' # excludes a user from the per-user audit policy
+            - '/sd:' # sets the security descriptor that delegates access to the audit policy
     condition: all of selection_*
 falsepositives:
     - Administrator or administrator scripts might leverage the flags mentioned in the detection section. Either way, it should always be monitored
