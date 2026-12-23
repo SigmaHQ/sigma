@@ -1,0 +1,32 @@
+title: Windows Defender Exclusions Enumerated Via MpCmdRun.EXE
+id: 40381f65-4b57-45f0-86b2-61e6e93efc7d
+status: experimental
+description: |
+    Detects the use of MpCmdRun.exe to scan a path that ends with a pipe character and a wildcard, for example "C:\Temp\|*".
+    For a path that is excluded from scanning, the output of the tool says that the scan was skipped.
+    A user without administrative rights can use this to find out which folders are excluded from Microsoft Defender Antivirus.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1518.001/T1518.001.md
+    - https://github.com/Friends-Security/SharpExclusionFinder
+    - https://learn.microsoft.com/en-us/defender-endpoint/command-line-arguments-microsoft-defender-antivirus
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1518.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\MpCmdRun.exe'
+        - OriginalFileName: 'MpCmdRun.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - '-Scan'
+            - '-File'
+            - '\|'
+    condition: all of selection_*
+falsepositives:
+    - Unlikely
+level: high

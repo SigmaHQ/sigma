@@ -1,0 +1,27 @@
+title: IIS Native Module Installed Via PowerShell Cmdlet
+id: 85cc4e13-eba0-4d3c-a94d-527ad8706764
+status: experimental
+description: |
+    Detects PowerShell scripts that register or enable a native global module in IIS with the "New-WebGlobalModule" or "Enable-WebGlobalModule" cmdlets.
+    Adversaries install malicious native IIS modules as a persistent backdoor that sees all requests to the web server.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1505.004/T1505.004.md
+    - https://learn.microsoft.com/en-us/powershell/module/webadministration/new-webglobalmodule
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.t1505.004
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'Enable-WebGlobalModule'
+            - 'New-WebGlobalModule'
+    condition: selection
+falsepositives:
+    - Legitimate installation of IIS modules by administrators
+level: medium

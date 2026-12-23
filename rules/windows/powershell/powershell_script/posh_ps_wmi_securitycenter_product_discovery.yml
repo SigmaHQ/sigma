@@ -1,0 +1,31 @@
+title: Security Software Discovery Via WMI SecurityCenter Namespace - PowerShell
+id: ec28c5b8-fc38-4074-a373-f84a0e34b8ed
+related:
+    - id: e568650b-5dcd-4658-8f34-ded0b1e13992
+      type: similar
+status: experimental
+description: |
+    Detects PowerShell scripts that query the classes of the WMI namespace "root\SecurityCenter2" or its predecessor in order to list the installed antivirus, antispyware or firewall products.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1518.001/T1518.001.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1518.001
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_namespace:
+        ScriptBlockText|contains: 'SecurityCenter'
+    selection_class:
+        ScriptBlockText|contains:
+            - 'AntiSpywareProduct'
+            - 'AntiVirusProduct'
+            - 'FirewallProduct'
+    condition: all of selection_*
+falsepositives:
+    - Inventory and compliance scripts
+level: medium

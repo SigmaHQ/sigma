@@ -1,0 +1,27 @@
+title: Remote Access Tool - Splashtop Execution
+id: 93ba200b-6dcb-4d62-befb-e3b27b2a6a18
+status: experimental
+description: |
+    Detects the execution of the Splashtop remote access software by its image name, its installation folder and its version information.
+    Adversaries use legitimate remote access software as a command and control channel that blends in with normal administration.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1219/T1219.md
+    - https://www.splashtop.com/
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.t1219.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        - Image|endswith: '\strwinclt.exe'
+        - Image|contains: '\Splashtop\'
+        - Company: 'Splashtop Inc.'
+        - Product|contains: 'Splashtop'
+    condition: selection
+falsepositives:
+    - Legitimate use of Splashtop for remote support
+level: medium

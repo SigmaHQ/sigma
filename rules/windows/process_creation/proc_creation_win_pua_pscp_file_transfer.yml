@@ -1,0 +1,32 @@
+title: PUA - Non-Interactive File Transfer Via PSCP.EXE
+id: cb8c5562-6c53-4a78-a23f-61ce8ff1cbfb
+status: experimental
+description: |
+    Detects the execution of the PuTTY secure copy client "pscp.exe" with a password or with the batch flag on the command line, which indicates a scripted file transfer.
+    Adversaries use PSCP to copy tools to compromised systems and to exfiltrate collected data over SSH.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1105/T1105.md
+    - https://the.earth.li/~sgtatham/putty/0.58/htmldoc/Chapter7.html
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.exfiltration
+    - attack.t1105
+    - attack.t1048
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\pscp.exe'
+        - OriginalFileName: 'PSCP'
+    selection_cli:
+        CommandLine|contains:
+            - ' -batch'
+            - ' -pw '
+            - ' -pwfile '
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts and backup jobs that copy files with PSCP
+level: medium

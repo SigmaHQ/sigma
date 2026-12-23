@@ -1,0 +1,26 @@
+title: Process Creation Command Line Auditing Disabled Via Registry
+id: 437159b3-5509-48e6-bad0-cb6c3a014652
+status: experimental
+description: |
+    Detects the registry modification that disables the inclusion of the command line in the process creation events of the Security event log.
+    Without the command line the events 4688 lose most of their value for detection and investigation.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1690/T1690.md
+    - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/command-line-process-auditing
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1690
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: '\Policies\System\Audit\ProcessCreationIncludeCmdLine_Enabled'
+        Details: 'DWORD (0x00000000)'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

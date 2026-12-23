@@ -1,0 +1,35 @@
+title: File Transfer Via SSH Client Tools
+id: 6de5740f-c1a0-40e7-bd0f-30722051cb77
+related:
+    - id: cb8c5562-6c53-4a78-a23f-61ce8ff1cbfb
+      type: similar
+status: experimental
+description: |
+    Detects the execution of the OpenSSH file transfer clients "scp.exe" and "sftp.exe" that ship with Windows, and of the PuTTY clients "pscp.exe" and "psftp.exe".
+    Adversaries can use them to transfer tools into an environment or to exfiltrate data over SSH.
+    This rule is meant for hunting, since the tools are also used for legitimate administration.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1105/T1105.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_overview
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.exfiltration
+    - attack.t1105
+    - attack.t1048
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\pscp.exe'
+            - '\psftp.exe'
+            - '\scp.exe'
+            - '\sftp.exe'
+    condition: selection
+falsepositives:
+    - Legitimate file transfers by administrators and developers
+level: low

@@ -1,0 +1,47 @@
+title: Driver Service ImagePath Written By Uncommon Process
+id: 5a7be9ae-9a36-4062-b72e-1ea9d702d885
+status: experimental
+description: |
+    Detects the direct registry modification of the "ImagePath" value of a service that points to a kernel driver file by a process other than the service control manager.
+    Drivers are usually registered through the service control manager or the setup APIs. A direct write to the registry is used by rootkits, vulnerable driver loaders and tools that try to avoid the service installation events.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1205.002/T1205.002.md
+    - https://learn.microsoft.com/en-us/windows-hardware/drivers/install/hklm-system-currentcontrolset-services-registry-tree
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1543.003
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Services\'
+        TargetObject|endswith: '\ImagePath'
+        Details|endswith: '.sys'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\System32\services.exe'
+            - 'C:\Windows\System32\drvinst.exe'
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\msiexec.exe'
+            - 'C:\Windows\System32\poqexec.exe'
+            - 'System'
+    filter_main_servicing:
+        Image|startswith: 'C:\Windows\WinSxS\'
+        Image|endswith: '\TiWorker.exe'
+    filter_optional_sysinternals:
+        Image|endswith:
+            - '\handle.exe'
+            - '\handle64.exe'
+            - '\handle64a.exe'
+            - '\procexp.exe'
+            - '\procexp64.exe'
+            - '\procexp64a.exe'
+        Details|endswith: '\System32\Drivers\PROCEXP152.SYS'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Installers and low level system tools that write the service key of their driver directly, for example Process Monitor
+level: medium

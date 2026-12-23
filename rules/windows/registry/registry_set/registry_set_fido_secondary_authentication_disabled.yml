@@ -1,0 +1,33 @@
+title: FIDO Or Companion Device Sign-In Disabled Via Registry
+id: f21bce8e-fa83-476b-88da-e7fca049f8da
+status: experimental
+description: |
+    Detects registry modifications that disable the sign-in with FIDO security keys or with companion devices through the policies "AllowExternalDeviceSignon" and "AllowSecondaryAuthenticationDevice".
+    Malware was observed setting these policies in order to weaken or break the strong authentication methods of a system.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+    - https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-authentication
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1112
+    - attack.t1556
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\Policies\Microsoft\FIDO\AllowExternalDeviceSignon'
+            - '\Policies\Microsoft\SecondaryAuthenticationFactor\AllowSecondaryAuthenticationDevice'
+        Details: 'DWORD (0x00000000)'
+    filter_main_group_policy:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrators that disable these sign-in methods on purpose
+level: low

@@ -1,0 +1,32 @@
+title: System Language Discovery Via Get-Culture Cmdlets
+id: cefe4263-3a48-41b8-accd-cc23a6417ca7
+related:
+    - id: 19e28663-57e6-4031-bae6-fb87a7c2faca
+      type: similar
+status: experimental
+description: |
+    Detects the PowerShell cmdlets "Get-Culture" and "Get-UICulture", which return the regional settings and the display language of the user.
+    Malware checks these settings to avoid the infection of systems in certain countries.
+    This rule is meant for threat hunting, since many legitimate scripts use the same cmdlets.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1614.001/T1614.001.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1614.001
+    - detection.threat-hunting
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'Get-Culture'
+            - 'Get-UICulture'
+    condition: selection
+falsepositives:
+    - Scripts and modules that format their output for the language of the user
+level: low

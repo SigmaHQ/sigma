@@ -1,0 +1,27 @@
+title: Microsoft Word Startup Folder Changed Via Registry
+id: a5067fa9-6f1a-45fd-89b8-d810d8e745bc
+status: experimental
+description: |
+    Detects the modification of the registry value "STARTUP-PATH" in the options of Microsoft Word.
+    The value changes the startup folder of Word, from which templates and add-ins are loaded automatically with every start of the application. Adversaries point it to a folder under their control to gain persistence.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546/T1546.md
+    - https://www.hexacorn.com/blog/2016/11/24/beyond-good-ol-run-key-part-51/
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.t1137
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Software\Microsoft\Office\'
+        TargetObject|endswith: '\Word\Options\STARTUP-PATH'
+    filter_main_word:
+        Image|endswith: '\WINWORD.EXE'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrators that redirect the startup folder to a central location
+level: medium
