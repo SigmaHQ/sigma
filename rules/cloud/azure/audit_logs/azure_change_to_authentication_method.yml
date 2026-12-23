@@ -6,14 +6,14 @@ references:
     - https://learn.microsoft.com/en-us/entra/architecture/security-operations-privileged-accounts
 author: AlertIQ
 date: 2021-10-10
-modified: 2022-12-25
+modified: 2026-12-06
 tags:
-    - attack.privilege-escalation
     - attack.credential-access
     - attack.defense-impairment
-    - attack.t1556
     - attack.persistence
+    - attack.privilege-escalation
     - attack.t1098
+    - attack.t1556
 logsource:
     product: azure
     service: auditlogs
@@ -22,7 +22,15 @@ detection:
         LoggedByService: 'Authentication Methods'
         Category: 'UserManagement'
         OperationName: 'User registered security info'
-    condition: selection
+    filter_service_maintenance_null:
+        properties.operationType: 'ServiceApi'
+        properties.resultReason: 'User registered security info'
+        properties.targetResources.modifiedProperties: null
+    filter_service_maintenance_empty:
+        properties.operationType: 'ServiceApi'
+        properties.resultReason: 'User registered security info'
+        properties.targetResources.modifiedProperties: ''
+    condition: selection and not 1 of filter_service_*
 falsepositives:
     - Unknown
 level: medium
