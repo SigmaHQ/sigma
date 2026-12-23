@@ -53,13 +53,15 @@ detection:
             - 'vboxsf'
             - 'vboxvideo'
             - 'vboxwddm'
-        ServiceType|exists: true
     filter_main_driver_type:
-        # 4697 logs ServiceType as hex bit flags; anything else (0x10, 0x20, 0x110, 0x120, ...) is not a driver
         ServiceType:
             - '0x1'
             - '0x2'
-    condition: selection_eventid and ((selection_vbox_names and not filter_main_legit_path) or (selection_driver_names and not filter_main_driver_type))
+    filter_main_null_type:
+        ServiceType: null
+    filter_main_empty_type:
+        ServiceType: ''
+    condition: selection_eventid and ((selection_vbox_names and not filter_main_legit_path) or (selection_driver_names and not filter_main_driver_type and not filter_main_null_type and not filter_main_empty_type))
 falsepositives:
     - Non-standard but legitimate VirtualBox installs (custom install directory). Tune filter_main_legit_path to your environment
     - Endpoint tooling that re-registers/repairs VirtualBox Guest Additions services outside the default path
