@@ -1,0 +1,43 @@
+title: Browser Cache Accessed By Script Interpreter
+id: 7c499b2e-9c45-4c16-be16-0ceb6be60253
+status: experimental
+description: Detects audited access to files in the cache directories of Chrome, Edge and Firefox by script interpreters and LOLBins. In the cache smuggling technique a payload is delivered as cached web resource and then extracted from the cache by a script.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1005/cache_smuggling/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.stealth
+- attack.t1005
+- attack.t1027.006
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_event:
+        EventID: 4663
+        ProcessName|endswith:
+        - \powershell.exe
+        - \pwsh.exe
+        - \cmd.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+        - \rundll32.exe
+        - \certutil.exe
+        - \python.exe
+        - \findstr.exe
+        - \robocopy.exe
+        - \xcopy.exe
+    selection_object:
+    - ObjectName|contains:
+      - \User Data\Default\Cache\
+      - \Cache\Cache_Data\
+    - ObjectName|contains|all:
+      - \Mozilla\Firefox\Profiles\
+      - \cache2\
+    condition: all of selection_*
+falsepositives:
+- Cleanup scripts
+level: medium

@@ -1,0 +1,30 @@
+title: Server Or NTDS Settings Object Created By User Account
+id: c0f27b28-8da8-4ce8-9acf-27da3129c839
+status: experimental
+description: Detects the creation or deletion of an object of the class server or nTDSDSA in the sites container of the configuration partition by a non machine account. DCShadow registers a rogue domain controller this way and removes the objects afterwards.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1207/mimikatz/windows-security.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1207/short_lived_server_object/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1207
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID:
+        - 5137
+        - 5141
+        ObjectClass:
+        - server
+        - nTDSDSA
+        ObjectDN|contains: ',CN=Sites,CN=Configuration,'
+    filter_main_machine:
+        SubjectUserName|endswith: $
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Promotion or demotion of domain controllers by administrators
+level: high

@@ -1,0 +1,26 @@
+title: Kerberos TGT Requested With RC4 Encryption By User Account
+id: f6356802-238d-42ad-84d1-69d8ef64361c
+status: experimental
+description: Detects successful requests of Kerberos ticket granting tickets for user accounts with RC4 encryption. Modern systems use AES. Tools that request a TGT with an NTLM hash (overpass the hash) use RC4.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1550/kerberos_tgt_request_using_rc4_encryption/windows-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.t1550
+- attack.t1550.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        TicketEncryptionType: '0x17'
+        Status: '0x0'
+    filter_main_machine:
+        TargetUserName|endswith: $
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Legacy systems and accounts without AES keys
+level: medium

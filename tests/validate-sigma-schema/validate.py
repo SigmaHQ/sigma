@@ -56,13 +56,16 @@ def get_envs() -> Dict[str, Any]:
 def generate_all_files(
     root: Path,
     extensions: List[str] = [".yml"],  # TODO: Add support for multiple extensions
-    excludes: List[str] = list(),  # TODO: Add support for excludes
+    # Correlation rules have their own schema and can't be validated with
+    # the schema for detection rules
+    excludes: List[str] = ["correlation_*.yml"],
 ) -> Iterator[Path]:
     """Generates all files with the given extensions in the given root directory.
 
     Args:
         root (Path): Root directory to start the search.
         extensions (List[str], optional): Extensions to search for. Defaults to [".yml"].
+        excludes (List[str], optional): Patterns of files to skip. Defaults to correlation rules.
 
     Yields:
         Iterator[Path]: Yields all files with the given extensions in the given root directory.

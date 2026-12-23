@@ -1,0 +1,32 @@
+title: Service Started Or Created On Remote Host Via Sc.EXE
+id: a9f5e30f-962d-4918-a9ce-7ffa04678ba4
+status: experimental
+description: Detects sc.exe with a remote computer name and a command that creates, configures or starts a service.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1543.003/lateral_movement/cisco_evm_windows_service_initiation_on_remote_endpoint.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.execution
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1021.002
+- attack.t1543.003
+- attack.t1569.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \sc.exe
+        CommandLine|contains: ' \\\\'
+    selection_cmd:
+        CommandLine|contains:
+        - ' start '
+        - ' create '
+        - ' config '
+    condition: all of selection*
+falsepositives:
+- Administrators that manage services remotely
+level: medium

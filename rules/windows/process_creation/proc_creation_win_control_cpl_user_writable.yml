@@ -1,0 +1,29 @@
+title: Control Panel Item Loaded From User Writable Directory
+id: 7e7e32cc-9c4e-4fc4-8af3-e2350e81e60b
+status: experimental
+description: Detects control.exe that loads a control panel file from ProgramData, a user profile or a temporary directory.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218.002/atomic_red_team/cisco_evm_control_loading_from_world_writable_directory.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.t1218.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \control.exe
+        CommandLine|contains: .cpl
+    selection_path:
+        CommandLine|contains:
+        - \ProgramData\
+        - \Users\
+        - \Temp\
+        - \PerfLogs\
+        - \Downloads\
+    condition: all of selection*
+falsepositives:
+- Unlikely
+level: high

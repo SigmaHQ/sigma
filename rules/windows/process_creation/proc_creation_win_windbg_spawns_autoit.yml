@@ -1,0 +1,34 @@
+title: AutoIt Interpreter Started By Debugger
+id: 2eafc3bc-d2a0-4c40-a629-36b19200896d
+status: experimental
+description: Detects the start of the AutoIt interpreter by WinDbg or another debugger binary. DarkGate uses a side-loaded debugger binary to start an AutoIt script as next stage.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/autoit/windbg_autoit.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1059.010
+- attack.t1574.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith:
+        - \windbg.exe
+        - \cdb.exe
+        - \x32dbg.exe
+        - \x64dbg.exe
+    selection_child:
+    - Image|endswith:
+      - \AutoIt3.exe
+      - \AutoIt3_x64.exe
+    - OriginalFileName:
+      - AutoIt3.exe
+      - AutoIt3_x64.exe
+    condition: all of selection_*
+falsepositives:
+- Unlikely
+level: high

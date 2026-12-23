@@ -1,0 +1,25 @@
+title: Sign-Ins Without Success For One User To Multiple Applications
+id: 4a66fa82-4494-4764-8395-f09e21b88ab1
+status: experimental
+description: Detects failed or interrupted sign-ins of one user to three or more different applications within five minutes. Tools like MFASweep try a credential against many Microsoft services and client applications to find a path without MFA.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078/azure_ad_multiple_appids_and_useragents_auth/azure_ad_multiple_appids_and_useragents_auth.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.discovery
+- attack.t1110
+correlation:
+    type: value_count
+    rules:
+    - azure_signin_failed_multiple_applications_base
+    group-by:
+    - properties.userPrincipalName
+    timespan: 5m
+    condition:
+        field: properties.appId
+        gte: 3
+falsepositives:
+- Normal usage
+level: medium

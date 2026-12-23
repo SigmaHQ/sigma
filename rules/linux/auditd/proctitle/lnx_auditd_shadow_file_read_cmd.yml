@@ -1,0 +1,45 @@
+title: Shadow File Read Via Common Utilities
+id: 14b717fa-1237-41d1-8825-870690dc85e7
+status: experimental
+description: Detects command lines of file viewing and copy utilities that reference the shadow password files.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.008/linux_auditd_access_credential/auditd_proctitle_access_cred.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003.008/linux_auditd_access_credential/linux_auditd_access_credential.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/auditd_proctitle_sudo.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1003.008
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_type:
+        type: PROCTITLE
+    selection_tool:
+        proctitle|contains:
+        - 'cat '
+        - 'less '
+        - 'more '
+        - 'head '
+        - 'tail '
+        - 'cp '
+        - 'strings '
+        - 'grep '
+        - 'awk '
+        - 'sed '
+        - 'base64 '
+        - 'xxd '
+        - 'tar '
+    selection_file:
+        proctitle|contains:
+        - /etc/shadow
+        - /etc/gshadow
+        - /etc/master.passwd
+        - /etc/security/opasswd
+        - /etc/spwd.db
+    condition: all of selection_*
+falsepositives:
+- Administrators and backup scripts
+level: medium

@@ -1,0 +1,33 @@
+title: SSH Client Or Server Configuration File Touched
+id: a88d8297-d5cf-4ecf-a32c-81a1156d1b63
+status: experimental
+description: Detects PATH records for the configuration files of the SSH client and server. With the usual audit watches this means that the configuration was modified, e.g. to allow root login or to add a backdoor option.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/auditd_path_ssh_config/path_ssh_config.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/linux_auditd_nopasswd/linux_auditd_ssh_config.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/linux_auditd_nopasswd/linux_path_ssh_config.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1098.004
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_type:
+        type: PATH
+    selection_name:
+    - name|startswith:
+      - /etc/ssh/ssh_config
+      - /etc/ssh/sshd_config
+    - name:
+      - ssh_config
+      - sshd_config
+      - ssh_config~
+      - sshd_config~
+    condition: all of selection_*
+falsepositives:
+- Administrators and configuration management
+level: low

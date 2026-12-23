@@ -7,6 +7,8 @@ description: |
 references:
     - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1686.003/T1686.003.md
     - https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_network_category
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/reg_profiles_private/reg_profiles_private.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/reg_profiles_private2/reg_profiles_private2.log
 author: Thomas Patzke (AI assisted)
 date: 2026-12-22
 tags:
@@ -21,9 +23,11 @@ detection:
         TargetObject|endswith: '\Category'
     filter_main_system:
         Image:
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Windows\ImmersiveControlPanel\SystemSettings.exe'
+            - 'C:\Windows\System32\dllhost.exe'
             - 'C:\Windows\System32\svchost.exe'
             - 'C:\Windows\System32\SystemSettingsAdminFlows.exe'
-            - 'C:\Windows\explorer.exe'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Administrative scripts that set the network category

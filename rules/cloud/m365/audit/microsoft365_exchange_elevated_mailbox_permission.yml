@@ -1,0 +1,33 @@
+title: Microsoft 365 Elevated Mailbox Permission Assigned
+id: 53f35071-f1a8-44d6-aec9-760948de9073
+status: experimental
+description: Detects the assignment of the mailbox permissions FullAccess, ChangePermission or ChangeOwner to another user.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.002/suspicious_rights_delegation/suspicious_rights_delegation.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.collection
+- attack.privilege-escalation
+- attack.t1098.002
+- attack.t1114.002
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: Exchange
+        Operation: Add-MailboxPermission
+        Parameters|contains:
+        - FullAccess
+        - ChangePermission
+        - ChangeOwner
+    filter_system:
+        UserId|contains:
+        - NT AUTHORITY\SYSTEM
+        - Microsoft.Exchange
+    condition: selection and not filter_system
+falsepositives:
+- Delegation of shared mailboxes by administrators
+level: medium

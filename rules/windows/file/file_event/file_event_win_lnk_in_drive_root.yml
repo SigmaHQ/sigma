@@ -1,0 +1,22 @@
+title: Shortcut File Created In Root Of Non-System Drive
+id: 6bd2633e-365c-41f2-ac0e-b862f69dbac6
+status: experimental
+description: Detects the creation of a shortcut file directly in the root directory of a drive other than C. Worms and ransomware like Chaos create shortcuts in the root of all drives to spread via removable media.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/chaos_ransomware/spread_in_root_drives/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.initial-access
+- attack.t1091
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|re: (?i)^[abd-z]:\\[^\\]+\.lnk$
+    condition: selection
+falsepositives:
+- Users that create shortcuts on data drives
+level: medium

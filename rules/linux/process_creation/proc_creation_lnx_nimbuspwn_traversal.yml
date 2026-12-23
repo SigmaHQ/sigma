@@ -1,0 +1,25 @@
+title: Nimbuspwn Directory Traversal In Networkd-dispatcher Script Path
+id: 66e090d5-8871-4e05-be8e-44651fab7f27
+status: experimental
+description: Detects the execution of a script via a path that traverses out of /etc/networkd-dispatcher. This is caused by the exploitation of the Nimbuspwn vulnerabilities CVE-2022-29799 and CVE-2022-29800.
+references:
+- https://www.microsoft.com/en-us/security/blog/2022/04/26/microsoft-finds-new-elevation-of-privilege-linux-vulnerability-nimbuspwn/
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_possible_nimbuspwn_directory_traversal/snapattack_linux.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.t1068
+- cve.2022-29799
+- cve.2022-29800
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains: /etc/networkd-dispatcher/../
+    condition: selection
+falsepositives:
+- Unlikely
+level: critical

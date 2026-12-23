@@ -1,0 +1,27 @@
+title: AD Organizational Unit Hidden With Deny Entry For Everyone
+id: bbd875f9-76f0-46b1-8557-d6f7b857e42b
+status: experimental
+description: Detects that the security descriptor of an organizational unit is written with an entry that denies the right to list its contents to everyone. This hides the objects in the organizational unit from regular users and administrators.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1222.001/dacl_abuse/hidden_ou_windows-security-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.stealth
+- attack.t1222.001
+- attack.t1564
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        ObjectClass: organizationalUnit
+        AttributeLDAPDisplayName: nTSecurityDescriptor
+        OperationType: '%%14674'
+        AttributeValue|re: \(D;[A-Z]*;[A-Z]*LC[A-Z]*;;;WD\)
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

@@ -1,0 +1,27 @@
+title: Smart Card Logon Enforced Via Registry
+id: 75c185d4-57ec-4def-94c1-d49c2ac5408d
+status: experimental
+description: Detects that the policy "scforceoption" is enabled in the registry, which enforces smart card logon for interactive logons. Attackers set this value to lock out users with password logon and to impede recovery.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/smart_card_group_policy/scforceoption-reg.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.persistence
+- attack.t1531
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: \Policies\System\scforceoption
+        Details: DWORD (0x00000001)
+    filter_main_gpo:
+        Image|endswith: \svchost.exe
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Local hardening by administrators
+level: medium

@@ -1,0 +1,24 @@
+title: Kerberos Tickets Purged Via Klist
+id: df1aa642-08f1-4832-9358-5fa7fdd6e41a
+status: experimental
+description: Detects the usage of klist to purge the Kerberos ticket cache. Attackers purge the cache before they inject forged or stolen tickets (pass the ticket) or to force the request of new tickets.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1069/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.t1550.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \klist.exe
+    - OriginalFileName: klist.exe
+    selection_cli:
+        CommandLine|contains: purge
+    condition: all of selection_*
+falsepositives:
+- Troubleshooting of Kerberos and group membership issues by administrators
+level: low

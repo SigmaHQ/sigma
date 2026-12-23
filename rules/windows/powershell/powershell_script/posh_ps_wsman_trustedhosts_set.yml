@@ -1,0 +1,24 @@
+title: WSMan TrustedHosts Modified Via PowerShell
+id: faac281d-a848-4e8c-a80d-048e973b80f9
+status: experimental
+description: Detects the modification of the WSMan TrustedHosts list with Set-Item. Attackers add hosts to this list to be able to use PowerShell remoting with NTLM authentication against arbitrary targets.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.006/wsman_trustedhost/wsman_pwh.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.lateral-movement
+- attack.t1021.006
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+        - Set-Item
+        - 'WSMan:'
+        - TrustedHosts
+    condition: selection
+falsepositives:
+- Administrators that configure PowerShell remoting in workgroup environments
+level: medium

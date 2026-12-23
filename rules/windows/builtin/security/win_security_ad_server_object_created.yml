@@ -1,0 +1,28 @@
+title: Server Object Created Or Deleted In AD Sites Configuration
+id: 0dabeb0c-e159-41ce-b2f7-c7b7f1c11c8e
+status: experimental
+description: Detects the creation or deletion of a server object or NTDS settings object in the sites container of the configuration partition. This happens when a domain controller is promoted or demoted but also when a rogue domain controller is registered temporarily with DCShadow.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1207/mimikatz/windows-security.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1207/short_lived_server_object/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1207
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID:
+        - 5137
+        - 5141
+        ObjectClass:
+        - server
+        - nTDSDSA
+        ObjectDN|contains: CN=Servers,
+    condition: selection
+falsepositives:
+- Promotion and demotion of domain controllers
+level: medium

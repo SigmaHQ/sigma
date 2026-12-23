@@ -1,0 +1,27 @@
+title: AWS IAM Group Deletion Attempt
+id: 559d6521-450d-4d4e-ae84-1702e08f27dd
+status: experimental
+description: Detects successful and failed attempts to delete an IAM group. Group deletions are rare and can remove permissions or be part of a destructive attack or enumeration of group names.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/aws_iam_failure_group_deletion/asl_ocsf_cloudtrail.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/aws_iam_failure_group_deletion/aws_iam_failure_group_deletion.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/aws_iam_successful_group_deletion/asl_ocsf_cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1531
+- attack.t1098
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName: DeleteGroup
+    condition: selection
+falsepositives:
+- Administrative cleanup, infrastructure as code tools
+level: low

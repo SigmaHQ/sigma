@@ -1,0 +1,25 @@
+title: Control Access Operations On Many Directory Objects By Same User
+id: 98d907a4-ba3e-4628-a358-ea7a82b4024c
+status: experimental
+description: Detects that a user account performs operations with control access rights on a high number of different directory objects within a short time. This is caused by tools that enumerate or read confidential attributes of many objects, e.g. LAPS passwords, or that test extended rights.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087.002/4662_ad_enum/4662_priv_events.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.credential-access
+- attack.t1087.002
+correlation:
+    type: value_count
+    rules:
+    - win_security_ad_object_control_access_many_objects_base
+    group-by:
+    - SubjectUserName
+    timespan: 10m
+    condition:
+        field: ObjectName
+        gte: 20
+falsepositives:
+- Administrative tools
+level: medium

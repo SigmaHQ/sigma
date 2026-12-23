@@ -1,0 +1,26 @@
+title: Legacy AT Scheduled Jobs Enabled Via Registry
+id: 9efae092-ea6f-4295-99e6-2146bd6aee6c
+status: experimental
+description: Detects that the "EnableAt" value of the task scheduler configuration is enabled. This re-enables the deprecated AT command and the Win32_ScheduledJob WMI class, which are used for execution and lateral movement.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/atomic_red_team/enableat_windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.persistence
+- attack.privilege-escalation
+- attack.defense-impairment
+- attack.t1053.002
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: \Schedule\Configuration\EnableAt
+        Details: DWORD (0x00000001)
+    condition: selection
+falsepositives:
+- Legacy management software
+level: medium

@@ -1,0 +1,65 @@
+title: File With Known Ransomware Extension Created
+id: 34dcf6c2-e0a0-413f-9684-b6cc977c52aa
+status: experimental
+description: Detects the creation of files with extensions that are appended by well known ransomware families to encrypted files.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/ransomware_notes/ransom-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.t1486
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith:
+        - .enigma
+        - .lockbit
+        - .conti
+        - .ryk
+        - .wncry
+        - .wnry
+        - .wcry
+        - .locky
+        - .cerber
+        - .crypt
+        - .encrypted
+        - .crypted
+        - .zepto
+        - .odin
+        - .thor
+        - .aesir
+        - .osiris
+        - .akira
+        - .blackcat
+        - .basta
+        - .hive
+        - .babyk
+        - .royal
+        - .play
+        - .rhysida
+        - .medusa
+        - .phobos
+        - .eking
+        - .dharma
+        - .makop
+        - .clop
+        - .cl0p
+        - .darkside
+        - .revil
+        - .sodinokibi
+        - .maze
+        - .egregor
+        - .netwalker
+        - .avaddon
+        - .ragnar_
+        - .lockfile
+        - .onion
+    filter_optional_lnk:
+        TargetFilename|contains: \Microsoft\Windows\Recent\
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+- Legitimate files that use one of these extensions, e.g. ".crypt" or ".encrypted" files of encryption tools
+level: medium

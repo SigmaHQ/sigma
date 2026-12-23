@@ -1,0 +1,33 @@
+title: Builtin Administrator Or Guest Account Renamed
+id: a833c3dd-3c0f-4f1d-9086-b176d88b586d
+status: experimental
+description: Detects that the builtin administrator or guest account is renamed. This is a hardening measure but is also used by attackers to hide the usage of the builtin account.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078.003/builtin_account_rename/windows_security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.stealth
+- attack.privilege-escalation
+- attack.initial-access
+- attack.t1078.003
+- attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_event:
+        EventID: 4781
+    selection_account:
+    - TargetSid|endswith:
+      - '-500'
+      - '-501'
+    - OldTargetUserName:
+      - Administrator
+      - Guest
+      - Gast
+    condition: all of selection_*
+falsepositives:
+- Hardening by administrators
+level: medium

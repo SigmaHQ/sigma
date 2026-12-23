@@ -1,0 +1,30 @@
+title: Execution Delay Via Choice.EXE
+id: 16cfcb16-637c-4970-a2d0-e606222cf86f
+status: experimental
+description: Detects the usage of choice.exe with a default answer and timeout but without prompt, which is used as time delay in command chains. Malware like Snake Keylogger uses this before it deletes its own files.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1497.003/time_delay_using_choice_exe/snakekeylogger_choice.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.discovery
+- attack.t1497.003
+- attack.t1070.004
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \choice.exe
+    - OriginalFileName: choice.exe
+    selection_cli:
+        CommandLine|contains|all:
+        - /C Y
+        - /N
+        - /D Y
+        - '/T '
+    condition: all of selection_*
+falsepositives:
+- Batch scripts of administrators and software installers that use choice as sleep replacement
+level: low

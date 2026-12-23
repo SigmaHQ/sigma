@@ -1,0 +1,25 @@
+title: Get-Variable.EXE Execution From WindowsApps Folder
+id: de6c6cfd-7517-46cc-a806-fb81930ab6dc
+status: experimental
+description: Detects the execution of a binary named Get-Variable.exe from the WindowsApps folder of a user. PowerShell resolves the command Get-Variable to this file when it exists in the search path, which is abused as persistence that triggers on every start of PowerShell, e.g. by Colibri Loader.
+references:
+- https://blog.malwarebytes.com/threat-intelligence/2022/04/colibri-loader-combines-task-scheduler-and-powershell-in-clever-persistence-technique/
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1574.008/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1574.008
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \WindowsApps\Get-Variable.exe
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

@@ -1,0 +1,37 @@
+title: Browser Native Messaging Host Registered From Suspicious Location
+id: cb86eb90-c7b4-44fb-864d-98a259a1a45a
+status: experimental
+description: Detects the registration of a native messaging host for a Chromium based browser or Firefox whose manifest or installer is located in a user writable staging directory. Native messaging hosts allow a browser extension to execute a local program and are abused for persistence and to escape the browser sandbox.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1176.001/windows_native_messaging_registry/windows_native_messaging_registry.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.defense-impairment
+- attack.t1176.001
+- attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|contains: \NativeMessagingHosts\
+    selection_location:
+        Details|contains:
+        - :\ProgramData\
+        - \AppData\Local\Temp\
+        - :\Users\Public\
+        - \Downloads\
+        - \Desktop\
+        - :\Temp\
+        - :\Windows\Temp\
+    condition: all of selection_* and not 1 of filter_main_*
+    filter_main_defender:
+        Image|endswith: \MsMpEng.exe
+        Details|contains: \Microsoft\Windows Defender\
+    filter_main_onedrive:
+        Details|contains: \AppData\Local\Microsoft\OneDrive\
+falsepositives:
+- Software installers that are executed from the download or temp folder
+level: medium

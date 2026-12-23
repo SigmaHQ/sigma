@@ -1,0 +1,32 @@
+title: Kerberos Pre-Authentication Disabled Via PowerShell
+id: 72f46d90-7fe2-445c-8e84-e755bed91230
+status: experimental
+description: Detects that the Kerberos pre-authentication of an account is disabled with Set-ADAccountControl or Set-ADUser. Such accounts are vulnerable to AS-REP roasting.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1558.004/powershell/windows-powershell.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1558.004
+- attack.t1098
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains:
+        - Set-ADAccountControl
+        - Set-ADUser
+    selection_param:
+        ScriptBlockText|contains:
+        - -DoesNotRequirePreAuth:$true
+        - -DoesNotRequirePreAuth $true
+        - -DoesNotRequirePreAuth 1
+        - DoesNotRequirePreAuth=$true
+    condition: all of selection_*
+falsepositives:
+- Rare compatibility configurations for legacy systems
+level: high

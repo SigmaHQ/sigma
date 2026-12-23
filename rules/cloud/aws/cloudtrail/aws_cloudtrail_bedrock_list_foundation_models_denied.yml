@@ -1,0 +1,24 @@
+title: AWS Bedrock ListFoundationModels Denied - Base Rule
+id: 70dfd807-d61d-4f50-8f2b-e38f7838abe8
+name: aws_cloudtrail_bedrock_list_foundation_models_denied_base
+status: experimental
+description: Detects denied ListFoundationModels calls. Used as base rule.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1580/aws_bedrock_list_foundation_model_failures/cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.t1580
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: bedrock.amazonaws.com
+        eventName: ListFoundationModels
+        errorCode|contains: AccessDenied
+    condition: selection
+falsepositives:
+- Users without Bedrock permissions opening the console
+level: informational

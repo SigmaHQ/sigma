@@ -1,0 +1,31 @@
+title: SSH Authorized Keys File Written
+id: b504b703-c58e-4585-839d-10d4d6000ac7
+status: experimental
+description: Detects the creation or modification of an authorized_keys file by a process that isn't part of the SSH tool set.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/ssh_authorized_keys/authkey_linux-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1098.004
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+        TargetFilename|endswith:
+        - /.ssh/authorized_keys
+        - /.ssh/authorized_keys2
+    filter_main_ssh:
+        Image|endswith:
+        - /ssh-copy-id
+        - /sshd
+        - /cloud-init
+        - /google_guest_agent
+        - /waagent
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Administrators and configuration management that deploy keys
+level: medium

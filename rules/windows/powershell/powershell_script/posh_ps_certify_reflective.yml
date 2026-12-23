@@ -1,0 +1,35 @@
+title: Certify Executed Via Reflection In PowerShell
+id: 70ed7f46-9a75-4bf5-8500-9702f6b40faa
+status: experimental
+description: Detects the execution of the main method of the AD CS abuse tool Certify from PowerShell and typical Certify command arguments.
+references:
+- https://github.com/GhostPack/Certify
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1649/certify_abuse/certify_esc1_abuse_powershell.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.discovery
+- attack.t1649
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_class:
+        ScriptBlockText|contains: '[Certify.Program]::Main'
+    selection_args:
+        ScriptBlockText|contains:
+        - find /vulnerable
+        - '/altname:'
+        - '/altuser:'
+        ScriptBlockText|contains|all:
+        - '/ca:'
+        - '/template:'
+    selection_find:
+        ScriptBlockText|contains|all:
+        - Certify
+        - find /vulnerable
+    condition: selection_class or selection_args or selection_find
+falsepositives:
+- Authorized security assessments
+level: high

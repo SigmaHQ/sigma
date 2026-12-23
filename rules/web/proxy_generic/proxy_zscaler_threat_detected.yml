@@ -1,0 +1,28 @@
+title: Zscaler Web Proxy Threat Detection
+id: 76d15110-d7a1-4dd5-bb4a-c1c4de5033dd
+status: experimental
+description: Detects web transactions for which the Zscaler proxy reported a threat name. The rule forwards the vendor detection, including blocked transactions.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1566/zscalar_web_proxy/zscalar_web_proxy.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.command-and-control
+- attack.t1566
+- attack.t1189
+logsource:
+    category: proxy
+detection:
+    selection:
+        vendor: Zscaler
+        threatname|re: .+
+    filter_main_none:
+        threatname:
+        - None
+        - N/A
+        - '-'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- False positives of the vendor detection
+level: medium

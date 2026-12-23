@@ -1,0 +1,25 @@
+title: Windows Defender Attack Surface Reduction Rule Configuration Changed
+id: 330667bd-754a-49e1-8e3a-12c73c1abb0b
+status: experimental
+description: Detects any change of the configuration of attack surface reduction rules.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/defender/asr_disabled_registry.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/defender/asr_registry.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+    product: windows
+    service: windefend
+detection:
+    selection:
+        EventID: 5007
+    selection_value:
+    - NewValue|contains: \Windows Defender Exploit Guard\ASR\
+    - OldValue|contains: \Windows Defender Exploit Guard\ASR\
+    condition: all of selection*
+falsepositives:
+- Policy updates
+level: low

@@ -1,0 +1,25 @@
+title: AWS Many Different API Calls Denied For One Identity
+id: 0fe4e2b2-d487-40f7-9c8f-3344b961e577
+status: experimental
+description: Detects an identity that receives access denied errors for ten or more different API calls within ten minutes. This is the typical footprint of security scanners and enumeration tools like ScoutSuite, Prowler or Pacu.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1526/aws_security_scanner/aws_security_scanner.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.t1526
+- attack.t1580
+correlation:
+    type: value_count
+    rules:
+    - aws_cloudtrail_access_denied_many_distinct_api_calls_base
+    group-by:
+    - userIdentity.arn
+    timespan: 10m
+    condition:
+        field: eventName
+        gte: 10
+falsepositives:
+- Misconfigured applications
+level: medium

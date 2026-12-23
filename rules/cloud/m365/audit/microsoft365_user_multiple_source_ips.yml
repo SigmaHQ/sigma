@@ -1,0 +1,31 @@
+title: Microsoft 365 Login Or Mail Access - Base Rule
+id: 55511383-d150-4c73-88b1-1673811722ab
+name: microsoft365_user_multiple_source_ips_base
+status: experimental
+description: Detects successful logins and mail access. Used as base rule.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_bypass_admin_consent/o365_bypass_admin_consent.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_privileged_graph_perm_assigned/o365_privileged_graph_perm_assigned.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.002/suspicious_rights_delegation/suspicious_rights_delegation.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1185/o365_concurrent_sessions_from_different_ips/o365_concurrent_sessions_from_different_ips.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/o365_sso_logon_errors/o365_sso_logon_errors.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.credential-access
+- attack.t1185
+- attack.t1539
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: AzureActiveDirectory
+        Operation:
+        - UserLoggedIn
+        - MailItemsAccessed
+    condition: selection
+falsepositives:
+- Normal usage
+level: informational

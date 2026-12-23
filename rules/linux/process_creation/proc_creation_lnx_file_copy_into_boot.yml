@@ -1,0 +1,44 @@
+title: File Copied Into Boot Directory
+id: 66fa4bfc-1d41-41d5-aa62-2f03844573b0
+status: experimental
+description: Detects copy and move commands that are executed with a directory below /boot as working directory or target. Bootkits place their files next to the bootloader.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1542/linux_possible_bootloader_modifications/snapattack_linux.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1542/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.stealth
+- attack.t1542
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+        - /cp
+        - /mv
+        - /dd
+        - /install
+    selection_cwd:
+        CurrentDirectory|startswith: /boot
+    selection_cmd:
+        CommandLine|contains:
+        - ' /boot/efi/'
+        - ' /boot/grub'
+        - of=/boot/
+    filter_main_parent:
+        ParentImage|endswith:
+        - /dpkg
+        - /rpm
+        - /update-grub
+        - /grub-mkconfig
+        - /update-initramfs
+        - /mkinitramfs
+        - /dracut
+    condition: selection_img and 1 of selection_c* and not 1 of filter_main_*
+falsepositives:
+- Kernel and bootloader updates
+- Manual maintenance
+level: medium

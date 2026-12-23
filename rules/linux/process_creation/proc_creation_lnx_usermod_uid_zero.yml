@@ -1,0 +1,34 @@
+title: User ID Changed To Zero Via Usermod
+id: ba1e6d2a-29c0-42ef-89a5-627e9f59e82c
+status: experimental
+description: Detects the use of usermod to assign the user ID 0 to an account with the option that allows non unique IDs. The account gets root privileges this way.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/linux_usermod_root_uid_set/snapattack_linux.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1098
+- attack.t1136.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: /usermod
+    selection_uid:
+        CommandLine|contains:
+        - ' -u 0 '
+        - ' --uid 0 '
+        - ' -ou 0 '
+        - ' -u0 '
+    selection_uid_end:
+        CommandLine|endswith:
+        - ' -u 0'
+        - ' --uid 0'
+    condition: selection_img and 1 of selection_uid*
+falsepositives:
+- Unlikely
+level: high

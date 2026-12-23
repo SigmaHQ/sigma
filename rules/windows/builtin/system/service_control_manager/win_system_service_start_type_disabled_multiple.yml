@@ -1,0 +1,28 @@
+title: Service Start Type Changed To Disabled - Base Rule
+id: 22d91025-4471-496b-b8c4-d1827c30a377
+name: win_system_service_start_type_disabled_multiple_base
+status: experimental
+description: Detects that the start type of a service is changed to disabled. Used as base rule for the detection of many disabled services.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546.015/bitlocker_com_hijacking/windows-system.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.001/windows_excessive_disabled_services_event/windows-xml.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/redline/win_update_services_stop/system.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1685
+- attack.t1489
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7040
+        param3: disabled
+    condition: selection
+falsepositives:
+- Operating system installation and feature updates, which disable many services at once
+- Hardening scripts
+level: informational

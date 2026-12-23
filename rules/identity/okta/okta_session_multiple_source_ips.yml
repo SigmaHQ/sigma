@@ -1,0 +1,28 @@
+title: Okta Sign-On Policy Evaluation - Base Rule
+id: a3c646fa-1f9f-41a5-9494-41d60a12af42
+name: okta_session_multiple_source_ips_base
+status: experimental
+description: Detects the evaluation of the sign-on policy for a session. Used as base rule.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078.004/okta_single_factor_auth/okta_single_factor_auth.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1539/okta_web_session_multiple_ip/okta_web_session_multiple_ip.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1539
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType: policy.evaluate_sign_on
+        outcome.result: ALLOW
+    filter_nosession:
+        authenticationContext.externalSessionId:
+        - unknown
+        - ''
+    condition: selection and not filter_nosession
+falsepositives:
+- Normal usage
+level: informational

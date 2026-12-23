@@ -1,0 +1,28 @@
+title: AWS S3 Object Download - Base Rule
+id: 6574f8cc-11d8-452a-bbbd-75bfcda926a8
+name: aws_cloudtrail_s3_getobject_high_volume_base
+status: experimental
+description: Detects S3 GetObject data events. Used as base rule for the detection of mass downloads.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1530/aws_exfil_high_no_getobject/cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.exfiltration
+- attack.collection
+- attack.t1530
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: s3.amazonaws.com
+        eventName: GetObject
+    filter_error:
+        errorCode|contains:
+        - Denied
+        - NoSuch
+    condition: selection and not filter_error
+falsepositives:
+- Regular application access
+level: informational

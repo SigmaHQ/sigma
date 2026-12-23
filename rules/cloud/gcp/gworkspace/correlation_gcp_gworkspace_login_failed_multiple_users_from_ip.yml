@@ -1,0 +1,25 @@
+title: Google Workspace Failed Logins For Multiple Users From One Source
+id: 435dc929-850c-4b78-8b0c-38e880289fe5
+status: experimental
+description: Detects failed logins for ten or more different users from one source IP address within five minutes, which indicates password spraying.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1110.003/gcp_gws_multiple_login_failure/gws_login.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1110.003
+- attack.t1110.004
+correlation:
+    type: value_count
+    rules:
+    - gcp_gworkspace_login_failed_multiple_users_from_ip_base
+    group-by:
+    - ipAddress
+    timespan: 5m
+    condition:
+        field: actor.email
+        gte: 10
+falsepositives:
+- Users mistyping passwords
+level: high

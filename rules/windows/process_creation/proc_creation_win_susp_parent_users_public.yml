@@ -1,0 +1,22 @@
+title: Process Started By Executable In Users Public Folder
+id: b2193562-08a3-4943-bdd6-5d0244f6e68d
+status: experimental
+description: Detects processes whose parent is an executable located directly in the public user profile. This location is writable for all users and frequently used by malware to stage payloads, often with names of legitimate Windows tools.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.005/process_in_programdata/exec_programdata.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.stealth
+- attack.t1036.005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|re: (?i)^[a-z]:\\Users\\Public\\[^\\]+\.exe$
+    condition: selection
+falsepositives:
+- Poorly written software installers
+level: medium

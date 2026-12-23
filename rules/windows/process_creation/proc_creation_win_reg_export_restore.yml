@@ -1,0 +1,28 @@
+title: Registry Key Exported Or Restored Via Reg.EXE
+id: aebbeabe-3195-4085-92ba-fda233e3834a
+status: experimental
+description: Detects reg.exe with the commands export and restore. Enumeration tools like WinPEAS export keys, and attackers restore prepared hives to overwrite keys in one step.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_registry_entries_exported_via_reg.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_registry_entries_restored_via_reg.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.defense-impairment
+- attack.persistence
+- attack.t1012
+- attack.t1112
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \reg.exe
+        CommandLine|contains:
+        - ' export '
+        - ' restore '
+    condition: selection
+falsepositives:
+- Backup scripts and administrators
+level: low

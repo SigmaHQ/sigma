@@ -1,0 +1,30 @@
+title: Logged On User Discovery Via Query.EXE
+id: 23cb66ee-5a9b-4e8c-abb9-7f29ca5c64ba
+status: experimental
+description: Detects the enumeration of user sessions with query.exe or quser.exe.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1033/AD_discovery/cisco_evm_system_user_discovery_with_query.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1033/query_remote_usage/cisco_evm.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1033/query_remote_usage/query_remote_usage.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.t1033
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_query:
+        Image|endswith: \query.exe
+        CommandLine|contains:
+        - ' user'
+        - ' session'
+    selection_quser:
+        Image|endswith:
+        - \quser.exe
+        - \qwinsta.exe
+    condition: 1 of selection_*
+falsepositives:
+- Administrative activity on terminal servers
+level: low

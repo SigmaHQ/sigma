@@ -1,0 +1,33 @@
+title: Service Installed With Non-Service System Utility As Binary
+id: 46362ac9-68e5-46bb-9820-d50afa00360b
+status: experimental
+description: Detects the installation of a service whose binary is an interactive system utility like calc.exe or notepad.exe. These programs can't run as service. Such services are created in proofs of concept, by attack simulations or by attackers that test service creation privileges.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1558.003/atomic_red_team/windows-system.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1574.011/change_registry_path_service/windows-system.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/revil/inf3/windows-system.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.stealth
+- attack.execution
+- attack.t1543.003
+- attack.t1574.011
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7045
+        ImagePath|endswith:
+        - \calc.exe
+        - \win32calc.exe
+        - \notepad.exe
+        - \mspaint.exe
+        - \write.exe
+    condition: selection
+falsepositives:
+- Unlikely
+level: medium

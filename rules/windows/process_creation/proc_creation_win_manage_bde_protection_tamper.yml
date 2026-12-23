@@ -1,0 +1,36 @@
+title: BitLocker Protection Tampering Via Manage-bde
+id: db2570b4-f678-4144-bf40-a121d8cadea6
+status: experimental
+description: Detects manage-bde commands that disable or delete key protectors, turn off the encryption or force the recovery mode. Used by attackers to weaken disk encryption or to lock out users (e.g. ShrinkLocker).
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1486/bitlocker_sus_commands/bitlocker_sus_commands.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1486/bitlocker_sus_commands/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.defense-impairment
+- attack.t1486
+- attack.t1685
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \manage-bde.exe
+    - OriginalFileName: manage-bde.exe
+    selection_cli:
+    - CommandLine|contains|all:
+      - -protectors
+      - -disable
+    - CommandLine|contains|all:
+      - -protectors
+      - -delete
+    - CommandLine|contains:
+      - ' -off'
+      - ' -forcerecovery'
+      - ' -lock '
+    condition: all of selection_*
+falsepositives:
+- Administrators before firmware updates
+level: medium

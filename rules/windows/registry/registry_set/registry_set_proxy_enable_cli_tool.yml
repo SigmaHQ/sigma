@@ -1,0 +1,39 @@
+title: System Proxy Enabled Via Command Line Tool
+id: 60518ebf-b25c-4474-9172-8bc81673d191
+status: experimental
+description: Detects that the system proxy is enabled in the Internet Settings by a command line or scripting tool. Malware configures a proxy to intercept or redirect the web traffic of the user.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/proxy_enable/proxyenable.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.command-and-control
+- attack.defense-impairment
+- attack.persistence
+- attack.credential-access
+- attack.t1112
+- attack.t1557
+- attack.t1090
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: \Internet Settings\ProxyEnable
+        Details: DWORD (0x00000001)
+        Image|endswith:
+        - \reg.exe
+        - \regedit.exe
+        - \powershell.exe
+        - \pwsh.exe
+        - \cmd.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+        - \rundll32.exe
+        - \regsvr32.exe
+    condition: selection
+falsepositives:
+- Logon scripts that configure a proxy
+level: medium

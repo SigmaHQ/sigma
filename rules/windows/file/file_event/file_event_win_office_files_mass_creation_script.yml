@@ -1,0 +1,40 @@
+title: Office Document Created By Script Interpreter - Base Rule
+id: 45622678-2a02-4f4a-95d5-3b35430648fd
+name: file_event_win_office_files_mass_creation_script_base
+status: experimental
+description: Detects the creation of an office document by a script interpreter. Used as base rule for the detection of mass creation.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1048.003/mass_file_creation/windows-sysmon.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/ransomware_notes/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.exfiltration
+- attack.t1074.001
+- attack.t1048.003
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+        - \powershell.exe
+        - \pwsh.exe
+        - \cmd.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \python.exe
+        TargetFilename|endswith:
+        - .xls
+        - .xlsx
+        - .doc
+        - .docx
+        - .ppt
+        - .pptx
+        - .pdf
+        - .csv
+    condition: selection
+falsepositives:
+- Reporting and export scripts
+level: informational

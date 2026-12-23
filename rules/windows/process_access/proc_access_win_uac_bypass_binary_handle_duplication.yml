@@ -1,0 +1,45 @@
+title: Handle Duplication Access To Auto-Elevating Binary
+id: 45bba960-c47f-4b1f-a488-d06ac2800402
+status: experimental
+description: Detects that a process located outside of the system and program directories opens an auto-elevating Windows binary with access rights that include handle duplication. This is used to steal the elevated token or handles of such a process in UAC bypass techniques.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1134.001/uac_process_handle_dup/Computerdefaults_access.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.stealth
+- attack.t1134.001
+- attack.t1548.002
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith:
+        - \ComputerDefaults.exe
+        - \fodhelper.exe
+        - \eventvwr.exe
+        - \sdclt.exe
+        - \wsreset.exe
+        - \slui.exe
+        - \changepk.exe
+        - \dccw.exe
+        - \cmstp.exe
+        - \wusa.exe
+        - \msconfig.exe
+        GrantedAccess|endswith:
+        - 7b
+        - '40'
+        - ff
+        - 7a
+    filter_main_system:
+        SourceImage|startswith:
+        - C:\Windows\
+        - C:\Program Files\
+        - C:\Program Files (x86)\
+        - C:\ProgramData\Microsoft\Windows Defender\
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Unknown
+level: high

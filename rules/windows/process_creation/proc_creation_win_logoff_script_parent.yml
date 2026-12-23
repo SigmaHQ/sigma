@@ -1,0 +1,27 @@
+title: Session Logoff Via Logoff.EXE Started By Script Interpreter
+id: 4c49e6b9-91ca-4003-8deb-7082aa7867fe
+status: experimental
+description: Detects the execution of logoff.exe by a script interpreter. Destructive scripts and ransomware log off users to release file locks and to interrupt the access of users.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1531/powershell_log_process_tree/powershell_logoff.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.t1531
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: \logoff.exe
+        ParentImage|endswith:
+        - \powershell.exe
+        - \pwsh.exe
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+    condition: selection
+falsepositives:
+- Administrative scripts that log off sessions
+level: low

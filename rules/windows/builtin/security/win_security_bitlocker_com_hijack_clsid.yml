@@ -1,0 +1,30 @@
+title: BitLocker COM Class Registered In User Classes
+id: 8fefb500-4c3a-4676-bce5-d800ea9f9532
+status: experimental
+description: Detects audited access or changes to the InProcServer32 key of the BitLocker network unlock COM class below the classes key of a user. Registering this class in the user hive hijacks its instantiation by the elevated BitLocker helper process baaupdate.exe, which is used for lateral movement in the BitLockMove technique.
+references:
+- https://github.com/rtecCyberSec/BitlockMove
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546.015/bitlocker_com_hijacking/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.lateral-movement
+- attack.t1546.015
+- attack.t1021.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID:
+        - 4657
+        - 4663
+        ObjectName|contains|all:
+        - _Classes\CLSID\
+        - '{A7A63E5C-3877-4840-8727-C1EA9D7A4D50}'
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

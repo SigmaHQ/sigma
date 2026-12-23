@@ -1,0 +1,51 @@
+title: Service Installed For Known Vulnerable Driver
+id: dd1ea349-f07a-4e73-9247-93490dd409a2
+status: experimental
+description: Detects the installation of a kernel mode driver service for a driver file name that is well known for its abuse in bring your own vulnerable driver attacks. The SigmaHQ rules for vulnerable drivers only cover the driver load event of Sysmon.
+references:
+- https://www.loldrivers.io/
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-security.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-system.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.privilege-escalation
+- attack.persistence
+- attack.defense-impairment
+- attack.t1068
+- attack.t1543.003
+- attack.t1685
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7045
+        ServiceType: kernel mode driver
+        ImagePath|endswith:
+        - \dbutil_2_3.sys
+        - /dbutil_2_3.sys
+        - \capcom.sys
+        - \RTCore64.sys
+        - \RTCore32.sys
+        - \gdrv.sys
+        - \mhyprot2.sys
+        - \procexp152.sys
+        - \aswArPot.sys
+        - \iqvw64e.sys
+        - \zamguard64.sys
+        - \zam64.sys
+        - \truesight.sys
+        - \kprocesshacker.sys
+        - \WinRing0x64.sys
+        - \AsrDrv104.sys
+        - \ene.sys
+        - \viragt64.sys
+        - \TfSysMon.sys
+    selection_bare:
+        EventID: 7045
+        ImagePath: dbutil_2_3.sys
+    condition: 1 of selection*
+falsepositives:
+- Legitimate installation of the product the driver belongs to, for example Avast or AVG for aswArPot.sys
+level: medium

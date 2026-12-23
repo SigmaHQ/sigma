@@ -1,0 +1,31 @@
+title: MOTD Script Created
+id: 7553c4e9-cc38-4a45-9e84-a319ac83fdd9
+status: experimental
+description: Detects the creation of a script in /etc/update-motd.d. The scripts in this directory are executed as root at each login.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547/linux_motd_script_added/snapattack_linux.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1037
+- attack.t1547
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+        TargetFilename|startswith: /etc/update-motd.d/
+    filter_main_pkg:
+        Image|endswith:
+        - /dpkg
+        - /rpm
+        - /apt
+        - /apt-get
+        - /unattended-upgrade
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Administrators that add login banners
+level: medium

@@ -1,0 +1,30 @@
+title: RDP Client Artifacts Deleted By Uncommon Process
+id: 76be9aa2-626a-4751-8457-b2ca781cc4f2
+status: experimental
+description: Detects the deletion of Remote Desktop client artifacts (bitmap cache files, Default.rdp) by a process other than the RDP client. Attackers delete these files to remove traces of lateral movement via RDP.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1070.004/bmc_file_deleted/bmc_file_deleted.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1070.004/rdp_deletion/rdp_file_deleted.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.t1070.004
+logsource:
+    category: file_delete
+    product: windows
+detection:
+    selection_cache:
+        TargetFilename|contains: \Terminal Server Client\Cache\
+        TargetFilename|endswith:
+        - .bmc
+        - .bin
+    selection_default_rdp:
+        TargetFilename|endswith: \Default.rdp
+    filter_main_mstsc:
+        Image|endswith: \mstsc.exe
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+- Disk cleanup utilities
+- Profile cleanup scripts
+level: medium

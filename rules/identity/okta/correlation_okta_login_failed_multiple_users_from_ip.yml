@@ -1,0 +1,24 @@
+title: Okta Failed Logins For Multiple Users From One Source
+id: 88948b89-93fb-4555-b2ac-bfb9a6c79a1f
+status: experimental
+description: Detects failed logins for ten or more different users from one source IP address within five minutes, which indicates password spraying.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1110.003/okta_multiple_users_from_ip/okta_multiple_users_from_ip.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.t1110.003
+correlation:
+    type: value_count
+    rules:
+    - okta_login_failed_multiple_users_from_ip_base
+    group-by:
+    - client.ipAddress
+    timespan: 5m
+    condition:
+        field: actor.alternateId
+        gte: 10
+falsepositives:
+- Users mistyping passwords
+level: high

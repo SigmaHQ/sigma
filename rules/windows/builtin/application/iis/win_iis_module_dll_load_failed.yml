@@ -1,0 +1,29 @@
+title: IIS Module DLL Failed To Load From Unusual Location
+id: 7fa6a96a-e597-4d60-864f-350d19eb071d
+status: experimental
+description: Detects that an IIS worker process failed to load a module DLL that is located outside of the IIS and .NET directories. This happens when an attacker installs a malicious native module that has the wrong architecture or is otherwise faulty.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.004/2282_windows-application.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.t1505.004
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Provider_Name: Microsoft-Windows-IIS-W3SVC-WP
+        EventID: 2282
+    filter_main_legit:
+        ModuleDll|contains:
+        - \Windows\System32\inetsrv\
+        - \Windows\SysWOW64\inetsrv\
+        - \Windows\Microsoft.NET\
+        - \Program Files\
+        - \Program Files (x86)\
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Misconfigured third party modules
+level: high

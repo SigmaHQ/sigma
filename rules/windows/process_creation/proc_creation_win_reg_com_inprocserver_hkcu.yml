@@ -1,0 +1,34 @@
+title: COM Class InprocServer32 Registered In User Hive Via Reg.EXE
+id: e153c183-a799-4d4f-9010-a5e2e40620f2
+status: experimental
+description: Detects the usage of reg.exe to register the in-process server of a COM class in the user hive. Entries in the user hive take precedence over the machine wide registration, which is used to hijack COM objects for persistence.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546.015/atomic_red_team/cisco_evm.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546.015/atomic_red_team/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1546.015
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+    - Image|endswith: \reg.exe
+    - OriginalFileName: reg.exe
+    selection_cli:
+        CommandLine|contains|all:
+        - ' add '
+        - \Classes\CLSID\
+        - InprocServer32
+        CommandLine|contains:
+        - HKCU\
+        - HKEY_CURRENT_USER\
+        - HKU\
+        - HKEY_USERS\
+    condition: all of selection_*
+falsepositives:
+- Per-user software installations
+level: medium

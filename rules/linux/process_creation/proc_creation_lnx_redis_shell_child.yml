@@ -1,0 +1,32 @@
+title: Shell Spawned By Redis Server
+id: db262920-3844-46a7-873d-9949e2691869
+status: experimental
+description: Detects a shell that is started by the Redis server process. Redis doesn't start shells in normal operation. This indicates the execution of commands via a malicious module or a Lua sandbox escape.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505/linux_suspicious_redis_activity/snapattack_linux.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.persistence
+- attack.initial-access
+- attack.t1505
+- attack.t1190
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_parent:
+    - ParentImage|contains: /redis-
+    - ParentCommandLine|startswith: redis-server
+    selection_child:
+        Image|endswith:
+        - /sh
+        - /bash
+        - /dash
+        - /zsh
+    condition: all of selection_*
+falsepositives:
+- Unlikely
+level: high

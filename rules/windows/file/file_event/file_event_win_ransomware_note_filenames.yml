@@ -1,0 +1,63 @@
+title: Potential Ransom Note File Creation
+id: af153805-ab32-4326-b992-282fc65a91f2
+status: experimental
+description: Detects the creation of text files with names that are commonly used for ransom notes.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/ransomware_extensions/windows-sysmon.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/ransomware_notes/ransom-sysmon.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/ransomware_notes/windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.impact
+- attack.t1486
+- attack.t1485
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith:
+        - GetYouFiles.txt
+        - Where_my_files.txt
+        - HOW_TO_DECRYPT.txt
+        - HOW_TO_RECOVER_FILES.txt
+        - HOW TO DECRYPT FILES.txt
+        - HOW_TO_BACK_FILES.html
+        - HOW_TO_RESTORE_FILES.txt
+        - HOW-TO-DECRYPT.txt
+        - README_FOR_DECRYPT.txt
+        - READ_ME_TO_DECRYPT.txt
+        - DECRYPT_INSTRUCTIONS.txt
+        - DECRYPT_INSTRUCTION.txt
+        - RECOVERY_INSTRUCTIONS.txt
+        - RESTORE_FILES.txt
+        - RESTORE-MY-FILES.txt
+        - YOUR_FILES_ARE_ENCRYPTED.txt
+        - YOUR_FILES.txt
+        - '!!!READ_ME!!!.txt'
+        - RyukReadMe.txt
+        - RyukReadMe.html
+        - DECRYPT-FILES.txt
+        - HELP_DECRYPT.txt
+        - HELP_YOUR_FILES.txt
+        - HELP_RESTORE_FILES.txt
+        - -DECRYPT.txt
+        - How To Restore Your Files.txt
+        - '@Please_Read_Me@.txt'
+        - readme-warning.txt
+        - CONTI_README.txt
+        - RECOVER-FILES.txt
+        - \_readme.txt
+    condition: selection and not 1 of filter_main_*
+    filter_main_installer:
+        Image|endswith: \msiexec.exe
+    filter_main_programs:
+        TargetFilename|contains:
+        - :\Program Files\
+        - :\Program Files (x86)\
+        - \site-packages\
+        - \node_modules\
+falsepositives:
+- Unlikely
+level: high

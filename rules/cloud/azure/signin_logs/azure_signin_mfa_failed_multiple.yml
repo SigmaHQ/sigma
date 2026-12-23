@@ -1,0 +1,29 @@
+title: Sign-In Failed During MFA Challenge
+id: e40b2df6-60a6-4e69-a6cd-abdb87cb49fe
+name: azure_signin_mfa_failed_multiple_base
+status: experimental
+description: Detects sign-ins that failed during the MFA challenge (error 500121), which means that the password was correct. Single events are a weak indicator, the correlation rule detects repeated failures.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/azure_ad_multiple_denied_mfa_requests/azure_ad_multiple_denied_mfa_requests.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/azuread/azure-audit.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/multiple_failed_mfa_requests/azure-audit.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.stealth
+- attack.persistence
+- attack.privilege-escalation
+- attack.initial-access
+- attack.t1621
+- attack.t1078.004
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 500121
+    condition: selection
+falsepositives:
+- Users without access to their MFA device, mistyped codes
+level: low

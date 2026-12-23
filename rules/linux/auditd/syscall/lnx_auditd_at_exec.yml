@@ -1,0 +1,29 @@
+title: At Job Scheduling Utility Used
+id: 4ae9de5d-dd83-4627-8b2c-d2fb1d6a60a7
+status: experimental
+description: Detects activity of the at utility, which schedules commands for a later execution.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.002/linux_auditd_at/linux_auditd_at_execution.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.002/linux_new_auditd_at/linux_auditd_new_at.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1053.002
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: SYSCALL
+        exe|endswith:
+        - /at
+        - /batch
+        - /atq
+        - /atrm
+    condition: selection
+falsepositives:
+- Administrators that use at for one-time jobs
+level: low

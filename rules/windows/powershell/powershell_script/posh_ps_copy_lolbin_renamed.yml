@@ -1,0 +1,41 @@
+title: System Binary Copied To Different Name Via Copy-Item
+id: e455d28e-aa1b-4943-a574-6d76cb193cab
+status: experimental
+description: Detects that a commonly abused system binary is copied from the system directory to another location with Copy-Item. Attackers rename these binaries to evade detections that are based on the image name.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218.010/atomic_red_team/windows-powershell.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.stealth
+- attack.t1036.003
+- attack.t1218
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_cmd:
+        ScriptBlockText|contains:
+        - Copy-Item
+        - 'cpi '
+        - 'copy '
+        - 'cp '
+    selection_src:
+        ScriptBlockText|contains:
+        - \system32\regsvr32.exe
+        - \system32\rundll32.exe
+        - \system32\mshta.exe
+        - \system32\certutil.exe
+        - \system32\cmd.exe
+        - \system32\wscript.exe
+        - \system32\cscript.exe
+        - \system32\bitsadmin.exe
+        - \system32\msiexec.exe
+        - \WindowsPowerShell\v1.0\powershell.exe
+        - \system32\wbem\wmic.exe
+        - \syswow64\regsvr32.exe
+        - \syswow64\rundll32.exe
+    condition: all of selection_*
+falsepositives:
+- Rare administrative scripts
+level: medium

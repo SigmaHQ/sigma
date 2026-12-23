@@ -1,0 +1,26 @@
+title: AWS Console Session Used From Multiple Source IP Addresses
+id: b9581930-14e3-4ca7-ac32-e74ac5bd950b
+status: experimental
+description: Detects one identity whose console background requests come from two or more source IP addresses within five minutes. This indicates a stolen console session cookie that is used in parallel by an attacker (adversary in the middle phishing).
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1185/aws_concurrent_sessions_from_different_ips/asl_ocsf_cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.collection
+- attack.credential-access
+- attack.t1185
+- attack.t1539
+correlation:
+    type: value_count
+    rules:
+    - aws_cloudtrail_console_session_multiple_source_ips_base
+    group-by:
+    - userIdentity.arn
+    timespan: 5m
+    condition:
+        field: sourceIPAddress
+        gte: 2
+falsepositives:
+- Normal console usage
+level: medium

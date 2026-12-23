@@ -191,6 +191,9 @@ class TestRules(unittest.TestCase):
 
         for file in self.yield_next_rule_file_path(self.path_to_rules):
             logsource = self.get_rule_part(file_path=file, part_name="logsource")
+            if self.get_rule_part(file_path=file, part_name="correlation"):
+                # Correlation rules have no log source
+                continue
             if not logsource:
                 print(Fore.RED + "Rule {} has no 'logsource'.".format(file))
                 faulty_rules.append(file)

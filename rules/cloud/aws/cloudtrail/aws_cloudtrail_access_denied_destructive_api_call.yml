@@ -1,0 +1,41 @@
+title: AWS Destructive Or Privileged API Call Denied
+id: 8ef99031-d6bf-4c0a-8822-7e221b9cd070
+status: experimental
+description: Detects denied API calls that would have deleted or stopped resources or changed IAM. A denied call of this kind shows that an identity tries actions beyond its permissions.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/aws_iam_failure_group_deletion/asl_ocsf_cloudtrail.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/aws_iam_failure_group_deletion/aws_iam_failure_group_deletion.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/aws_bedrock_delete_model_invocation_logging/cloudtrail.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1580/aws_iam_accessdenied_discovery_events/asl_ocsf_cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.discovery
+- attack.impact
+- attack.t1580
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_error:
+        errorCode:
+        - AccessDenied
+        - AccessDeniedException
+        - UnauthorizedOperation
+        - Client.UnauthorizedOperation
+    selection_action:
+        eventName|startswith:
+        - Delete
+        - Stop
+        - Terminate
+        - Detach
+        - Put
+        - Attach
+        - CreateUser
+        - CreateAccessKey
+        - CreateLoginProfile
+        - UpdateLoginProfile
+    condition: all of selection_*
+falsepositives:
+- Users and automation with too narrow permissions
+level: low

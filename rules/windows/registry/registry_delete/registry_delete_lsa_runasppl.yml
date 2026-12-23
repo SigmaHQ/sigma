@@ -1,0 +1,30 @@
+title: LSA Protection Registry Value Deleted
+id: 94ed3f05-e2ed-47da-8938-16614fedf864
+status: experimental
+description: Detects the deletion of the registry value "RunAsPPL", which disables the protection of the LSASS process as protected process light after the next reboot and allows credential dumping.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/disable_lsa_protection/windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.defense-impairment
+- attack.persistence
+- attack.t1685
+- attack.t1003.001
+- attack.t1556
+logsource:
+    category: registry_delete
+    product: windows
+detection:
+    selection:
+        EventType:
+        - DeleteValue
+        - DeleteKey
+        TargetObject|endswith:
+        - \Control\Lsa\RunAsPPL
+        - \Control\Lsa\RunAsPPLBoot
+    condition: selection
+falsepositives:
+- Unlikely
+level: high

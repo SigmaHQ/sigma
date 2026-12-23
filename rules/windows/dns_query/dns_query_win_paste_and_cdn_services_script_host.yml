@@ -1,0 +1,53 @@
+title: DNS Query To Paste Or File Sharing Service By Script Host
+id: 0e05523f-9786-4cc5-bb88-8537850812f7
+status: experimental
+description: Detects DNS queries for paste sites and file sharing services by script hosts, PowerShell and other LOLBins, which use these services to download the next stage of malware.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/remcos/remcos_pastebin_download/sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.command-and-control
+- attack.t1102
+- attack.t1105
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+        - \wscript.exe
+        - \cscript.exe
+        - \mshta.exe
+        - \powershell.exe
+        - \pwsh.exe
+        - \rundll32.exe
+        - \regsvr32.exe
+        - \certutil.exe
+        - \bitsadmin.exe
+        - \msiexec.exe
+        - \cmd.exe
+        QueryName|endswith:
+        - pastebin.com
+        - pastebin.pl
+        - paste.ee
+        - hastebin.com
+        - ghostbin.co
+        - rentry.co
+        - cdn.discordapp.com
+        - media.discordapp.net
+        - transfer.sh
+        - file.io
+        - catbox.moe
+        - gofile.io
+        - anonfiles.com
+        - ix.io
+        - termbin.com
+        - 0x0.st
+        - textbin.net
+        - controlc.com
+        - privatebin.net
+    condition: selection
+falsepositives:
+- Administrative scripts that use these services
+level: high

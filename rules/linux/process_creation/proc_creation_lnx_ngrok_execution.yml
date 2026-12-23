@@ -1,0 +1,29 @@
+title: Ngrok Execution On Linux
+id: e4fe7cf2-5d08-4d1a-ada2-74d444155955
+status: experimental
+description: Detects the execution of ngrok on Linux by image name or by its tunnel arguments.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1572/ngrok/ngrok_linux-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.command-and-control
+- attack.t1572
+- attack.t1090
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: /ngrok
+    selection_cli:
+        CommandLine|contains:
+        - 'ngrok http '
+        - 'ngrok tcp '
+        - 'ngrok tls '
+        - 'ngrok start '
+        - ngrok config add-authtoken
+    condition: 1 of selection_*
+falsepositives:
+- Developers that use ngrok for testing
+level: medium

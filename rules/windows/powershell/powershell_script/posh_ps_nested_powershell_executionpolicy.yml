@@ -1,0 +1,31 @@
+title: Nested PowerShell Call With Weakened Execution Policy
+id: d8a6a7f4-955b-41c5-8fcf-fbdeaa3082ab
+status: experimental
+description: Detects that PowerShell is started from a script block with an execution policy parameter that allows the execution of unsigned or local scripts.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_remotesigned/windows-powershell-remote-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.t1059.001
+logsource:
+    category: ps_script
+    product: windows
+detection:
+    selection_ps:
+        ScriptBlockText|contains:
+        - 'powershell '
+        - 'powershell.exe '
+        - 'pwsh '
+    selection_param:
+        ScriptBlockText|contains:
+        - -ExecutionPolicy remotesigned
+        - -ExecutionPolicy bypass
+        - -ExecutionPolicy unrestricted
+        - -ep bypass
+        - -exec bypass
+    condition: all of selection_*
+falsepositives:
+- Installation and administration scripts
+level: low

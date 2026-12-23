@@ -1,0 +1,37 @@
+title: MSSQL Extended Stored Procedure DLL Loaded For Sensitive Procedure
+id: db559245-e40c-4f9a-897d-8082e0a9b2c8
+status: experimental
+description: Detects that SQL Server loads the DLL of an extended stored procedure that gives access to the registry, the file system, OLE automation or the command shell.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.001/simulation/dllprocedureload_windows-application.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.execution
+- attack.discovery
+- attack.t1505.001
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Provider_Name|contains: MSSQL
+        EventID: 8128
+        Data|contains:
+        - xp_cmdshell
+        - sp_OACreate
+        - sp_OAMethod
+        - xp_regread
+        - xp_regwrite
+        - xp_instance_regread
+        - xp_instance_regwrite
+        - xp_dirtree
+        - xp_fileexist
+        - xp_subdirs
+        - xp_servicecontrol
+        - xp_regdeletekey
+    condition: selection
+falsepositives:
+- SQL Server Agent and management tools use some of these procedures regularly, baseline required
+level: low

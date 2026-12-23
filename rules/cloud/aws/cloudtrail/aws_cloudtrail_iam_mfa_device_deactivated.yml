@@ -1,0 +1,28 @@
+title: AWS IAM MFA Device Deactivated Or Deleted
+id: 9ff03969-9e1e-494d-9792-827d025ca505
+status: experimental
+description: Detects the deactivation or deletion of an MFA device of an IAM user, which weakens the authentication of the account.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/aws_mfa_disabled/amazon_security_lake.json
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1621/aws_mfa_disabled/asl_ocsf_cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.credential-access
+- attack.persistence
+- attack.defense-impairment
+- attack.t1556.006
+- attack.t1621
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName:
+        - DeactivateMFADevice
+        - DeleteVirtualMFADevice
+    condition: selection
+falsepositives:
+- Users replacing their MFA device
+level: medium

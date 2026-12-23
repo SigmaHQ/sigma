@@ -1,0 +1,31 @@
+title: HackTool - RemCom Execution
+id: f11e31d0-236e-4a79-bd2a-d1b8f2b0b9bc
+status: experimental
+description: Detects the execution of RemCom, an open source replacement of PsExec that is used for remote command execution and lateral movement.
+references:
+- https://github.com/kavika13/RemCom
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1569.002/remcom/remcom_windows-sysmon.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1570/remcom/remcom_windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.execution
+- attack.lateral-movement
+- attack.t1569.002
+- attack.t1570
+- attack.t1021.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+    - Image|endswith:
+      - \RemCom.exe
+      - \RemComSvc.exe
+    - OriginalFileName:
+      - RemCom.exe
+      - RemComSvc.exe
+    condition: selection
+falsepositives:
+- Legitimate administrative use of RemCom
+level: high

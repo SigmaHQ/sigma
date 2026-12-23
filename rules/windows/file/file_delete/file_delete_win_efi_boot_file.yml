@@ -1,0 +1,38 @@
+title: EFI Boot File Deleted By Uncommon Process
+id: ed3e6d1b-51d2-45c3-b9bb-ba712d8da257
+status: experimental
+description: Detects the deletion of files in the boot directories of the EFI system partition by a process that is not part of the boot servicing of Windows. This happens when a bootkit replaces the boot manager or when an attacker destroys the boot configuration.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1542.001/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.impact
+- attack.stealth
+- attack.t1542.003
+- attack.t1490
+logsource:
+    category: file_delete
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains:
+        - \EFI\Boot\
+        - \EFI\Microsoft\Boot\
+    filter_main_system:
+        Image|endswith:
+        - \bcdboot.exe
+        - \bfsvc.exe
+        - \TiWorker.exe
+        - \poqexec.exe
+        - \MoUsoCoreWorker.exe
+        - \SetupHost.exe
+        - \bootsect.exe
+        - \svchost.exe
+    filter_main_kernel:
+        Image: System
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- Installation of other operating systems or boot managers
+level: high

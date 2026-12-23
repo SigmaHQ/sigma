@@ -1,0 +1,28 @@
+title: Icacls Or Cacls Execution - Base Rule
+id: eadefaa2-a234-4b56-aab1-baecdedccbb1
+name: proc_creation_win_icacls_excessive_usage_base
+status: experimental
+description: Detects the execution of icacls, cacls or xcacls. Used as base rule for the detection of an excessive number of executions.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1222.001/icacls_inheritance/cisco_evm_windows_file_and_directory_permissions_enable_inheritance.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/amadey/access_permission/amadey_sysmon2.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/xmrig_miner/cisco_evm_excessive_usage_of_cacls_app.log
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/xmrig_miner/cisco_evm_icacls_deny_command.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.defense-impairment
+- attack.t1222.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+        - \icacls.exe
+        - \cacls.exe
+        - \xcacls.exe
+    condition: selection
+falsepositives:
+- Administrative activity
+level: informational

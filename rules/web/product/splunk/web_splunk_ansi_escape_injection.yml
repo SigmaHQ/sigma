@@ -1,0 +1,25 @@
+title: ANSI Escape Sequence In Request
+id: d9c5cdb8-2d7b-4476-93fc-aa366828dd43
+status: experimental
+description: Detects ANSI escape sequences in a request. The sequences are written to the access log and can execute actions in the terminal of an administrator who views the log file (log injection, for Splunk CVE-2022-26889 and CVE-2023-22931).
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1190/splunk/web_access.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-query|contains:
+        - \x1b[
+        - \x1b]
+        - '%1b['
+        - '%1b%5b'
+        - '%1b]'
+    condition: selection
+falsepositives:
+- Unknown
+level: high

@@ -1,0 +1,32 @@
+title: NetSupport Manager DLL Loaded From Uncommon Location
+id: 9317fb80-1895-488f-84b0-006649eb4380
+status: experimental
+description: Detects the load of NetSupport Manager client libraries from a location outside of the default installation directory. Attackers deploy the NetSupport client as remote access trojan from user writable directories.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/netsupport_modules/net_support_module.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.command-and-control
+- attack.stealth
+- attack.t1219.002
+- attack.t1036
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith:
+        - \PCICL32.DLL
+        - \HTCTL32.DLL
+        - \PCICHEK.DLL
+        - \pcicapi.dll
+        - \TCCTL32.DLL
+    filter_main_default:
+        ImageLoaded|contains:
+        - :\Program Files\NetSupport\
+        - :\Program Files (x86)\NetSupport\
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+- NetSupport Manager installations in custom directories
+level: high

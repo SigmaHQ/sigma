@@ -1,0 +1,22 @@
+title: IIS Native Global Module Registered
+id: 95cab636-a1b9-4c52-83ec-aa0403157bb1
+status: experimental
+description: Detects that a native module is added to the globalModules section of the IIS configuration. The existing SigmaHQ rule only covers the modules section. Native modules are loaded into every worker process and are used as backdoors.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.004/IIS-Configuration-Operational.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.persistence
+- attack.t1505.004
+logsource:
+    product: windows
+    service: iis-configuration
+detection:
+    selection:
+        EventID: 29
+        Configuration|contains: /system.webServer/globalModules/add
+    condition: selection
+falsepositives:
+- Installation of IIS features and third party modules
+level: medium

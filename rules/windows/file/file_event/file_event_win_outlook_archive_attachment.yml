@@ -1,0 +1,33 @@
+title: Archive Attachment Opened From Outlook
+id: 64031723-0baf-43f5-bb0f-6d96cd107846
+status: experimental
+description: Detects that Outlook writes an archive file to its temporary attachment directory, which happens when a user opens or previews an archive attachment. Archives are a common container for malicious attachments.
+references:
+- https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1566.001/outlook_writing_zip/outlook_writing_zip.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+- attack.initial-access
+- attack.t1566.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        Image|endswith: \OUTLOOK.EXE
+        TargetFilename|contains: \Content.Outlook\
+        TargetFilename|endswith:
+        - .zip
+        - .rar
+        - .7z
+        - .iso
+        - .img
+        - .vhd
+        - .vhdx
+        - .cab
+        - .ace
+        - .gz
+    condition: selection
+falsepositives:
+- Legitimate archive attachments
+level: low
