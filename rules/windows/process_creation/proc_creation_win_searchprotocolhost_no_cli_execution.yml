@@ -1,0 +1,30 @@
+title: Suspicious SearchProtocolHost.EXE Execution Without Arguments
+id: 7bb927ea-ac82-4e88-b8d7-5725d048ebfb
+related:
+    - id: e7888eb1-13b0-4616-bd99-4bc0c2b054b9 # Dllhost.EXE Execution Anomaly
+      type: similar
+status: experimental
+description: |
+    Detects SearchProtocolHost.exe that is started without any argument.
+    The process always has arguments in normal operation.
+    Without arguments it is a typical sacrificial process for process injection of Cobalt Strike and other frameworks.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1055/cobalt_strike/cisco_evm_suspicious_searchprotocolhost_no_command_line_arguments.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\SearchProtocolHost.exe'
+        # SearchProtocolHost.exe, "C:\Windows\System32\SearchProtocolHost.exe"
+        CommandLine|re: '(?i)searchprotocolhost(?:\.exe)?"?\s*$'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

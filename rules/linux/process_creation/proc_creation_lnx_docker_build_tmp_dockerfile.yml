@@ -1,0 +1,40 @@
+title: Docker Image Built From Dockerfile In Temporary Directory
+id: aefc414b-64d5-47c6-b161-f1c36104ad9f
+status: experimental
+description: |
+    Detects docker build with a Dockerfile that is located in a temporary directory.
+    Attackers with access to the Docker socket build their own images to escalate privileges or to hide activity.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1610/linux_suspicious_docker_build/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1610/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1610
+    - attack.t1612
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_build:
+        Image|endswith:
+            - '/docker'
+            - '/podman'
+        CommandLine|contains: ' build '
+    selection_file:
+        CommandLine|contains:
+            - '--file /dev/shm/'
+            - '--file /tmp/'
+            - '--file /var/tmp/'
+            - '--file=/dev/shm/'
+            - '--file=/tmp/'
+            - '--file=/var/tmp/'
+            - '-f /dev/shm/'
+            - '-f /tmp/'
+            - '-f /var/tmp/'
+    condition: all of selection_*
+falsepositives:
+    - CI jobs that generate Dockerfiles in temporary directories
+level: medium

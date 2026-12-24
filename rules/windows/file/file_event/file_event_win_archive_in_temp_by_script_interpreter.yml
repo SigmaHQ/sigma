@@ -1,0 +1,41 @@
+title: Archive Created In Temp Folder By Script Interpreter
+id: 32a86d13-f782-4529-aeea-c9a9d27f210a
+status: experimental
+description: |
+    Detects the creation of an archive in a temp folder by a script interpreter.
+    Script based information stealers like Braodo compress the collected data in the temp folder before the exfiltration.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1560/archived_in_temp_dir/braodo_zip_temp.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.t1074.001
+    - attack.t1560
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\python.exe'
+            - '\pythonw.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\node.exe'
+        TargetFilename|contains:
+            - '\AppData\Local\Temp\'
+            - ':\Windows\Temp\'
+        TargetFilename|endswith:
+            - '.zip'
+            - '.rar'
+            - '.7z'
+    filter_optional_pip:
+        TargetFilename|contains:
+            - '\pip-'
+            - '\npm-'
+            - '\_MEI'
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+    - Package managers and build scripts
+level: low

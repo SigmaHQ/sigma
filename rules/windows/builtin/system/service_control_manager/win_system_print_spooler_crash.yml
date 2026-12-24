@@ -1,0 +1,28 @@
+title: Print Spooler Service Terminated Unexpectedly
+id: ed6818e6-07c1-4467-bbf2-592e7b4ba675
+status: experimental
+description: |
+    Detects that the Print Spooler service terminated unexpectedly.
+    This can be caused by exploitation attempts of spooler vulnerabilities like PrintNightmare (CVE-2021-34527).
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.012/printnightmare/windows-system.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.t1068
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        Provider_Name: 'Service Control Manager'
+        EventID:
+            - 7031 # The X service terminated unexpectedly. A corrective action will be taken.
+            - 7034 # The X service terminated unexpectedly.
+        # Note: The service display name in "param1" is language specific
+        param1: 'Print Spooler'
+    condition: selection
+falsepositives:
+    - Faulty printer drivers
+level: medium

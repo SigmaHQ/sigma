@@ -1,0 +1,32 @@
+title: AdminSDHolder Security Descriptor Modified
+id: ac404d38-8a8a-4aef-a1be-caaaf39d18b3
+related:
+    - id: 96149bde-1c2a-4038-986a-131a286a3c6f # AD Object ACL Written With Explicit Full Control For Non-Default Principal
+      type: similar
+status: experimental
+description: |
+    Detects the modification of the security descriptor of the AdminSDHolder object.
+    The descriptor is applied periodically to all protected accounts and groups, an additional entry gives an attacker persistent control over these objects.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546/adminsdholder_modified/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+    - attack.t1222.001
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "DS Access > Audit Directory Service Changes" must be configured for Success and a SACL that audits the change must be set on the directory objects'
+detection:
+    selection:
+        EventID: 5136
+        ObjectDN|startswith: 'CN=AdminSDHolder,CN=System,'
+        AttributeLDAPDisplayName: 'nTSecurityDescriptor'
+    condition: selection
+falsepositives:
+    - Rare intended changes by domain administrators
+level: high

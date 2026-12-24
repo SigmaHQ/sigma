@@ -1,0 +1,39 @@
+title: Internet Proxy Enabled Via Registry By Scripting Utility
+id: 900bb42c-ba43-48cb-9d84-b0da2cd2de54
+status: experimental
+description: |
+    Detects the registry modification that enables the proxy of the current user through the value "ProxyEnable" by command line and scripting utilities.
+    Malware enables a proxy that is under the control of the adversary in order to intercept or redirect the web traffic of the user.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/proxy_enable/proxyenable.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1090
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_value:
+        TargetObject|endswith: '\CurrentVersion\Internet Settings\ProxyEnable'
+        Details: 'DWORD (0x00000001)'
+    selection_img:
+        Image|endswith:
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\reg.exe'
+            - '\regedit.exe'
+            - '\regsvr32.exe'
+            - '\rundll32.exe'
+            - '\wscript.exe'
+    condition: all of selection_*
+falsepositives:
+    - Logon scripts and administrators that configure a proxy
+level: low

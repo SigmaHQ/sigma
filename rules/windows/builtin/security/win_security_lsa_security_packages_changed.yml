@@ -1,0 +1,36 @@
+title: LSA Security Packages Registry Value Changed
+id: 62ca45ea-314f-4434-8d5f-362acaf2287e
+related:
+    - id: eeb30123-9fbd-4ee8-aaa0-2e545bbed6dc # Security Support Provider (SSP) Added to LSA Configuration
+      type: similar
+status: experimental
+description: |
+    Detects the audited change of the Security Packages value of the LSA configuration.
+    Security support providers registered there are loaded into LSASS, which is used to capture clear text credentials (e.g. with mimilib) and for persistence.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.005/malicious_ssp/windows-security-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1547.005
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Registry" must be configured for Success and a SACL that audits the access must be set on the monitored registry keys'
+detection:
+    selection:
+        EventID: 4657
+        ObjectName|endswith:
+            - '\Control\Lsa'
+            - '\Control\Lsa\OSConfig'
+        ObjectValueName: 'Security Packages'
+    filter_main_msiexec:
+        ProcessName:
+            - 'C:\Windows\System32\msiexec.exe'
+            - 'C:\Windows\SysWOW64\msiexec.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Installation of legitimate authentication packages
+level: high

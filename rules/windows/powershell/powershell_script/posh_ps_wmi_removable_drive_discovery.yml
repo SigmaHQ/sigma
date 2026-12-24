@@ -1,0 +1,30 @@
+title: Removable Drive Discovery Via WMI - PowerShell
+id: 79b092f6-86ab-4192-b501-f06eb815f5b1
+status: experimental
+description: |
+    Detects PowerShell scripts that query the WMI class "Win32_LogicalDisk" for drives of the type 2, which are removable drives.
+    Malware that spreads through removable media uses this query to find drives it can copy itself to.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1091/T1091.md
+    - https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-logicaldisk
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.initial-access
+    - attack.lateral-movement
+    - attack.t1091
+    - attack.t1120
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_class:
+        ScriptBlockText|contains: 'Win32_LogicalDisk'
+    selection_type:
+        ScriptBlockText|re|i: 'DriveType["'']?\s*(?:=|-eq)\s*["'']?2(?:\D|$)'
+    condition: all of selection_*
+falsepositives:
+    - Backup and inventory scripts that look for removable drives
+level: low

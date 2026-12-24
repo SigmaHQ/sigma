@@ -1,0 +1,33 @@
+title: Internet Explorer IntelliForms Storage Accessed By Other Process
+id: 1b006aab-561b-4907-b648-371df22c11dd
+status: experimental
+description: Detects audited access to the IntelliForms storage key of Internet Explorer, which contains saved form data and passwords, by a process other than the browser.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1552.001/ie_intelliform_storage/storage2_sim.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.t1555.003
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Registry" must be configured for Success and a SACL that audits the access must be set on the monitored registry keys'
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|contains: '\Internet Explorer\IntelliForms\Storage'
+    filter_main_browser:
+        ProcessName:
+            - 'C:\Program Files (x86)\Internet Explorer\iexplore.exe'
+            - 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+            - 'C:\Program Files\Internet Explorer\iexplore.exe'
+            - 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
+    filter_main_system:
+        ProcessName:
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Windows\System32\svchost.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unknown
+level: medium

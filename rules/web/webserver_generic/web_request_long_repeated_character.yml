@@ -1,0 +1,26 @@
+title: Request With Long Run Of One Repeated Character
+id: 9674188e-a6c0-4200-985e-ae41d19a688b
+status: experimental
+description: |
+    Detects a request that contains the same character 64 or more times in a row.
+    Such padding is typical for memory corruption exploits and fuzzing.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/artex/artex_nginx_repeated_single_character.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.initial-access
+    - attack.t1190
+    - attack.t1499.004
+logsource:
+    category: webserver
+detection:
+    selection_query:
+        cs-uri-query|re: '(A{64,}|a{64,}|B{64,}|X{64,}|x{64,}|0{64,}|1{64,}|(%41){32,}|(%00){32,})'
+    selection_path:
+        cs-uri-stem|re: '(A{64,}|a{64,}|B{64,}|X{64,}|x{64,}|0{64,}|1{64,}|(%41){32,}|(%00){32,})'
+    condition: 1 of selection_*
+falsepositives:
+    - Applications with long generated tokens that consist of one character, which is unlikely
+level: medium

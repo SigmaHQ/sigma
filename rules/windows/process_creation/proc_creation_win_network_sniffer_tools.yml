@@ -1,0 +1,34 @@
+title: Network Sniffing Tool Execution
+id: 0eab1979-213b-472c-8c33-8253d35ea957
+related:
+    - id: ba1f7802-adc7-48b4-9ecb-81e227fddfd5 # Potential Network Sniffing Activity Using Network Tools
+      type: similar
+status: experimental
+description: |
+    Detects the execution of common packet capture tools by image name, independent of the arguments.
+    Attackers use these tools to sniff credentials and other data from the network.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1040/windows_network_sniffing_tools/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1040/windows_network_sniffing_tools/snapattack_windows.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.discovery
+    - attack.t1040
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\dumpcap.exe'
+            - '\NetworkMiner.exe'
+            - '\rawcap.exe'
+            - '\tcpdump.exe'
+            - '\tshark.exe'
+            - '\wireshark.exe'
+    condition: selection
+falsepositives:
+    - Network administrators and troubleshooting
+level: low

@@ -1,0 +1,36 @@
+title: Alternate System Configuration File Staged In Temporary Directory
+id: 629b041a-38fd-4daf-a6f4-7c1b57d7b25e
+related:
+    - id: 10ac0730-c24e-4f4c-81f8-b13a1ac95a1d # Non-Standard Nsswitch.Conf Creation - Potential CVE-2025-32463 Exploitation
+      type: similar
+status: experimental
+description: |
+    Detects the creation of files with the path of important system configuration files below a temporary directory.
+    This is done to prepare a fake root directory, e.g. for the exploitation of the sudo chroot vulnerability CVE-2025-32463.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/linux_suspicious_staging_of_alternate_system_files/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.t1068
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+        TargetFilename|startswith:
+            - '/tmp/'
+            - '/var/tmp/'
+            - '/dev/shm/'
+        TargetFilename|endswith:
+            - '/etc/group'
+            - '/etc/passwd'
+            - '/etc/shadow'
+            - '/etc/sudoers'
+    filter_optional_dracut:
+        TargetFilename|startswith: '/var/tmp/dracut.'
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+    - Container image builds, initramfs generation and chroot preparation in temporary directories
+level: high

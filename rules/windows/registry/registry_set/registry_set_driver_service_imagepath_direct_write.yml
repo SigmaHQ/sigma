@@ -1,0 +1,65 @@
+title: Driver Service ImagePath Written By Uncommon Process
+id: 5a7be9ae-9a36-4062-b72e-1ea9d702d885
+status: experimental
+description: |
+    Detects the direct registry modification of the "ImagePath" value of a service that points to a kernel driver file by a process other than the service control manager.
+    The rule matches if the value is written by a scripting or registry utility or if the driver file is located outside of the driver directories of Windows.
+    Drivers are usually registered through the service control manager or the setup APIs. A direct write to the registry is used by rootkits, vulnerable driver loaders and tools that try to avoid the service installation events.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1205.002/T1205.002.md
+    - https://learn.microsoft.com/en-us/windows-hardware/drivers/install/hklm-system-currentcontrolset-services-registry-tree
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1543.003
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_value:
+        TargetObject|contains: '\Services\'
+        TargetObject|endswith: '\ImagePath'
+        Details|endswith: '.sys'
+    selection_tool:
+        Image|endswith:
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\powershell.exe'
+            - '\powershell_ise.exe'
+            - '\pwsh.exe'
+            - '\reg.exe'
+            - '\regedit.exe'
+            - '\regini.exe'
+            - '\WmiPrvSE.exe'
+            - '\wscript.exe'
+    filter_driver_dir:
+        Details|startswith:
+            - '%SystemRoot%\System32\drivers\'
+            - '%SystemRoot%\System32\DriverStore\FileRepository\'
+            - '\SystemRoot\System32\drivers\'
+            - '\SystemRoot\System32\DriverStore\FileRepository\'
+            - 'C:\Windows\System32\drivers\'
+            - 'C:\Windows\System32\DriverStore\FileRepository\'
+            - 'System32\drivers\'
+            - 'System32\DriverStore\FileRepository\'
+            # NT object path form "\??\C:\Windows\..."
+            - '???\C:\Windows\System32\drivers\'
+            - '???\C:\Windows\System32\DriverStore\FileRepository\'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\System32\services.exe'
+            - 'C:\Windows\System32\drvinst.exe'
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\msiexec.exe'
+            - 'C:\Windows\System32\poqexec.exe'
+            - 'System'
+    filter_main_servicing:
+        Image|startswith: 'C:\Windows\WinSxS\'
+        Image|endswith: '\TiWorker.exe'
+    condition: selection_value and (selection_tool or not filter_driver_dir) and not 1 of filter_main_*
+falsepositives:
+    - Installers and low level system tools that write the service key of a driver outside of the Windows driver directories directly
+    - Administrative scripts that register or repair driver services
+level: medium

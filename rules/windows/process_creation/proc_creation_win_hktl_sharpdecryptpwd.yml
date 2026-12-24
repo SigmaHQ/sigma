@@ -1,0 +1,25 @@
+title: HackTool - SharpDecryptPwd Execution
+id: e90cee4a-89e8-4472-b2f4-a6701dc3be9e
+status: experimental
+description: Detects the execution of SharpDecryptPwd, a tool that decrypts the passwords stored by browsers and administration tools like Navicat, Xmanager, TeamViewer, FileZilla and WinSCP.
+references:
+    - https://github.com/RowTeam/SharpDecryptPwd
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1555.003/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.t1555
+    - attack.t1555.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        - Image|endswith: '\SharpDecryptPwd.exe'
+        - OriginalFileName: 'SharpDecryptPwd.exe'
+        - CommandLine|contains: 'SharpDecryptPwd'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

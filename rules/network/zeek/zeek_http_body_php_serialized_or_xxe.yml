@@ -1,0 +1,30 @@
+title: PHP Serialized Session Object Or DTD Entity In HTTP Request Body
+id: ba73f3cd-c1f9-49dd-80cb-cab72a4c9f81
+status: experimental
+description: |
+    Detects a request body that starts a serialized PHP session object or defines a DTD entity.
+    The first is used for PHP object injection, the second for XML external entity attacks and parser exploits.
+    The rule needs Zeek HTTP logs that include the request body.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php_cve_2026_115560/upload_attack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php_cve_2026_129506/soap_dtd_attack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    product: zeek
+    service: http
+    definition: 'Requirements: The Zeek HTTP log has to be extended with the request body in the field body, which is not part of the default log'
+detection:
+    selection_serialized:
+        body|re: '^[A-Za-z0-9_]{0,32}\|[OaC]:[0-9]+:'
+    selection_dtd:
+        body|contains|all:
+            - '<!DOCTYPE'
+            - '<!ENTITY'
+    condition: 1 of selection_*
+falsepositives:
+    - SOAP and XML services that legitimately use DTD entities, which is rare
+level: medium

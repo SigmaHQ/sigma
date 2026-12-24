@@ -1,0 +1,32 @@
+title: Domain Discovery With Active Directory Module Cmdlets
+id: 07784767-d55c-433a-980a-98c5d570d5e3
+status: experimental
+description: |
+    Detects cmdlets of the Active Directory PowerShell module that are commonly used for the enumeration of the domain, its trusts and group memberships.
+    This rule is meant for hunting, since the cmdlets are also used by many administrative scripts.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/enumeration.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.discovery
+    - attack.t1069.002
+    - attack.t1087.002
+    - attack.t1482
+    - detection.threat-hunting
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'Get-ADDomain'
+            - 'Get-ADForest'
+            - 'Get-ADGroupMember'
+            - 'Get-ADTrust'
+    condition: selection
+falsepositives:
+    - Administrative scripts
+    - Identity management software
+level: low

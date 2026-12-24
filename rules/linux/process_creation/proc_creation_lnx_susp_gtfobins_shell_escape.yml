@@ -1,0 +1,163 @@
+title: Potential Shell Escape Via GTFOBins Binaries - Linux
+id: 6fb057af-0448-4bb4-bd4b-4d4eea4589a8
+status: experimental
+description: |
+    Detects command lines of interpreters, build tools and utilities that are used to spawn a shell or to execute commands, as documented in GTFOBins.
+    Attackers use these when the binary can be executed with sudo or has the SUID bit set.
+references:
+    - https://gtfobins.github.io/
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/busybox/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/composer/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/cpulimit/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/csvtool/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/emacs/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/gdb/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/gem/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/make/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/mysql/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/node/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/octave/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/openvpn/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/php/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/puppet/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/rpm/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/ruby/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/sqlite3/sysmon_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.privilege-escalation
+    - attack.t1059.004
+    - attack.t1548.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_busybox:
+        ParentImage|endswith: '/sudo'
+        Image|endswith: '/busybox'
+        CommandLine|endswith:
+            - ' ash'
+            - ' bash'
+            - ' sh'
+    selection_composer:
+        CommandLine|contains|all:
+            - 'composer'
+            - 'run-script'
+        CommandLine|contains:
+            - '--working-dir=/tmp/'
+            - 'sudo '
+    selection_cpulimit:
+        Image|endswith: '/cpulimit'
+        CommandLine|contains:
+            - ' -b '
+            - ' -f '
+        CommandLine|endswith:
+            - '/bash'
+            - '/dash'
+            - '/sh'
+            - '/zsh'
+    selection_csvtool:
+        Image|endswith: '/csvtool'
+        CommandLine|contains: ' call '
+    selection_emacs:
+        Image|contains: '/emacs'
+        CommandLine|contains|all:
+            - '--eval'
+            - '(term '
+    selection_gdb:
+        Image|endswith: '/gdb'
+        CommandLine|contains|all:
+            - ' -ex '
+            - 'sh'
+        CommandLine|contains:
+            - '!/bin/'
+            - '!bash'
+            - '!dash'
+            - '!sh'
+            - '!zsh'
+            - 'python import os'
+    selection_gem:
+        Image|contains: '/ruby'
+        CommandLine|contains|all:
+            - 'gem open'
+            - ' -e '
+            - '/bin/'
+    selection_make:
+        # A rule with a recipe is passed via --eval, e.g. make -s --eval=$'x:\n\t-'"/bin/sh"
+        Image|endswith: '/make'
+        CommandLine|re: '--eval=[^:\s]+:\s+-'
+    selection_mysql:
+        Image|endswith: '/mysql'
+        CommandLine|contains|all:
+            - ' -e '
+            - '\!'
+    selection_node:
+        Image|endswith:
+            - '/node'
+            - '/nodejs'
+        CommandLine|contains|all:
+            - ' -e '
+            - 'child_process'
+            - '/bin/'
+    selection_octave:
+        Image|contains: '/octave'
+        CommandLine|contains|all:
+            - '--eval'
+            - 'system('
+    selection_openvpn:
+        Image|endswith: '/openvpn'
+        CommandLine|contains|all:
+            - '--script-security'
+            - '--up '
+        CommandLine|contains:
+            - ' bash'
+            - ' sh'
+            - '/bash'
+            - '/sh'
+    selection_php:
+        Image|contains: '/php'
+        CommandLine|contains|all:
+            - ' -r '
+            - '('
+        CommandLine|contains:
+            - 'exec('
+            - 'passthru('
+            - 'pcntl_exec('
+            - 'popen('
+            - 'system('
+        CommandLine|endswith:
+            - '/bash'');'
+            - '/bash");'
+            - '/sh'')'
+            - '/sh'');'
+            - '/sh")'
+            - '/sh");'
+    selection_puppet:
+        Image|contains: '/ruby'
+        CommandLine|contains|all:
+            - 'puppet apply'
+            - ' -e '
+            - 'exec'
+            - '/bin/'
+    selection_rpm:
+        CommandLine|contains|all:
+            - 'rpm'
+            - '--eval'
+            - 'lua:os.execute'
+    selection_ruby:
+        Image|contains: '/ruby'
+        CommandLine|contains|all:
+            - ' -e '
+            - 'exec '
+        CommandLine|contains:
+            - '/bin/bash'
+            - '/bin/sh'
+    selection_sqlite3:
+        Image|endswith: '/sqlite3'
+        CommandLine|contains: '.shell '
+    condition: 1 of selection_*
+falsepositives:
+    - Administrators and developers that use these features legitimately
+level: medium

@@ -1,0 +1,34 @@
+title: PUA - AzCopy Execution
+id: caea6e75-2258-4545-bfb3-7c82c1ed3fba
+status: experimental
+description: |
+    Detects the execution of AzCopy, the command line client for the transfer of data to and from Azure storage accounts.
+    The tool is used by ransomware groups for the exfiltration of data to storage accounts under their control.
+references:
+    - https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-v10
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1567.002/snapattack/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.exfiltration
+    - attack.t1567.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith: '\azcopy.exe'
+    selection_cli_command:
+        CommandLine|contains:
+            - ' copy '
+            - ' cp '
+            - ' sync '
+    selection_cli_target:
+        CommandLine|contains:
+            - '.blob.core.windows.net'
+            - '.dfs.core.windows.net'
+            - '.file.core.windows.net'
+    condition: selection_img or all of selection_cli_*
+falsepositives:
+    - Legitimate backups and data transfers by administrators
+level: medium

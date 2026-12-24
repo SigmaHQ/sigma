@@ -1,0 +1,34 @@
+title: Kerberos Ticket Enumeration Via Klist
+id: 174b16d2-fd27-4dc1-9305-d58d42a95dde
+status: experimental
+description: Detects klist.exe that lists the cached Kerberos tickets or session keys.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_steal_or_forge_kerberos_tickets_klist.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.discovery
+    - attack.t1558
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\klist.exe'
+        - OriginalFileName: 'klist.exe'
+    selection_cli:
+        - CommandLine|contains:
+              - ' kcd_cache'
+              - ' sessions'
+              - ' tgt'
+              - ' tickets'
+        # klist without a parameter lists the tickets of the current logon session
+        - CommandLine|endswith:
+              - 'klist'
+              - 'klist.exe'
+              - 'klist.exe"'
+    condition: all of selection_*
+falsepositives:
+    - Administrators that troubleshoot Kerberos
+level: low

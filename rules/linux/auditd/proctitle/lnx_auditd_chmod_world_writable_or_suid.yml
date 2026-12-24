@@ -1,0 +1,50 @@
+title: Chmod Sets World Writable Or SUID Permissions
+id: 3efcdbca-a6e7-47a7-8ddc-3f81280187cd
+related:
+    - id: 74c01ace-0152-4094-8ae2-6fd776dd43e5 # File or Folder Permissions Change
+      type: derived
+    - id: c21c4eaa-ba2e-419a-92b2-8371703cbe21 # Setuid and Setgid
+      type: similar
+status: experimental
+description: Detects chmod commands that set full permissions for everyone or the SUID or SGID bit.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1222.002/linux_auditd_chmod_exec_attrib/auditd_proctitle_chmod.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1222.002/linux_auditd_chmod_exec_attrib/linux_auditd_chmod_exec_attrib.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/auditd_proctitle_setuid.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.001/linux_auditd_setuid/linux_auditd_setuid.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/auditd_proctitle_sudo.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.privilege-escalation
+    - attack.t1222.002
+    - attack.t1548.001
+logsource:
+    product: linux
+    service: auditd
+    definition: |
+        Requires decoded PROCTITLE records.
+        The audit daemon writes the proctitle value hex encoded with NUL separated arguments if a command has arguments.
+        The value has to be converted to plain text with spaces as separator, e.g. by ausearch -i or by the log shipper.
+detection:
+    selection_type:
+        type: 'PROCTITLE'
+        proctitle|contains: 'chmod '
+    selection_mode:
+        proctitle|contains:
+            - ' 777 '
+            - ' 0777 '
+            - ' u+s '
+            - ' g+s '
+            - ' +s '
+            - ' 4755 '
+            - ' 4777 '
+            - ' 6755 '
+            - ' 2755 '
+            - ' a+s '
+            - ' ug+s '
+    condition: all of selection_*
+falsepositives:
+    - Installation scripts
+level: medium

@@ -1,0 +1,43 @@
+title: HackTool - Kerbrute Execution
+id: 5a11468b-866b-4e53-abda-e6328c875f07
+status: experimental
+description: |
+    Detects the execution of Kerbrute, a tool that enumerates valid Active Directory accounts and performs password spraying and brute force attacks through Kerberos pre-authentication.
+    The detection is based on the default image names and on the sub-commands of the tool in combination with its domain flags.
+references:
+    - https://github.com/ropnop/kerbrute
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1110.003/T1110.003.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1087.002/T1087.002.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.credential-access
+    - attack.discovery
+    - attack.t1087.002
+    - attack.t1110.001
+    - attack.t1110.003
+    - attack.t1110.004
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\kerbrute.exe'
+            - '\kerbrute_windows_386.exe'
+            - '\kerbrute_windows_amd64.exe'
+    selection_cli_command:
+        CommandLine|contains:
+            - ' bruteforce '
+            - ' bruteuser '
+            - ' passwordspray '
+            - ' userenum '
+    selection_cli_flags:
+        CommandLine|contains:
+            - ' --dc '
+            - ' --domain '
+            - ' -d '
+    condition: selection_img or all of selection_cli_*
+falsepositives:
+    - Unlikely
+level: high

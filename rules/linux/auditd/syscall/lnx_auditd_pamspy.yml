@@ -1,0 +1,29 @@
+title: Pamspy Credential Dumper Execution
+id: d5b1f314-ff0c-4e11-bbfc-e7b2b59ebc6d
+related:
+    - id: c88d252d-8cd0-4b36-9f55-fa7e693e6f18 # BPF System Call By Executable In Home Or Temporary Directory
+      type: similar
+status: experimental
+description: Detects audited system calls of an executable with the name pamspy, an eBPF based tool that dumps credentials from PAM.
+references:
+    - https://github.com/citronneur/pamspy
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556.003/linux_auditd_ebpf/linux_auditd_ebpf.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1003
+    - attack.t1556.003
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: 'SYSCALL'
+        exe|endswith: '/pamspy'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

@@ -1,0 +1,37 @@
+title: Service Principal Name Of Computer Modified By User Account
+id: fa4344f5-073c-4cd9-88f0-1bb9f56123ff
+related:
+    - id: eda4c55a-9703-4ccc-89fb-9d24c6dd8451 # Service Principal Name With Invisible Unicode Character
+      type: similar
+status: experimental
+description: |
+    Detects the modification of the service principal names of a computer object by a user account.
+    Computers maintain their own service principal names.
+    Changes by users are used for Kerberos relay and delegation attacks, but are also performed by administrators with setspn.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.010/kerberloss/windows-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+    - attack.t1558
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "DS Access > Audit Directory Service Changes" must be configured for Success and a SACL that audits the change must be set on the directory objects'
+detection:
+    selection:
+        EventID: 5136
+        ObjectClass: 'computer'
+        AttributeLDAPDisplayName: 'servicePrincipalName'
+        OperationType: '%%14674'
+    filter_main_machine:
+        SubjectUserName|endswith: '$'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrators registering service principal names
+    - Cluster and SQL Server setup
+level: low

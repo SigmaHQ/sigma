@@ -1,0 +1,65 @@
+title: Connection From Public Address To Internal Remote Access Or File Service
+id: e6c62f4c-6650-40ea-a350-9d4f18cb3263
+related:
+    - id: 1fc0809e-06bf-4de3-ad52-25e5263b7623 # Publicly Accessible RDP Service
+      type: similar
+status: experimental
+description: |
+    Detects connections from a public IP address to an internal host on the ports of RDP, VNC, Telnet, FTP, SMB or RPC.
+    These services should not be reachable from the internet.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.001/remote_desktop_connection/zeek_conn.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1048/ftp_connection/zeek_conn.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.lateral-movement
+    - attack.persistence
+    - attack.t1021.001
+    - attack.t1133
+logsource:
+    category: firewall
+detection:
+    selection:
+        dst_port:
+            - 21
+            - 23
+            - 135
+            - 139
+            - 445
+            - 3389
+            - 5900
+        dst_ip|cidr:
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+    filter_main_private_source:
+        src_ip|cidr:
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '127.0.0.0/8'
+            - '169.254.0.0/16'
+            - '100.64.0.0/10'
+            - 'fc00::/7'
+            - 'fe80::/10'
+            - '::1/128'
+    filter_main_source_empty:
+        src_ip: ''
+    filter_main_source_null:
+        src_ip: null
+    filter_main_denied:
+        action:
+            - 'deny'
+            - 'denied'
+            - 'drop'
+            - 'dropped'
+            - 'block'
+            - 'blocked'
+            - 'reject'
+            - 'rejected'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Intentionally published services
+level: medium

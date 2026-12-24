@@ -1,0 +1,24 @@
+title: PUA - IObit Unlocker Execution
+id: 6a9558ad-c898-454c-b202-3c31ca8190dc
+status: experimental
+description: |
+    Detects the execution of IObit Unlocker or the registration of its shell extension DLL, e.g. with regsvr32.
+    IObit Unlocker is abused to delete or unlock the files of security products.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218.010/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        - CommandLine|contains: 'IObitUnlockerExtension.dll'
+        - Image|endswith: '\IObitUnlocker.exe'
+    condition: selection
+falsepositives:
+    - Intended installation of IObit Unlocker
+level: medium

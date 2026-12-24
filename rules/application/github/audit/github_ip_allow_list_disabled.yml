@@ -1,0 +1,27 @@
+title: GitHub IP Allow List Disabled
+id: 474badac-188e-4942-a624-78bcb019f381
+status: experimental
+description: Detects the deactivation of the IP allow list of an enterprise or organization, which opens the access from every network.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.001/github_disable_ip_allow_list/github.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+    - attack.t1686.001
+logsource:
+    product: github
+    service: audit
+    definition: 'Requirements: The audit log streaming feature must be enabled to be able to receive such logs. You can enable following the documentation here: https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise#setting-up-audit-log-streaming'
+detection:
+    selection:
+        action:
+            - 'ip_allow_list.disable'
+            - 'ip_allow_list.disable_for_installed_apps'
+            - 'ip_allow_list.disable_idp_ip_allowlist_for_web'
+            - 'ip_allow_list.disable_user_level_enforcement'
+    condition: selection
+falsepositives:
+    - Planned change of the network restrictions
+level: high

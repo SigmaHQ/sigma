@@ -1,0 +1,31 @@
+title: Service Enumeration Via Registry Provider - PowerShell
+id: a2477bbd-bad4-4551-aae6-c18384f379cb
+related:
+    - id: 064060aa-09fb-4636-817f-020a32aa7e9e # Potential Registry Reconnaissance Via PowerShell Script
+      type: similar
+status: experimental
+description: |
+    Detects PowerShell scripts that list the subkeys of the registry key "HKLM\SYSTEM\CurrentControlSet\Services" through the registry provider.
+    This allows the enumeration of all services and drivers with their image paths without calling the service control manager or its tools.
+    This rule is meant for hunting, since the key is also read by administrative scripts.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1007/T1007.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1007
+    - attack.t1012
+    - detection.threat-hunting
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        # Get-ChildItem -Path 'HKLM:\SYSTEM\CurrentControlSet\Services' | ForEach-Object { ... }
+        ScriptBlockText|re|i: '(?:Get-ChildItem|gci|dir|ls)\s+(?:-(?:Path|LiteralPath)\s+)?["'']?(?:HKLM:|Registry::HKEY_LOCAL_MACHINE)\\+SYSTEM\\+CurrentControlSet\\+Services\\*["'']?(?:\s|$|[|;)}])'
+    condition: selection
+falsepositives:
+    - Administrative and inventory scripts
+level: low

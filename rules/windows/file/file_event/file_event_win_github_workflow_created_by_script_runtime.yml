@@ -1,0 +1,42 @@
+title: GitHub Workflow File Created By Script Runtime
+id: d98654a2-8d21-48f0-8519-140f8bc8d9b9
+related:
+    - id: 503c2e5b-fb98-4608-975f-58af05aee98b # Shai-Hulud NPM Worm Workflow And Exfiltration Files
+      type: similar
+status: experimental
+description: |
+    Detects the creation of a GitHub Actions workflow file by a JavaScript or Python runtime.
+    Workflow files are normally written by editors and git.
+    Supply chain worms executed during package installation create workflows to persist in repositories and to exfiltrate secrets.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1195.001/npm/windows_workflow_sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.t1195.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains: '\.github\workflows\'
+        TargetFilename|endswith:
+            - '.yml'
+            - '.yaml'
+        Image|endswith:
+            - '\node.exe'
+            - '\bun.exe'
+            - '\deno.exe'
+            - '\python.exe'
+            - '\python3.exe'
+    filter_main_package_content:
+        # Workflow files that are part of an installed package
+        TargetFilename|contains:
+            - '\.bun\install\cache\'
+            - '\node_modules\'
+            - '\site-packages\'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Project generators and scaffolding tools
+level: medium

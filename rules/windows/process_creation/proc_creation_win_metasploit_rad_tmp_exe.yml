@@ -1,0 +1,23 @@
+title: Executable Started From Metasploit Style Temp Directory
+id: 9054c34e-695f-429e-86a8-af8f536da48d
+status: experimental
+description: |
+    Detects the start of an executable from a directory with the name pattern rad<5 hex characters>.tmp in the Windows temp directory.
+    This pattern is created by Metasploit payloads that are dropped by VBScript stagers (e.g. exploit/windows/local/persistence or psexec with VBS command stager).
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/meterpreter/windows_temp_processes/logExcessiveWindowsTemp.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.t1059.005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|re: '(?i)\\Temp\\rad[0-9A-F]{5}\.tmp\\[^\\]+\.exe$'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

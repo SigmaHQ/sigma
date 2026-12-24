@@ -1,0 +1,36 @@
+title: Remote Session And Process Enumeration Via Query.EXE
+id: fb1fc80d-3990-4961-9504-d0fcca92f45d
+related:
+    - id: 502b42de-4306-40b4-9596-6f590c81f073 # Local Accounts Discovery
+      type: similar
+status: experimental
+description: Detects the usage of query.exe and the related tools quser, qwinsta and qprocess against a remote server to enumerate sessions, users and processes.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1033/query_remote_usage/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1033/query_remote_usage/query_remote_usage.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.discovery
+    - attack.t1033
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\qprocess.exe'
+              - '\query.exe'
+              - '\quser.exe'
+              - '\qwinsta.exe'
+        - OriginalFileName:
+              - 'qprocess.exe'
+              - 'query.exe'
+              - 'quser.exe'
+              - 'qwinsta.exe'
+    selection_cli:
+        CommandLine|contains|windash: '/server:'
+    condition: all of selection_*
+falsepositives:
+    - Administrative activity
+level: low

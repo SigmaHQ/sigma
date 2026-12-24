@@ -1,0 +1,42 @@
+title: PAM Configuration Modified Via Command Line
+id: dd62e1ae-16cb-4362-ba5f-e60b5392ba6f
+related:
+    - id: 08ed5dc1-98a3-41e3-97f5-f4c410c78feb # PAM Authentication Bypass Rule Added Via Command Line
+      type: similar
+status: experimental
+description: |
+    Detects modifications of PAM configuration files under /etc/pam.d using stream editors or shell redirection.
+    Attackers modify the PAM configuration to weaken the authentication or to log credentials.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1556.003/T1556.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_sed:
+        Image|endswith:
+            - '/sed'
+            - '/perl'
+        CommandLine|contains|all:
+            - ' -i'
+            - '/etc/pam.d/'
+    selection_shell:
+        Image|endswith:
+            - '/bash'
+            - '/dash'
+            - '/sh'
+            - '/zsh'
+            - '/ksh'
+            - '/fish'
+        CommandLine|re: '>>?\s*/etc/pam\.d/'
+    condition: 1 of selection_*
+falsepositives:
+    - Configuration management tools changing PAM settings
+level: medium

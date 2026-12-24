@@ -1,0 +1,40 @@
+title: AutoIt Script Execution
+id: 3061fce3-6c1d-4941-a695-18ed165a638c
+status: experimental
+description: |
+    Detects the execution of the AutoIt interpreter with a script file as argument.
+    AutoIt scripts are used by many malware loaders to execute and to hide malicious code.
+    This rule is meant for hunting in environments in which AutoIt is not used for automation.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059/T1059.md
+    - https://www.autoitscript.com/autoit3/docs/intro/running.htm
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/autoit/cisco_evm_windows_autoit3_execution.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/autoit/windbg_autoit.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.execution
+    - attack.t1059.010
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\AutoIt.exe'
+              - '\AutoIt3.exe'
+              - '\AutoIt3_x64.exe'
+        - OriginalFileName:
+              - 'AutoIt.exe'
+              - 'AutoIt2.exe'
+              - 'AutoIt3.exe'
+              - 'AutoIt3_x64.exe'
+    selection_cli:
+        CommandLine|contains:
+            - '.a3x'
+            - '.au3'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate automation scripts
+level: low

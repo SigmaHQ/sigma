@@ -1,0 +1,28 @@
+title: EFI System Partition Mounted Via Mountvol
+id: 8c2edffc-ba59-4275-94e8-464954701dba
+status: experimental
+description: |
+    Detects the use of mountvol with the option that mounts the EFI system partition.
+    Bootkits like BlackLotus mount the partition to install their files.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204.002/snapattack/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.stealth
+    - attack.t1542.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\mountvol.exe'
+        - OriginalFileName: 'MOUNTVOL.EXE'
+    selection_cli:
+        - CommandLine|contains|windash: ' /s '
+        - CommandLine|endswith|windash: ' /s'
+    condition: all of selection_*
+falsepositives:
+    - Firmware and bootloader maintenance by administrators
+level: high

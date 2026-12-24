@@ -1,0 +1,26 @@
+title: Internet Explorer Started With Disabled Add-Ons
+id: 38260161-87e1-4063-a431-8d252e9e67e4
+status: experimental
+description: |
+    Detects the start of Internet Explorer with the parameter "-extoff", which disables all add-ons including security related browser helper objects.
+    This is used by malware that drives a hidden Internet Explorer instance.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1176.001/disable_extension/iexplore-extoff.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\iexplore.exe'
+        - OriginalFileName: 'IEXPLORE.EXE'
+    selection_cli:
+        CommandLine|contains: '-extoff'
+    condition: all of selection_*
+falsepositives:
+    - Troubleshooting by users or the help desk
+level: medium

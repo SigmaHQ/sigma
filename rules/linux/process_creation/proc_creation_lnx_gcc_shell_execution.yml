@@ -8,8 +8,11 @@ references:
     - https://gtfobins.github.io/gtfobins/c89/#shell
     - https://gtfobins.github.io/gtfobins/c99/#shell
     - https://github.com/elastic/detection-rules/blob/0aacc5e19292f764a002ea2093b2a076db35b589/rules/_deprecated/execution_shell_evasion_linux_binary.toml
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/c89/sysmon_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548/c99/sysmon_linux.log
 author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)
 date: 2024-09-02
+modified: 2026-12-23
 tags:
     - attack.discovery
     - attack.t1083
@@ -18,10 +21,14 @@ logsource:
     product: linux
 detection:
     selection_img:
-        Image|endswith:
-            - '/c89'
-            - '/c99'
-            - '/gcc'
+        - Image|endswith:
+              - '/c89'
+              - '/c99'
+              - '/gcc'
+        - Image|contains: # Versioned binaries, e.g. /usr/bin/x86_64-linux-gnu-gcc-12
+              - '-gcc-'
+              - '/gcc-'
+    selection_wrapper:
         CommandLine|contains: '-wrapper'
     selection_cli:
         CommandLine|contains:

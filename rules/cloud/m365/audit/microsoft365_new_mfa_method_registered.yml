@@ -1,0 +1,33 @@
+title: Microsoft 365 MFA Method Registered Or Changed For User
+id: 68ebf05f-c4e3-4b3f-9ad2-1bbbfed98d48
+related:
+    - id: 4d78a000-ab52-4564-88a5-7ab5242b20c7 # Change to Authentication Method
+      type: similar
+status: experimental
+description: |
+    Detects a change of the strong authentication methods of a user.
+    An attacker who took over an account registers an own MFA method to keep access.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.005/o365_register_new_mfa_method/o365_register_new_mfa_method.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.005
+    - attack.t1556.006
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Update user.'
+        ModifiedProperties|contains: 'StrongAuthenticationMethod'
+    condition: selection
+falsepositives:
+    - Users enrolling or changing their MFA method
+level: low

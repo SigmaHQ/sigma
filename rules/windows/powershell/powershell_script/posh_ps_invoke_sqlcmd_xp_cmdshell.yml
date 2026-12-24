@@ -1,0 +1,30 @@
+title: Potential SQL Server Command Execution Via Invoke-Sqlcmd
+id: 769fdbda-662f-432b-80b0-f5f0cfaf90b1
+status: experimental
+description: |
+    Detects PowerShell scripts that use "Invoke-Sqlcmd" together with the stored procedures "xp_cmdshell" or "sp_execute_external_script".
+    Adversaries enable and call these procedures to execute operating system commands or external scripts in the context of the SQL Server service account.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.003/atomic_red_team/invokesqlcmd_powershell.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.t1059.001
+    - attack.t1505.001
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains: 'Invoke-Sqlcmd '
+    selection_susp:
+        ScriptBlockText|contains:
+            - 'sp_execute_external_script'
+            - 'xp_cmdshell'
+    condition: all of selection_*
+falsepositives:
+    - Database administration scripts
+level: medium

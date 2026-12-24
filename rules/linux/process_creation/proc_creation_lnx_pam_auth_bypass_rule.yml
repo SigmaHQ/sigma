@@ -1,0 +1,40 @@
+title: PAM Authentication Bypass Rule Added Via Command Line
+id: 08ed5dc1-98a3-41e3-97f5-f4c410c78feb
+related:
+    - id: dd62e1ae-16cb-4362-ba5f-e60b5392ba6f # PAM Configuration Modified Via Command Line
+      type: derived
+status: experimental
+description: |
+    Detects command lines of stream editors and shells that contain a PAM rule that lets every user authenticate without valid credentials, such as 'auth sufficient pam_succeed_if.so uid >= 0' or 'auth sufficient pam_permit.so'.
+    Attackers insert such rules into the PAM configuration as authentication backdoor.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1556.003/T1556.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-23
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/bash'
+            - '/dash'
+            - '/fish'
+            - '/ksh'
+            - '/perl'
+            - '/sed'
+            - '/sh'
+            - '/zsh'
+    selection_rule:
+        CommandLine|re:
+            - 'pam_succeed_if\.so\s+uid\s*>=\s*0'
+            - 'sufficient\s+pam_permit\.so'
+    condition: all of selection_*
+falsepositives:
+    - Unlikely
+level: high

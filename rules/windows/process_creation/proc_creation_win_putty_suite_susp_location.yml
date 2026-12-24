@@ -1,0 +1,52 @@
+title: PuTTY Suite Tool Executed From Suspicious Location
+id: 3b5f4ffb-c19c-483b-a846-3175cae38cb3
+related:
+    - id: cb8c5562-6c53-4a78-a23f-61ce8ff1cbfb # PUA - Non-Interactive File Transfer Via PSCP.EXE
+      type: similar
+    - id: 6de5740f-c1a0-40e7-bd0f-30722051cb77 # File Transfer Via SSH Client Tools
+      type: similar
+    - id: c75309a3-59f8-4a8d-9c2c-4c927ad50555 # Tunneling Tool Execution
+      type: similar
+status: experimental
+description: |
+    Detects the execution of PuTTY, Plink and the PuTTY file transfer tools from a temporary or public directory.
+    Attackers bring these tools to tunnel traffic and to move laterally via SSH.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.004/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.lateral-movement
+    - attack.t1021.004
+    - attack.t1572
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\kitty.exe'
+              - '\plink.exe'
+              - '\pscp.exe'
+              - '\psftp.exe'
+              - '\putty.exe'
+        - OriginalFileName:
+              - 'Plink'
+              - 'PSCP'
+              - 'PSFTP'
+              - 'PuTTY'
+    selection_path:
+        Image|contains:
+            - ':\Perflogs\'
+            - ':\ProgramData\'
+            - ':\Temp\'
+            - ':\Users\Public\'
+            - ':\Windows\Temp\'
+            - '\AppData\Local\Temp\'
+    filter_optional_chocolatey:
+        Image|contains: ':\ProgramData\chocolatey\'
+    condition: all of selection_* and not 1 of filter_optional_*
+falsepositives:
+    - Portable use of PuTTY by administrators
+level: medium

@@ -1,0 +1,51 @@
+title: BitLocker Startup Policy Tampering Via Registry
+id: 908395d3-cc0e-41d0-9935-580c3b51635a
+related:
+    - id: 0e0255bf-2548-47b8-9582-c0955c9283f5 # Suspicious Reg Add BitLocker
+      type: similar
+status: experimental
+description: |
+    Detects registry modifications of the BitLocker policies that allow the encryption of a system without a TPM or change the startup authentication to a PIN or startup key.
+    The ShrinkLocker ransomware sets these policies with "reg.exe" before it encrypts the drives of a system with BitLocker and a key that only the attacker knows.
+references:
+    - https://securelist.com/ransomware-abuses-bitlocker/112643/
+    - https://www.splunk.com/en_us/blog/security/shrinklocker-malware-abusing-bitlocker-to-lock-your-data.html
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/bitlocker_registry_setting/fve-reg.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.impact
+    - attack.persistence
+    - attack.t1112
+    - attack.t1486
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|contains: '\Policies\Microsoft\FVE\'
+    selection_value_one:
+        TargetObject|endswith:
+            - '\EnableBDEWithNoTPM'
+            - '\EnableNonTPM'
+            - '\UseAdvancedStartup'
+        Details: 'DWORD (0x00000001)'
+    selection_value_two:
+        TargetObject|endswith:
+            - '\UsePartialEncryptionKey'
+            - '\UsePIN'
+            - '\UseTPM'
+            - '\UseTPMKey'
+            - '\UseTPMKeyPIN'
+            - '\UseTPMPIN'
+        Details: 'DWORD (0x00000002)'
+    filter_main_group_policy:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    condition: selection_key and 1 of selection_value_* and not 1 of filter_main_*
+falsepositives:
+    - BitLocker policies that are deployed by management software or by local administrators
+level: medium

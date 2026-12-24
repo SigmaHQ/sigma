@@ -1,0 +1,32 @@
+title: MSYS2 Runtime DLL Loaded From Uncommon Location
+id: 4d088362-0231-41df-9b58-b0df29b1be08
+status: experimental
+description: |
+    Detects the load of the MSYS2 runtime library "msys-2.0.dll" from a path other than the "usr\bin" directory of an MSYS2 or Git for Windows installation.
+    The library contains a memory section that is readable, writable and executable by default. The "Mockingjay" process injection technique abuses this section in a copy of the DLL to execute code without the allocation of memory or the change of memory permissions.
+references:
+    - https://www.bleepingcomputer.com/news/security/new-mockingjay-process-injection-technique-evades-edr-detection/
+    - https://github.com/caueb/Mockingjay
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1055/T1055.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: '\msys-2.0.dll'
+    filter_main_default_location:
+        ImageLoaded|endswith: '\usr\bin\msys-2.0.dll'
+    filter_optional_bundled:
+        ImageLoaded|contains:
+            - ':\Program Files\'
+            - ':\Program Files (x86)\'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Portable software that bundles the MSYS2 runtime in its own directory
+level: medium

@@ -1,0 +1,29 @@
+title: HackTool - PVEFindADUser Execution
+id: ef662e04-0c0f-40da-83f6-2909345e467b
+status: experimental
+description: Detects the execution of PVEFindADUser, a tool that finds the hosts on which domain users are logged on.
+references:
+    - https://github.com/chrisdee/Tools/tree/7199b54162ef692e5370f56f8a3739f55a52dc44/AD/ADFindUsersLoggedOn
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1033/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.discovery
+    - attack.t1033
+    - attack.t1087.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        - Image|endswith: '\PVEFindADUser.exe'
+        - CommandLine|contains|all:
+              - ' -current'
+              - ' -noping'
+        - CommandLine|contains|all:
+              - ' -current'
+              - ' -target '
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

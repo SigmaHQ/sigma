@@ -1,0 +1,33 @@
+title: Mock Trusted Windows Directory In Command Line
+id: 7751cae1-4877-46a2-b47d-6eadf5b3cd1c
+related:
+    - id: 4ac47ed3-44c2-4b1f-9d51-bf46e8914126 # TrustedPath UAC Bypass Pattern
+      type: similar
+    - id: d4d4bdd4-85a0-4e53-a4a1-4f4a133f7f54 # File Created In Mock Trusted Windows Directory
+      type: similar
+status: experimental
+description: |
+    Detects command lines that reference a path in a directory named like the Windows directory with a trailing space ("C:\Windows \System32").
+    This is used to bypass UAC and, in the MSC EvilTwin technique (CVE-2025-26633), to make mmc.exe load a manipulated console file.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218/eviltwin/windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1036.005
+    - attack.t1218.014
+    - attack.t1548.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        CommandLine|contains:
+            - ':\Windows \System32'
+            - ':\Windows \SysWOW64'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

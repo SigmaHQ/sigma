@@ -1,0 +1,43 @@
+title: Service Principal Name With Invisible Unicode Character
+id: eda4c55a-9703-4ccc-89fb-9d24c6dd8451
+related:
+    - id: fa4344f5-073c-4cd9-88f0-1bb9f56123ff # Service Principal Name Of Computer Modified By User Account
+      type: similar
+status: experimental
+description: |
+    Detects the modification of a service principal name that contains a zero width or other invisible Unicode character.
+    Such names collide visually with existing service principal names and are used to break or hijack Kerberos authentication to the service.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.010/kerberloss/windows-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.t1558
+    - attack.t1689
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "DS Access > Audit Directory Service Changes" must be configured for Success and a SACL that audits the change must be set on the directory objects'
+detection:
+    selection:
+        EventID: 5136
+        AttributeLDAPDisplayName: 'servicePrincipalName'
+        AttributeValue|contains:
+            - "\u00AD" # soft hyphen
+            - "\u200B" # zero width space
+            - "\u200C" # zero width non-joiner
+            - "\u200D" # zero width joiner
+            - "\u200E" # left-to-right mark
+            - "\u200F" # right-to-left mark
+            - "\u2060" # word joiner
+            - "\u2061" # function application
+            - "\u2062" # invisible times
+            - "\u2063" # invisible separator
+            - "\u2064" # invisible plus
+            - "\uFEFF" # zero width no-break space
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

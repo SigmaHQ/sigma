@@ -1,0 +1,27 @@
+title: Systemd Service Enumeration Via Systemctl
+id: 413d0434-a934-4585-9c6c-d0767c1cd9c6
+status: experimental
+description: Detects the enumeration of systemd services via systemctl restricted to the unit type service, e.g. 'systemctl --type=service', 'systemctl list-units --type=service' or 'systemctl list-unit-files --type=service'.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1569.003/T1569.003.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1007/T1007.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.discovery
+    - attack.t1007
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: '/systemctl'
+        CommandLine|contains:
+            - '--type service'
+            - '--type=service'
+            - '-t service'
+    condition: selection
+falsepositives:
+    - Administrators and monitoring agents
+level: low

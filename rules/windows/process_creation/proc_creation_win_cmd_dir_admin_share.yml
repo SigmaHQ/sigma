@@ -1,0 +1,27 @@
+title: Administrative Share Listing Via Dir Command
+id: fba24ddd-17bc-4ac2-b112-1a6b38853d98
+status: experimental
+description: |
+    Detects the usage of the "dir" command of the Windows command interpreter in order to list the content of an administrative share such as "C$", "ADMIN$" or "IPC$" on a host that is addressed by a UNC path.
+    Adversaries use this to verify their access to remote systems and to discover files before lateral movement or collection.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1135/T1135.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1135
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\cmd.exe'
+        - OriginalFileName: 'Cmd.Exe'
+    selection_cli:
+        # dir \\server\c$, dir /s "\\server\admin$\temp"
+        CommandLine|re|i: '\bdir\s[^&|]*\\\\[^\\\s"]+\\(?:[a-z]|admin|ipc)\$'
+    condition: all of selection_*
+falsepositives:
+    - Administrators that access administrative shares from the command line
+level: low

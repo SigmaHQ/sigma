@@ -1,0 +1,31 @@
+title: DNS Query By .NET Framework Compiler
+id: a4df2ab4-6022-4e93-8219-443841cb752c
+status: experimental
+description: |
+    Detects DNS queries by the command line compilers and the assembler of the .NET Framework (vbc.exe, csc.exe, jsc.exe, ilasm.exe).
+    The compilers have no network functionality of their own, a DNS query indicates that the process is used as process injection target, e.g. by AgentTesla, Remcos or other malware loaders.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1071.004/vbc_dnsquery/vbc_dns_query.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055
+    - attack.t1071
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\csc.exe'
+            - '\ilasm.exe'
+            - '\jsc.exe'
+            - '\vbc.exe'
+    condition: selection
+falsepositives:
+    - Compilation of source files or references that are located on a network share
+    - Certificate revocation checks of the .NET runtime
+level: medium

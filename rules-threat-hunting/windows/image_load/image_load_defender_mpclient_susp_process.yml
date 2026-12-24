@@ -1,0 +1,39 @@
+title: Defender MpClient.DLL Loaded By Process In Suspicious Location
+id: e7427a74-dce3-4eb3-afac-ed7365d4666b
+related:
+    - id: 418dc89a-9808-4b87-b1d7-e5ae0cb6effc # Potential Mpclient.DLL Sideloading
+      type: similar
+status: experimental
+description: |
+    Detects the load of the Microsoft Defender client interface library MpClient.dll by a process located in a temporary or user writable directory.
+    The library offers the management interface of Defender and is used by tools that tamper with or exploit the antimalware service.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/ShieldBreak/mpclient_dll_loaded.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.privilege-escalation
+    - attack.t1068
+    - attack.t1685
+    - detection.threat-hunting
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: '\MpClient.dll'
+        Image|contains:
+            - ':\Temp\'
+            - '\AppData\'
+            - ':\Users\Public\'
+            - '\Downloads\'
+            - '\Desktop\'
+            - ':\Windows\Temp\'
+            - ':\Perflogs\'
+    filter_main_mpsigstub:
+        Image|endswith: '\MpSigStub.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Software installers and updaters that run from temporary folders and request a scan of downloaded files (e.g. Ninite, Dropbox Update, Inno Setup based installers)
+level: low

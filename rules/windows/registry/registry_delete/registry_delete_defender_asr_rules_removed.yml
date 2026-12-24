@@ -1,0 +1,37 @@
+title: Microsoft Defender ASR Rules Removed From Registry
+id: 6ea3cde8-52d6-4d89-8569-b36222923765
+status: experimental
+description: |
+    Detects the deletion of Microsoft Defender Attack Surface Reduction (ASR) rules from the registry.
+    The rules are stored below the key "ASR\Rules" when they are set by Group Policy and in the value "ASRRules" when they are set by Intune.
+    An attacker with administrative rights can delete them to turn the protection off without touching the Defender service.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+    - https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: registry_delete
+    product: windows
+detection:
+    selection_event:
+        EventType:
+            - 'DeleteValue'
+            - 'DeleteKey'
+    selection_target:
+        - TargetObject|contains: '\Windows Defender\Windows Defender Exploit Guard\ASR\Rules'
+        - TargetObject|endswith: '\Windows Defender\Policy Manager\ASRRules'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    filter_main_defender:
+        Image|contains: ':\ProgramData\Microsoft\Windows Defender\Platform\'
+        Image|endswith: '\MsMpEng.exe'
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrators that remove ASR rules by hand while they troubleshoot a blocked application
+level: high

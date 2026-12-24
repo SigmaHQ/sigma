@@ -1,0 +1,30 @@
+title: Downloaded Internet Shortcut Pointing To File URL
+id: f8ee77a1-a829-496e-b680-81e099ee1df9
+status: experimental
+description: |
+    Detects downloaded internet shortcut files (.url) whose target uses the file scheme, based on the content of the shortcut that is logged for small text files.
+    Such shortcuts point to payloads on remote shares or inside of archives and were used to bypass SmartScreen warnings (e.g. CVE-2023-36025, CVE-2024-21412) and to leak NTLM hashes.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.execution
+    - attack.t1187
+    - attack.t1204.002
+    - attack.t1553.005
+logsource:
+    category: create_stream_hash
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith: '.url'
+        Contents|contains|all:
+            - '[InternetShortcut]'
+            - 'URL=file:'
+    condition: selection
+falsepositives:
+    - Internal shortcuts to file shares distributed via web applications
+level: medium

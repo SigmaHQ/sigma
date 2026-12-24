@@ -1,0 +1,50 @@
+title: AWS Security Monitoring Resource Deleted
+id: c614c6cf-ca6a-4bc7-8807-0e3fb4708dd7
+related:
+    - id: d2656e78-c069-4571-8220-9e0ab5913f19 # AWS GuardDuty Detector Deleted Or Updated
+      type: similar
+status: experimental
+description: Detects attempts to delete resources of security services, namely GuardDuty IP sets, threat intelligence sets and publishing destinations, WAF rules and web ACLs, CloudWatch alarms, log groups and log streams.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/aws_delete_security_services/amazon_security_lake.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/aws_delete_security_services/asl_ocsf_cloudtrail.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/aws_delete_security_services/aws_cloudtrail_events.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/delete_cloudwatch_log_group/amazon_security_lake.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/delete_cloudwatch_log_group/asl_ocsf_cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+    - attack.t1685.002
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_guardduty:
+        eventSource: 'guardduty.amazonaws.com'
+        eventName:
+            - 'DeleteIPSet'
+            - 'DeletePublishingDestination'
+            - 'DeleteThreatIntelSet'
+    selection_waf:
+        eventSource|startswith: 'waf'
+        eventName:
+            - 'DeleteRule'
+            - 'DeleteWebACL'
+            - 'DeleteRuleGroup'
+            - 'DeleteIPSet'
+            - 'DeleteRateBasedRule'
+    selection_logs:
+        eventSource: 'logs.amazonaws.com'
+        eventName:
+            - 'DeleteLogGroup'
+            - 'DeleteLogStream'
+    selection_cloudwatch:
+        eventSource: 'monitoring.amazonaws.com'
+        eventName: 'DeleteAlarms'
+    condition: 1 of selection_*
+falsepositives:
+    - Administrative cleanup, teardown of test environments by infrastructure as code tools
+    - Automated deletion of expired CloudWatch log streams
+level: medium

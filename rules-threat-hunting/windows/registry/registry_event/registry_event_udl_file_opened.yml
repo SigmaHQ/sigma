@@ -1,0 +1,30 @@
+title: Universal Data Link File Type First Used By User
+id: 5ebabe75-1736-4288-8ae7-81d83313f09b
+related:
+    - id: 0ea52357-cd59-4340-9981-c46c7e900428 # Potentially Suspicious Rundll32.EXE Execution of UDL File
+      type: similar
+status: experimental
+description: |
+    Detects that the Windows shell creates the file association keys of the extension ".udl" in the hive of a user, which happens when the user handles a Microsoft Data Link file for the first time.
+    UDL files are abused in phishing campaigns to capture credentials or to coerce authentication to attacker controlled database servers.
+    Later UDL files of the same user cause no further event. Use this rule to hunt for users that received and opened such a file.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1566/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.initial-access
+    - attack.t1187
+    - attack.t1566
+    - detection.threat-hunting
+logsource:
+    category: registry_event
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Explorer\FileExts\.udl\'
+    condition: selection
+falsepositives:
+    - Database administrators and developers that use data link files
+level: low

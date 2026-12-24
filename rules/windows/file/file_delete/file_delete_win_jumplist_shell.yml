@@ -1,0 +1,33 @@
+title: Jump List Files Deleted By Command Line Tool
+id: eb47a544-cb30-43b5-aed1-a1e56cd2d204
+status: experimental
+description: |
+    Detects the deletion of jump list files (AutomaticDestinations, CustomDestinations) by a command line interpreter or script host.
+    Jump lists record recently used files and RDP connections, attackers delete them to remove traces of their activity.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1070.004/automatic_file_deleted/automatic_file_deleted.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.stealth
+    - attack.t1070.004
+logsource:
+    category: file_delete
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains:
+            - '\Recent\AutomaticDestinations\'
+            - '\Recent\CustomDestinations\'
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\rundll32.exe'
+    condition: selection
+falsepositives:
+    - Privacy cleanup scripts
+level: medium

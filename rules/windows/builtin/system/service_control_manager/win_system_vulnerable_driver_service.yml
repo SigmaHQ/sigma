@@ -1,0 +1,57 @@
+title: Service Installed For Known Vulnerable Driver
+id: dd1ea349-f07a-4e73-9247-93490dd409a2
+related:
+    - id: 91c49341-e2ef-40c0-ac45-49ec5c3fe26c # RTCore Suspicious Service Installation
+      type: similar
+    - id: 72cd00d6-490c-4650-86ff-1d11f491daa1 # Vulnerable Driver Load By Name
+      type: similar
+status: experimental
+description: Detects the installation of a kernel mode driver service for a driver file name that is well known for its abuse in bring your own vulnerable driver attacks.
+references:
+    - https://www.loldrivers.io/
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-security.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1014/windows-system.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1068
+    - attack.t1543.003
+    - attack.t1685
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        Provider_Name: 'Service Control Manager'
+        EventID: 7045
+        ServiceType: 'kernel mode driver'
+        # Note: No leading path separator where the name is distinctive, in order to cover "\", "/" and relative paths
+        ImagePath|endswith:
+            - 'AsrDrv104.sys'
+            - 'aswArPot.sys'
+            - 'capcom.sys'
+            - 'dbutil_2_3.sys'
+            - '\ene.sys'
+            - '\gdrv.sys'
+            - 'iqvw64e.sys'
+            - 'kprocesshacker.sys'
+            - 'mhyprot2.sys'
+            - 'procexp152.sys'
+            - 'RTCore32.sys'
+            - 'RTCore64.sys'
+            - 'TfSysMon.sys'
+            - 'truesight.sys'
+            - 'viragt64.sys'
+            - 'WinRing0x64.sys'
+            - '\zam64.sys'
+            - 'zamguard64.sys'
+    filter_optional_avast:
+        ServiceName: 'aswArPot'
+        ImagePath|endswith: '\system32\drivers\aswArPot.sys'
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+    - Legitimate installation of the product the driver belongs to, for example Process Explorer for procexp152.sys or hardware monitoring tools for WinRing0x64.sys
+level: medium

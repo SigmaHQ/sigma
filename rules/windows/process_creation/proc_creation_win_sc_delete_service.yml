@@ -1,0 +1,27 @@
+title: Service Deleted Via Sc.EXE
+id: 8097553f-2a7f-4a3a-a030-e0d35c4765eb
+related:
+    - id: ce72ef99-22f1-43d4-8695-419dcb5d9330 # Suspicious Windows Service Tampering
+      type: similar
+status: experimental
+description: Detects the deletion of a service with sc.exe.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/azorult/cisco_evm_windows_service_stop_by_deletion.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.t1489
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\sc.exe'
+        - OriginalFileName: 'sc.exe'
+    selection_cli:
+        CommandLine|contains: ' delete '
+    condition: all of selection_*
+falsepositives:
+    - Software uninstallation
+level: low

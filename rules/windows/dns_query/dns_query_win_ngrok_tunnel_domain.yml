@@ -1,0 +1,36 @@
+title: DNS Query To Ngrok Tunnel Domain
+id: e4dac589-8cb7-4258-9168-80f3f362b1ee
+related:
+    - id: 18249279-932f-45e2-b37a-8925f2597670 # Process Initiated Network Connection To Ngrok Domain
+      type: similar
+status: experimental
+description: |
+    Detects DNS queries for ngrok tunnel endpoints.
+    Attackers use ngrok tunnels to expose command and control servers and to tunnel traffic to internal services.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1102/njrat_ngrok_connection/ngrok.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.t1090
+    - attack.t1102
+    - attack.t1572
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        QueryName|endswith:
+            - '.tcp.ngrok.io'
+            - '.tcp.eu.ngrok.io'
+            - '.tcp.ap.ngrok.io'
+            - '.tcp.au.ngrok.io'
+            - '.tcp.in.ngrok.io'
+            - '.tcp.jp.ngrok.io'
+            - '.tcp.sa.ngrok.io'
+            - '.tcp.us.ngrok.io'
+    condition: selection
+falsepositives:
+    - Legitimate usage of ngrok by developers
+level: medium

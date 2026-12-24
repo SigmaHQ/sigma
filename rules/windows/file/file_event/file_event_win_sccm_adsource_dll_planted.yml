@@ -1,0 +1,35 @@
+title: SCCM Adsource DLL Created In Configuration Manager Binary Directory
+id: b8bc727d-7d9e-432b-a622-f5d698435bd4
+status: experimental
+description: |
+    Detects the creation of a file named adsource.dll in the binary directory of Microsoft Configuration Manager.
+    The DLL is loaded by the Active Directory discovery component of the SMS Executive service without integrity verification, replacing it leads to code execution as SYSTEM on the site server.
+    This was the last step of the exploit chain that was published together with CVE-2026-47301.
+references:
+    - https://xmcyber.com/blog/potential-for-remote-code-execution-in-microsoft-sccm-via-newly-discovered-exploit-chain/
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1574.002/sccm_adsource_dll/sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1574.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains: '\Microsoft Configuration Manager\bin\'
+        TargetFilename|endswith: '\adsource.dll'
+    filter_main_setup:
+        Image|endswith:
+            - '\msiexec.exe'
+            - '\setup.exe'
+            - '\setupwpf.exe'
+            - '\TiWorker.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Configuration Manager updates
+level: high

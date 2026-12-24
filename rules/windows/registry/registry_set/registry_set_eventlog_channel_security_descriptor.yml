@@ -1,0 +1,50 @@
+title: Event Log Channel Security Descriptor Modified
+id: d8ba4495-7c86-4e44-be93-29a446525465
+related:
+    - id: ba226dcf-d390-4642-b9af-b534872f1156 # Windows Event Log Access Tampering Via Registry
+      type: similar
+    - id: 7d9263bd-dc47-4a58-bc92-5474abab390c # Change Winevt Channel Access Permission Via Registry
+      type: similar
+status: experimental
+description: |
+    Detects modifications of the access control of event log channels via the values ChannelAccess and CustomSD.
+    A changed descriptor can prevent the reading of or writing to the log.
+    Writes of ChannelAccess by "wevtutil.exe" are excluded, because the installation of event manifests causes the same events.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.002/eventlog_sddl_tampering/cisco_evm_windows_new_custom_security_descriptor_set_on_eventlog_channel.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_channel:
+        TargetObject|contains: '\Microsoft\Windows\CurrentVersion\WINEVT\Channels\'
+        TargetObject|endswith: '\ChannelAccess'
+    selection_classic:
+        TargetObject|contains: '\Services\EventLog\'
+        TargetObject|endswith: '\CustomSD'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\servicing\TrustedInstaller.exe'
+            - 'C:\Windows\System32\msiexec.exe'
+            - 'C:\Windows\System32\poqexec.exe'
+            - 'C:\Windows\System32\services.exe'
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\SysWOW64\msiexec.exe'
+    filter_main_tiworker:
+        Image|startswith: 'C:\Windows\WinSxS\'
+        Image|endswith: '\TiWorker.exe'
+    filter_main_wevtutil_manifest:
+        # Installation of event manifests (wevtutil im) by setup programs and updates
+        Image:
+            - 'C:\Windows\System32\wevtutil.exe'
+            - 'C:\Windows\SysWOW64\wevtutil.exe'
+        TargetObject|contains: '\Microsoft\Windows\CurrentVersion\WINEVT\Channels\'
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Installation of event manifests by software installers
+level: medium

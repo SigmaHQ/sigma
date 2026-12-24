@@ -1,0 +1,47 @@
+title: Security Monitoring Service Stopped
+id: 6ca7ed8d-f187-4e41-9093-f4d5730ec762
+related:
+    - id: 14aedebb-d5d2-447c-89de-c7e38ef855bb # Security Monitoring Service Stopped, Restarted Or Disabled Via Systemctl
+      type: similar
+    - id: 53059bc0-1472-438b-956a-7508a94a91f0 # Disable System Firewall
+      type: similar
+status: experimental
+description: Detects SERVICE_STOP records of systemd for the units of security monitoring tools.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1489/linux_auditd_auditd_service_stop/linux_auditd_auditd_service_stop.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1489/linux_auditd_osquerd_service_stop/linux_auditd_osquerd_service_stop.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1489/linux_auditd_sysmon_service_stop/linux_auditd_sysmon_service_stop.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.impact
+    - attack.t1489
+    - attack.t1685
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: 'SERVICE_STOP'
+        unit:
+            - 'auditd'
+            - 'sysmon'
+            - 'osqueryd'
+            - 'falco'
+            - 'wazuh-agent'
+            - 'ossec'
+            - 'auditbeat'
+            - 'filebeat'
+            - 'falcon-sensor'
+            - 'mdatp'
+            - 'SplunkForwarder'
+            - 'rsyslog'
+            - 'syslog-ng'
+            - 'apparmor'
+            - 'clamav-daemon'
+    condition: selection
+falsepositives:
+    - System shutdown
+    - Updates of the tools
+level: medium

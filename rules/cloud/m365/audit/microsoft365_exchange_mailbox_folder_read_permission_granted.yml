@@ -1,0 +1,48 @@
+title: Microsoft 365 Mailbox Folder Read Permission Granted
+id: 99fa2a91-b5b9-440a-b725-9c36866fb1ee
+related:
+    - id: 829a4f96-e92e-4f91-b076-f3f0c790cf45 # Microsoft 365 Mailbox Folder Shared With Everyone Or Anonymous
+      type: similar
+status: experimental
+description: |
+    Detects the assignment of a permission that includes read access on a mailbox folder other than the calendar to another principal.
+    Attackers grant themselves or everyone read access to the inbox of a compromised user to keep access to the mail.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.002/o365_mailbox_folder_read_granted/o365_mailbox_folder_read_granted.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.002
+    - attack.t1114.002
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'Parameters' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Value' field inside is recommended to avoid greedy search"
+detection:
+    selection_cmdlet:
+        Workload: 'Exchange'
+        Operation:
+            - 'Add-MailboxFolderPermission'
+            - 'Set-MailboxFolderPermission'
+        Parameters|re: '"AccessRights"\s*,\s*"Value"\s*:\s*"([^"]*,\s*)?(Author|Editor|NonEditingAuthor|Owner|PublishingAuthor|PublishingEditor|ReadItems|Reviewer)[",]'
+    selection_audit:
+        Workload: 'Exchange'
+        Operation:
+            - 'AddFolderPermissions'
+            - 'ModifyFolderPermissions'
+        Item.ParentFolder.MemberRights|contains: 'ReadAny'
+    filter_main_calendar_cmdlet:
+        Parameters|contains: 'Calendar'
+    filter_main_calendar_audit:
+        Item.ParentFolder.Path|contains: 'Calendar'
+    filter_main_everyone:
+        Item.ParentFolder.MemberUpn:
+            - 'Anonymous'
+            - 'Everyone'
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Users delegating their inbox or other mail folders to assistants or colleagues
+level: medium

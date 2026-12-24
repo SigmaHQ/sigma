@@ -1,0 +1,33 @@
+title: Linux Kernel Oops
+id: 2eece12b-1aa8-4cd0-87b1-b8aec95b194c
+status: experimental
+description: |
+    Detects kernel oops messages.
+    A kernel oops is caused by a kernel bug, defective hardware or by a failed or successful exploitation of a kernel vulnerability.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/nfs2root/kern.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.privilege-escalation
+    - attack.t1068
+    - attack.t1499.004
+logsource:
+    product: linux
+    service: syslog
+detection:
+    keywords:
+        - 'Internal error: Oops'
+        - 'Unable to handle kernel paging request'
+        - 'Unable to handle kernel NULL pointer dereference'
+        - 'general protection fault'
+        - 'BUG: unable to handle'
+        - 'BUG: kernel NULL pointer dereference'
+    filter_main_userland:
+        # Crash of a user space process, e.g. "traps: prog[1234] general protection fault ip:..."
+        - 'general protection fault ip:'
+    condition: keywords and not 1 of filter_main_*
+falsepositives:
+    - Kernel bugs and defective hardware
+level: medium

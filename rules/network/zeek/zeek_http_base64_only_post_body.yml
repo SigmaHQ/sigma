@@ -1,0 +1,28 @@
+title: HTTP POST Body That Consists Only Of Base64
+id: 3c706299-ee23-42d8-b1e4-af6f1a58d5da
+status: experimental
+description: |
+    Detects a POST request whose body is a single Base64 string without form field names.
+    Implants and web shells send encrypted commands and results in this form.
+    The rule needs Zeek HTTP logs that include the POST body.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1071.001/zeek_http_encoded_post/http.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php2shell/zeek_large_post_body.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.t1071.001
+    - attack.t1132.001
+logsource:
+    product: zeek
+    service: http
+    definition: 'Requirements: The Zeek HTTP log has to be extended with the POST body in the field post_body, which is not part of the default log'
+detection:
+    selection:
+        method: 'POST'
+        post_body|re: '^[A-Za-z0-9+/]{64,}={0,2}$'
+    condition: selection
+falsepositives:
+    - APIs that accept Base64 encoded binary data
+level: medium

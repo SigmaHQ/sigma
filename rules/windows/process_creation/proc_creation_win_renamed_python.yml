@@ -1,0 +1,38 @@
+title: Renamed Python Interpreter Execution
+id: 6c2fc44d-de4a-4d0b-8a92-12f02e72bb7a
+related:
+    - id: 36480ae1-a1cb-4eaa-a0d6-29801d7e9142 # Potential Defense Evasion Via Binary Rename
+      type: similar
+status: experimental
+description: |
+    Detects the execution of a renamed Python interpreter based on the original file name.
+    Attackers rename interpreters to evade detections based on process names.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.003/renamed_python_binary/renamed_python_binary.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1036.003
+    - attack.t1059.006
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        OriginalFileName:
+            - 'py.exe'
+            - 'python.exe'
+            - 'pythonw.exe'
+            - 'pyw.exe'
+    filter_main_name:
+        # Note: The regular expression covers versioned names such as "python3.exe", "python3.12.exe" or "pythonw3.12.exe"
+        - Image|endswith:
+              - '\py.exe'
+              - '\pyw.exe'
+        - Image|re: '(?i)\\pythonw?[0-9.]*\.exe$'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Software that bundles a renamed Python interpreter
+level: medium

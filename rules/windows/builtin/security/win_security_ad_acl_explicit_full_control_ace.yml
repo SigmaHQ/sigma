@@ -1,0 +1,35 @@
+title: AD Object ACL Written With Explicit Full Control For Non-Default Principal
+id: 96149bde-1c2a-4038-986a-131a286a3c6f
+related:
+    - id: ac404d38-8a8a-4aef-a1be-caaaf39d18b3 # AdminSDHolder Security Descriptor Modified
+      type: similar
+status: experimental
+description: |
+    Detects that the security descriptor of a directory object is written with an explicit, not inherited access control entry that grants full control to a principal that is not one of the well known groups.
+    Attackers add such entries to users, groups and other objects to persist or to prepare a takeover of the object.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1222.001/dacl_abuse/user_dacl_mod_windows-security-xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546/adminsdholder_modified/windows-security.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+    - attack.t1222.001
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "DS Access > Audit Directory Service Changes" must be configured for Success and a SACL that audits the change must be set on the directory objects'
+detection:
+    selection:
+        EventID: 5136
+        AttributeLDAPDisplayName: 'nTSecurityDescriptor'
+        OperationType: '%%14674'
+        AttributeValue|re: '\(A;(?:CI)?;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;(?:S-1-5-21-[\d-]+-\d{4,}|[^;()\\]+\\[^;()]+)\)'
+    condition: selection
+falsepositives:
+    - Intended delegation of full control by administrators
+    - Other changes of the security descriptor of objects that already have such an entry, because the event contains the complete new security descriptor
+level: medium

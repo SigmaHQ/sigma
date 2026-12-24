@@ -1,0 +1,25 @@
+title: File Attributes Set To Hidden Or System Via PowerShell
+id: b09d2648-16ef-45af-a35c-b4a134143f70
+status: experimental
+description: |
+    Detects PowerShell code that sets the attribute "Hidden" or "System" of a file or folder through the property "Attributes".
+    Files with these attributes are not shown by the Explorer and by the "dir" command in their default settings.
+    Attackers use them to hide their files from the user.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1564.001/T1564.001.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.stealth
+    - attack.t1564.001
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|re|i: '\.Attributes\s*(?:\+?=|-bor)[^;\r\n]{0,80}(?:["'',]\s*|::)(?:Hidden|System)(?:[^.\w]|$)'
+    condition: selection
+falsepositives:
+    - Administrative scripts that hide files or folders on purpose
+level: low
