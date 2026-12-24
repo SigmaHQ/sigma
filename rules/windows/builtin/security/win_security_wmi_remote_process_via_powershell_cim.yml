@@ -1,0 +1,51 @@
+title: Remote WMI Process Creation Via PowerShell CIM Cmdlets
+id: 3e10ff57-91f7-45e5-a508-ae0acad7f03a
+status: experimental
+description: |
+    Detects PowerShell invoking the Win32_Process WMI class against a remote computer
+    through the CIM/WMI cmdlets (Invoke-CimMethod, Invoke-WmiMethod) to create a process
+    on another host. This is the WMI lateral movement path that does not run wmic.exe,
+    so the existing wmic /node rules never see it; the only local evidence is the
+    PowerShell command line captured in EventID 4688.
+references:
+    - https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/invoke-cimmethod
+    - https://www.ired.team/offensive-security/lateral-movement/t1047-wmi-for-lateral-movement
+author: wonzt
+date: 2026-12-10
+tags:
+    - attack.execution
+    - attack.lateral-movement
+    - attack.t1047
+    - attack.t1059.001
+logsource:
+    product: windows
+    service: security
+    definition: |
+        Requires "Audit Process Creation" success auditing plus the "Include command
+        line in process creation events" policy (ProcessCreationIncludeCmdLine_Enabled),
+        otherwise EventID 4688 carries no CommandLine and the rule cannot fire.
+detection:
+    selection_img:
+        NewProcessName|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_cmdlet:
+        CommandLine|contains:
+            - 'Invoke-CimMethod'
+            - 'Invoke-WmiMethod'
+    selection_class:
+        CommandLine|contains: 'Win32_Process'
+    selection_remote:
+        CommandLine|contains:
+            - '-ComputerName'
+            - '-CimSession'
+    filter_main_local:
+        CommandLine|contains:
+            - '-ComputerName localhost'
+            - '-ComputerName 127.0.0.1'
+            - '-ComputerName .'
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrative automation that manages processes on remote servers
+    - Monitoring or configuration-management agents built on CIM sessions
+level: medium
