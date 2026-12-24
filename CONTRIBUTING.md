@@ -44,7 +44,7 @@ git checkout -b your-feature-branch
    sigma check --fail-on-error --fail-on-issues --validation-config tests/sigma_cli_conf.yml rules/ rules-emerging-threats/ rules-threat-hunting/ rules-compliance/
    ```
 
-   3.5. **Baseline FP check** *(optional, Windows rules only)* - downloads clean Windows EVTX baseline logs and runs your rules against them to surface false positives. Requires `jq`, `wget`, and `tar`:
+   3.5. **Baseline FP check** *(optional, Windows rules only)* - downloads clean Windows EVTX baseline logs and runs your rules against them to surface false positives. Detection and correlation rules are evaluated with [rsigma](https://github.com/timescale/rsigma), which is downloaded by the script. Requires `jq`, `wget`, `tar`, and `python3` with `PyYAML`:
 
    ```bash
    bash tests/check-baseline-local.sh
