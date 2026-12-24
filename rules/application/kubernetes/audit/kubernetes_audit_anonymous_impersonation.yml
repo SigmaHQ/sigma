@@ -1,0 +1,35 @@
+title: Kubernetes Anonymous User Impersonation
+id: 8f3a6c1e-2b7d-4c5a-9e10-6a4f2d8b7c31
+status: experimental
+description: |
+    Detects an anonymous API caller impersonating another user or group
+    (audit event impersonatedUser present while user.username is system:anonymous).
+    In a healthy cluster the anonymous user has no impersonation rights, so this
+    pattern indicates a misconfigured binding (system:unauthenticated or
+    system:authenticated bound to impersonate) and is a common way to turn
+    anonymous access into cluster-admin.
+references:
+    - https://kubernetes.io/docs/reference/access-authn-authz/authentication/#anonymous-requests
+    - https://kubernetes.io/docs/reference/access-authn-authz/authentication/#user-impersonation
+    - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Cluster%20Admin%20Binding/
+author: Heart
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1078
+logsource:
+    category: application
+    product: kubernetes
+    service: audit
+detection:
+    selection_anonymous:
+        user.username: 'system:anonymous'
+    selection_impersonation:
+        impersonatedUser.username|exists: true
+    condition: selection_anonymous and selection_impersonation
+falsepositives:
+    - An intentionally public cluster exposing impersonation (should not exist)
+level: high

@@ -1,0 +1,57 @@
+title: Kubernetes Anonymous User Privileged Write
+id: 5c9d2e7a-41b8-4d6f-8a3e-7b1c9f0d2e64
+status: experimental
+description: |
+    Detects write operations on sensitive cluster resources performed by the
+    anonymous user. Anonymous callers are unauthenticated; any successful
+    create, patch, update or delete on pods, RBAC or secrets implies a binding
+    of system:unauthenticated (or system:authenticated) to a write role.
+references:
+    - https://kubernetes.io/docs/reference/access-authn-authz/authentication/#anonymous-requests
+    - https://kubernetes.io/docs/reference/access-authn-authz/rbac/#default-roles-and-role-bindings
+    - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Exposed%20Sensitive%20Interfaces/
+author: Heart
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1098
+    - attack.t1078
+logsource:
+    category: application
+    product: kubernetes
+    service: audit
+detection:
+    selection_anonymous:
+        user.username: 'system:anonymous'
+    selection_verb:
+        verb:
+            - 'create'
+            - 'patch'
+            - 'update'
+            - 'delete'
+            - 'deletecollection'
+    selection_resource:
+        objectRef.resource:
+            - 'pods'
+            - 'deployments'
+            - 'daemonsets'
+            - 'statefulsets'
+            - 'secrets'
+            - 'configmaps'
+            - 'roles'
+            - 'rolebindings'
+            - 'clusterroles'
+            - 'clusterrolebindings'
+    filter_readonly_events:
+        verb: 'create'
+        objectRef.resource: 'events'
+    selection_success:
+        responseStatus.code|gte: 200
+        responseStatus.code|lt: 400
+    condition: selection_anonymous and selection_verb and selection_resource and not filter_readonly_events and selection_success
+falsepositives:
+    - Health-probe or monitoring endpoints that legitimately use unauthenticated access (they should not write)
+level: high
