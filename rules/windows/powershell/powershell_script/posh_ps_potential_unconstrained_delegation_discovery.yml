@@ -11,7 +11,7 @@ references:
     - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1018/windows_powerview_constrained_delegation_discovery/windows-xml.log
 author: frack113
 date: 2025-03-05
-modified: 2026-12-23
+modified: 2026-12-24
 tags:
     - attack.reconnaissance
     - attack.discovery
@@ -46,7 +46,10 @@ detection:
             - 'msDS-AllowedToDelegateTo'
             - 'TrustedForDelegation'
             - 'TrustedToAuthForDelegation'
-    condition: selection or all of selection_cmdlet_*
+    filter_main_powerview_source:
+        # Script blocks containing the PowerView source code itself (the help texts contain these command lines as examples)
+        ScriptBlockText|contains: '.EXAMPLE'
+    condition: selection or (all of selection_cmdlet_* and not 1 of filter_main_*)
 falsepositives:
     - Legitimate use of the library for administrative activity
 level: medium
