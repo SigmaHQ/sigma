@@ -1,0 +1,40 @@
+title: Linux VMware ESXi Version Check Through a Shell (Akira-Style Host Discovery)
+id: a8cc4f25-519d-455c-96a5-23883e64e169
+status: experimental
+description: |
+  Detects the VMware ESXi version check 'vmware -v' (or -vl) on a Linux host. The Akira
+  Linux locker ran it from VISI's sandbox as 'sh -c vmware -v 2>/dev/null' to learn
+  whether it was on ESXi before encrypting. Two branches:
+  (1) a shell (sh, dash, bash, busybox) whose command line runs 'vmware -v';
+  (2) any binary whose image ends in /vmware started with -v or -vl.
+  'vmware' must be a whole word, so open-vm-tools commands such as 'vmware-toolbox-cmd -v'
+  and 'vmware-checkvm' do not match. Not covered: lockers that read /etc/vmware-release,
+  call esxcli or uname, or skip the shell and the binary name. Tune by excluding
+  inventory agents that probe for ESXi on purpose.
+references:
+  - https://visiutrgv.org/research/sandbox/
+author: Damian Villarreal (VISI)
+date: 2026-12-24
+tags:
+  - attack.discovery
+  - attack.t1082
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_shell_image:
+    Image|endswith:
+      - '/sh'
+      - '/dash'
+      - '/bash'
+      - '/busybox'
+  selection_shell_cmd:
+    CommandLine|re: '(^|[\s/;&|])vmware -vl?(\s|;|$)'
+  selection_vmware_bin:
+    Image|endswith: '/vmware'
+    CommandLine|re: '\s-vl?(\s|$)'
+  condition: (selection_shell_image and selection_shell_cmd) or selection_vmware_bin
+falsepositives:
+  - Inventory or backup agents that probe a host for ESXi with 'vmware -v' through a shell
+  - Analysts running the command by hand while triaging an ESXi locker
+level: medium
