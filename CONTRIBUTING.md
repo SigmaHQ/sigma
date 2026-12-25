@@ -6,7 +6,7 @@ The following guidelines will help you understand how to contribute effectively.
 
 ## 📝 Reporting False Positives Or Proposing New Detection Rule Ideas 🔎
 
-If you find a false positive or would like to propose a new detection rule idea but do not have the time to create one, please create a new issue on the [GitHub repository](https://github.com/SigmaHQ/sigma/issues/new/choose) by selecting one of the available templates.
+If you find a false positive or would like to propose a new detection rule idea but do not have the time to create one, please create a new issue on the [GitHub repository](https://github.com/SigmaHQ/sigma/issues/new/choose) by selecting one of the available templates. The templates for issues and pull requests are stored in the [`.github` directory](https://github.com/SigmaHQ/sigma/tree/master/.github); if you do not use the web interface (for example the GitHub CLI or the API), please follow them as well.
 
 ## 🛠️ Submitting Pull Requests (PRs)
 
@@ -20,31 +20,37 @@ git checkout -b your-feature-branch
 
 3. Make your changes, and test them:
 
-   3.1. **`test_logsource.py`** - validates that all rules reference valid log sources and field names:
+   3.1. **`yamllint`** - checks all rule files for YAML syntax and formatting issues:
+
+   ```bash
+   yamllint rules/ rules-emerging-threats/ rules-threat-hunting/ rules-compliance/
+   ```
+
+   3.2. **`test_logsource.py`** - validates that all rules reference valid log sources and field names:
 
    ```bash
    python tests/test_logsource.py
    ```
 
-   3.2. **`test_rules.py`** - checks rules for structural issues, noncompliance, and common mistakes:
+   3.3. **`test_rules.py`** - checks rules for structural issues, noncompliance, and common mistakes:
 
    ```bash
    python tests/test_rules.py
    ```
 
-   3.3. **Sigma CLI validation** - runs schema and validation checks using Sigma CLI. Run this if you have the [sigma-cli](https://github.com/SigmaHQ/sigma-cli) and [pySigma-validators-sigmahq](https://github.com/SigmaHQ/pySigma-validators) Python packages installed:
+   3.4. **Sigma CLI validation** - runs schema and validation checks using Sigma CLI. Run this if you have the [sigma-cli](https://github.com/SigmaHQ/sigma-cli) and [pySigma-validators-sigmahq](https://github.com/SigmaHQ/pySigma-validators-sigmahq) Python packages installed:
 
    ```bash
    sigma check --fail-on-error --fail-on-issues --validation-config tests/sigma_cli_conf.yml rules/ rules-emerging-threats/ rules-threat-hunting/ rules-compliance/
    ```
 
-   3.4. **Baseline FP check** *(optional, Windows rules only)* - downloads clean Windows EVTX baseline logs and runs your rules against them to surface false positives. Requires `jq`, `wget`, and `tar`:
+   3.5. **Baseline FP check** *(optional, Windows rules only)* - downloads clean Windows EVTX baseline logs and runs your rules against them to surface false positives. Requires `jq`, `wget`, and `tar`:
 
    ```bash
    bash tests/check-baseline-local.sh
    ```
 
-   3.5. **Regression tests** *(optional, only if you added regression test files to your rule)* - rules with regression test can include a `regression_tests_path` field pointing to EVTX-based test data. To validate the file structure and mappings without any extra tooling:
+   3.6. **Regression tests** *(optional, only if you added regression test files to your rule)* - rules with regression test can include a `regression_tests_path` field pointing to EVTX-based test data. To validate the file structure and mappings without any extra tooling:
 
    ```bash
    python tests/regression_tests_runner.py \
