@@ -1,13 +1,17 @@
 title: Bypass UAC Using Event Viewer
 id: 674202d0-b22a-4af4-ae5f-2eda1f3da1af
+related:
+    - id: 7c81fec3-1c1d-43b0-996a-46753041b1b6
+      type: obsolete
 status: test
-description: Bypasses User Account Control using Event Viewer and a relevant Windows Registry modification
+description: |
+    Detects registry modifications to the mscfile shell open command key, which can be abused to bypass UAC by hijacking the Event Viewer (eventvwr.exe) registry lookup.
 references:
     - https://enigma0x3.net/2016/08/15/fileless-uac-bypass-using-eventvwr-exe-and-registry-hijacking/
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1548.002/T1548.002.md#atomic-test-1---bypass-uac-using-event-viewer-cmd
 author: frack113
 date: 2022-01-05
-modified: 2023-08-17
+modified: 2026-12-02
 tags:
     - attack.privilege-escalation
     - attack.persistence
@@ -17,10 +21,12 @@ logsource:
     product: windows
 detection:
     selection:
-        TargetObject|endswith: '_Classes\mscfile\shell\open\command\(Default)'
-    filter:
-        Details|startswith: '%SystemRoot%\system32\mmc.exe "%1" %'
-    condition: selection and not filter
+        TargetObject|endswith: '\mscfile\shell\open\command\(Default)'
+    filter_main_default:
+        Details|startswith:
+            - '%SystemRoot%\system32\mmc.exe "%1" %'
+            - '%%SystemRoot%%\system32\mmc.exe "%%1" %%'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Unknown
 level: high
