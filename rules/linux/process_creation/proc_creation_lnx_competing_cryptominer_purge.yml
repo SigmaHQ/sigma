@@ -1,0 +1,95 @@
+title: Competing Cryptominer Purge on Linux
+id: 73c90bb8-da66-42b3-9959-519cc21e17f1
+status: experimental
+description: |
+    Detects a process kill aimed at a rival cryptominer by name, the clean-up step that
+    Linux cryptojacking droppers run before starting their own XMRig. The Langflow
+    CVE-2026-33017 campaign ran dozens of separate "sh -c pkill ..." commands against names
+    such as kdevtmpfsi, kinsing, kthreaddi, dbused, xmrig, moneroocean, supportxmr, nanopool
+    and c3pool, and stopped c3pool_miner.service. The rule fires on pkill, killall or kill
+    (or a sh, bash, dash or BusyBox shell command line that runs one of them, the shell's
+    own kill included) whose command line names a known rival miner, and on systemctl
+    stopping, disabling, masking or killing a c3pool unit. pkill is also matched when it is
+    reported under the pgrep binary it links to on Debian, and pkill, kill or killall when
+    they run as BusyBox applets. The bare words "miner" and "monero" are left out on purpose
+    because they appear in ordinary process names (for example a Monero wallet);
+    "moneroocean" stays in.
+references:
+    - https://www.trendmicro.com/en_us/research/26/f/from-langflow-to-monero-inside-cve-2026-33017-cryptominer.html
+    - https://www.group-ib.com/blog/xmrig-covert-linux-pam-abuse/
+    - https://github.com/SigmaHQ/sigma/blob/7e5653f48a85fd2e12f79f2ead7451776e49dce0/rules-threat-hunting/linux/process_creation/proc_creation_lnx_susp_process_termination_via_kill.yml
+author: Damian Villarreal (VISI)
+date: 2026-12-15
+modified: 2026-12-24
+tags:
+    - attack.impact
+    - attack.t1496.001
+    - attack.t1489
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection_killer_img:
+        Image|endswith:
+            - '/pkill'
+            - '/killall'
+            - '/kill'
+    # On Debian 13 /usr/bin/pkill is a symlink to pgrep, and Sysmon for Linux reports the
+    # resolved image (/usr/bin/pgrep) with argv[0] "pkill" in the command line. BusyBox
+    # applets (Alpine containers) likewise report Image /bin/busybox.
+    selection_killer_alias_img:
+        Image|endswith:
+            - '/pgrep'
+            - '/busybox'
+    selection_killer_alias_cmd:
+        CommandLine|re: '^(\S*/)?(busybox\s+)?(pkill|killall|kill)\s'
+    selection_killer_shell_img:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/busybox'  # its sh runs kill itself, so no other process would show it
+    # The command has to stand where a shell runs one (after -c, ; & | ( { or a backtick, or
+    # after sudo, xargs, then, do...), so "echo pkill xmrig" does not match.
+    selection_killer_shell_cmd:
+        CommandLine|re: '(^(\S*busybox\s+)?\S+(\s+-[a-z]*o\s+[a-z]+|\s+-\S+)*\s+-[a-z]*c|[;&|(\x60{]|[\s;&|(\x60{\x22\x27](sudo|then|do|else|nohup|exec|command|!|xargs(\s+-[IEdLnPs]\s+[^\s-]\S*|\s+-\S+)*))(\s+-\S+)*\s*[\x22\x27]?\s*(/\S*/)?(pkill|killall|kill)([\s;&|)<>\x60\x22\x27]|$)'
+    selection_rival:
+        CommandLine|contains:
+            - 'kdevtmpfsi'
+            - 'kingsin'
+            - 'kinsin'  # also matches kinsing
+            - 'kthreaddi'
+            - 'dbused'
+            - 'pdefenderd'
+            - 'updatecheckerd'
+            - 'phpguard'
+            - 'xmrig'
+            - 'xmr-stak'
+            - 'minerd'
+            - 'c3pool'
+            - 'supportxmr'
+            - 'nanopool'
+            - 'moneroocean'
+            - 'stratum'
+            # named in the same Trend Micro report: WatchDog, Outlaw, and a pool name
+            - 'meminitsrv'
+            - 'hezb'
+            - 'bashirc'
+            - 'crypto-pool'
+    selection_svc_img:
+        Image|endswith: '/systemctl'
+    selection_svc_unit:
+        CommandLine|contains: 'c3pool'
+    selection_svc_action:
+        CommandLine|contains:
+            - ' stop '
+            - ' disable '
+            - ' mask '
+            - ' kill '
+    condition: ((selection_killer_img or all of selection_killer_alias_* or (selection_killer_shell_img and selection_killer_shell_cmd)) and selection_rival) or all of selection_svc_*
+falsepositives:
+    - Incident response or clean-up scripts that remove miners (real miner activity, but authorized); allow-list them by script path or parent process
+    - An administrator stopping a miner that was installed on purpose (hobby mining rigs, research hosts running XMRig or cpuminer/minerd)
+    - Cloud security agents and hardening scripts that kill known cryptojacking names such as kdevtmpfsi or kinsing; allow-list them by parent process or path
+    - A shell line that signals another process and also names a listed miner or pool, for example one that reloads a service with kill -HUP and then greps a log for xmrig
+level: high
