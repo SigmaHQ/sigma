@@ -20,7 +20,8 @@ detection:
     selection_img:
         Image|endswith: '/ssh'
     selection_forward:
-        - CommandLine|re: '\s-[1246AaCfGgKkMNnqsTtVvXxYy]*[RD]\s?(\[?[\w.:*-]+\]?:)?\d+(\s|:|$)'
+        # Only ssh's own options are parsed, before or after the host, so that "ssh host chown -R 1000:1000 /srv" does not match
+        - CommandLine|re: '^\S*ssh(\s+-[1246AaCfGgKkMNnqsTtVvXxYy]*([BbcDEeFIiJLlmOoPpQRSWw]\s*("[^"]*"|''[^'']*''|\S+))?)*(\s+[^\s-]\S*(\s+-[1246AaCfGgKkMNnqsTtVvXxYy]*([BbcDEeFIiJLlmOoPpQRSWw]\s*("[^"]*"|''[^'']*''|\S+))?)*)?\s+-[1246AaCfGgKkMNnqsTtVvXxYy]*[RD]\s*(\[?[\w.:*-]+\]?:)?\d+(\s|:|$)'
         - CommandLine|contains:
               - 'RemoteForward'
               - 'DynamicForward'

@@ -5,7 +5,7 @@ related:
       type: similar
 status: experimental
 description: |
-    Detects kernel hardening settings being set to 0 with "sysctl" or by writing to "/proc/sys/kernel": ASLR ("randomize_va_space"), the Yama ptrace scope, kernel pointer and dmesg restrictions, and unprivileged BPF.
+    Detects kernel hardening settings being set to 0 with "sysctl" or by writing to "/proc/sys/kernel" with a shell redirect or "tee": ASLR ("randomize_va_space"), the Yama ptrace scope, kernel pointer and dmesg restrictions, and unprivileged BPF.
     Attackers turn these off before running memory exploits, injecting into other processes with ptrace or reading kernel addresses.
     Production systems rarely change these values at runtime.
 references:
@@ -36,7 +36,7 @@ detection:
             - 'kernel.unprivileged_bpf_disabled=0'
             - 'kernel/unprivileged_bpf_disabled=0'
     selection_procfs:
-        CommandLine|re: '0\s*>\s*/proc/sys/kernel/(randomize_va_space|yama/ptrace_scope|kptr_restrict|dmesg_restrict|unprivileged_bpf_disabled)'
+        CommandLine|re: '(^|[\s"''])0["'']?\s*(>|\|\s*(sudo\s+(-\S+\s+)*)?(\S*/)?tee\s+(-\S+\s+)*)\s*["'']?/proc/sys/kernel/(randomize_va_space|yama/ptrace_scope|kptr_restrict|dmesg_restrict|unprivileged_bpf_disabled)'
     condition: all of selection_sysctl_* or selection_procfs
 falsepositives:
     - Exploit development, debugging or benchmarking hosts where these settings are relaxed on purpose
