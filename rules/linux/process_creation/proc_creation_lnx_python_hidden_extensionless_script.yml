@@ -1,0 +1,47 @@
+title: Python Running an Extensionless Hidden Script From a Home Directory
+id: ec94ad7b-95b3-473a-b098-135bb73e50c9
+status: experimental
+description: |
+    Detects a Python interpreter started with a single hidden, extensionless script
+    in a home directory as its only argument, for example "python3 /home/<user>/.npl",
+    "python3 /home/<user>/.sysinfo" or "python3 /home/<user>/.n2/pay". This is how the
+    BeaverTail loader starts the InvisibleFerret Python backdoor in the DPRK "Contagious
+    Interview" campaign, which targets developers and students with fake job-interview
+    coding tasks and npm packages: the loader saves the next stage as a hidden file in
+    the home directory (.npl in Unit 42's reporting, .sysinfo in eSentire's)
+    and its modules in a hidden folder (.n2/pay, .n2/bow, and .n2/mlip in eSentire's).
+    On Linux and macOS it runs them with the system python3. On Windows it downloads a
+    bundled interpreter to %USERPROFILE%\.pyp\python.exe; a Linux build that does the same
+    would match by the interpreter's name, but that has not been reported.
+    The rule matches the interpreter (python, python2, python3 or python3.N, in any
+    folder), then a command line made of the interpreter, optional flags that still run the
+    script after them (such as -u, -Xutf8 or -W ignore) and one script path of the form
+    /home/<user>/.<name> or /root/.<name>, or one level deeper inside such a hidden
+    folder, with no dot in the name (no extension).
+    "-m" and "-c" runs do not match, attached or not (-mhttp.server, -cpass). Tools that pip,
+    pyenv or an IDE server install sit two folders deep (~/.local/bin/<tool>) and do not match.
+references:
+    - https://esentire.com/blog/bored-beavertail-invisibleferret-yacht-club-a-lazarus-lure-pt-2
+    - https://any.run/cybersecurity-blog/invisibleferret-malware-analysis/
+    - https://unit42.paloaltonetworks.com/north-korean-threat-actors-lure-tech-job-seekers-as-fake-recruiters/
+    - https://blog.talosintelligence.com/beavertail-and-ottercookie/
+author: Damian Villarreal (VISI)
+date: 2026-12-15
+modified: 2026-12-24
+tags:
+    - attack.execution
+    - attack.t1059.006
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection_image:
+        Image|re: '/python[23]?(\.[0-9]+)?$'
+    selection_hidden_script:
+        CommandLine|re: '^\S+\s+((-[bBdEiIOPqRsStuvx]+|-[bBdEiIOPqRsStuvx]*[WX]\s*[^\s/-]\S*)\s+)*\x22?(/home/[^/\s]+|/root)/\.[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)?\x22?\s*$'
+    condition: all of selection_*
+falsepositives:
+    - Dotfile or bootstrap managers that run an extensionless hidden script with Python (allow-list them by path)
+    - A user running a startup file such as ~/.pythonrc directly with Python
+    - Personal scripts with a Python shebang kept one level deep in a hidden folder and run directly, such as ~/.bin/<tool>, ~/.cache/<tool>, ~/.scripts/<tool> or a global git hook ~/.githooks/pre-commit (the kernel starts python3 with the script path as its only argument)
+level: medium
