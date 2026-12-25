@@ -1,11 +1,14 @@
-title: PUA - PingCastle Execution From Potentially Suspicious Parent
+title: PUA - PingCastle Execution From Suspicious Parent
 id: b37998de-a70b-4f33-b219-ec36bf433dc0
 related:
     - id: b1cb4ab6-ac31-43f4-adf1-d9d08957419c
       type: derived
 status: test
 description: |
-    Detects the execution of PingCastle, a tool designed to quickly assess the Active Directory security level via a script located in a potentially suspicious or uncommon location.
+    Detects the execution of PingCastle, an Active Directory security assessment tool, spawned
+    by a script (e.g. PS1, VBS, BAT) located in a suspicious or uncommon path such as a temp
+    folder or user profile directory. Attackers frequently embed PingCastle invocations in
+    post-exploitation scripts to perform AD reconnaissance after gaining initial access.
 references:
     - https://github.com/vletoux/pingcastle
     - https://thedfirreport.com/2023/10/30/netsupport-intrusion-results-in-domain-compromise/
@@ -16,6 +19,7 @@ references:
     - https://github.com/EvotecIT/TheDashboard/blob/481a9ce8f82f2fd55fe65220ee6486bae6df0c9d/Examples/RunReports/PingCastle.ps1
 author: Nasreddine Bencherchali (Nextron Systems), X__Junior (Nextron Systems)
 date: 2024-01-11
+modified: 2026-12-19
 tags:
     - attack.reconnaissance
     - attack.t1595
@@ -23,7 +27,7 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection_parent_ext:
+    selection_susp_parent_ext:
         ParentCommandLine|contains:
             - '.bat'
             - '.chm'
@@ -37,7 +41,7 @@ detection:
             - '.vbe'
             - '.vbs'
             - '.wsf'
-    selection_parent_path_1:
+    selection_susp_path:
         ParentCommandLine|contains:
             - ':\Perflogs\'
             - ':\Temp\'
@@ -45,22 +49,18 @@ detection:
             - ':\Windows\Temp\'
             - '\AppData\Local\Temp'
             - '\AppData\Roaming\'
+            - '\Contacts\'
+            - '\Favorites\'
+            - '\Favourites\'
+            - '\Music\'
             - '\Temporary Internet'
-    selection_parent_path_2:
-        - ParentCommandLine|contains|all:
-              - ':\Users\'
-              - '\Favorites\'
-        - ParentCommandLine|contains|all:
-              - ':\Users\'
-              - '\Favourites\'
-        - ParentCommandLine|contains|all:
-              - ':\Users\'
-              - '\Contacts\'
-    selection_cli:
+            - '\Videos\'
+    selection_pingcastle:
         - Image|endswith: '\PingCastle.exe'
         - OriginalFileName: PingCastle.exe
         - Product: 'Ping Castle'
         - CommandLine|contains:
+              - '--no-enum-limit'
               - '--scanner aclcheck'
               - '--scanner antivirus'
               - '--scanner computerversion'
@@ -68,7 +68,6 @@ detection:
               - '--scanner laps_bitlocker'
               - '--scanner localadmin'
               - '--scanner nullsession'
-              - '--scanner nullsession-trust'
               - '--scanner oxidbindings'
               - '--scanner remote'
               - '--scanner share'
@@ -77,14 +76,13 @@ detection:
               - '--scanner spooler'
               - '--scanner startup'
               - '--scanner zerologon'
-        - CommandLine|contains: '--no-enum-limit'
         - CommandLine|contains|all:
               - '--healthcheck'
               - '--level Full'
         - CommandLine|contains|all:
               - '--healthcheck'
               - '--server '
-    condition: 1 of selection_parent_* and selection_parent_ext and selection_cli
+    condition: all of selection_*
 falsepositives:
     - Unknown
 level: high
