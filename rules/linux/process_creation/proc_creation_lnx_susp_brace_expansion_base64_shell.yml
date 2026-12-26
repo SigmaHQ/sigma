@@ -1,0 +1,35 @@
+title: Base64 Encoded Shell Command Execution Via Brace Expansion
+id: 50d41239-9017-4323-87e7-ff6a538425b2
+status: experimental
+description: |
+    Detects command lines that decode a Base64 encoded command and pipe it to a shell while all commands are written as Bash brace expansions without spaces, e.g. "bash -c {echo,BASE64}|{base64,-d}|{bash,-i}".
+    This notation is used by exploit payload generators to execute shell commands with pipes and redirections via APIs that split the command at spaces and do not invoke a shell, such as Runtime.exec() in Java.
+    It is therefore commonly observed in the exploitation of Java deserialization, expression language injection and similar code execution vulnerabilities.
+references:
+    - https://github.com/frohoff/ysoserial
+    - https://www.gnu.org/software/bash/manual/html_node/Brace-Expansion.html
+    - https://lists.apache.org/thread/cc0jck13nb9vvcmzxzwotr6n16mx28z9
+author: Thomas Patzke
+date: 2026-12-26
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.stealth
+    - attack.t1140
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_echo:
+        CommandLine|contains: '{echo,'
+    selection_decode:
+        CommandLine|contains:
+            - '{base64,-d}'
+            - '{base64,--decode}'
+            - '{base64,-di}'
+            - '{base32,-d}'
+            - '{base32,--decode}'
+    condition: all of selection_*
+falsepositives:
+    - Unlikely
+level: high
