@@ -1,0 +1,64 @@
+title: Suspicious Git Configuration Command Execution Keys - Windows
+id: 095c1c12-1b90-4fe6-b69b-793e4125d7e8
+status: experimental
+description: |
+    Detects execution of "git config" or inline "git -c" configuring keys that invoke arbitrary commands or hook directories
+    (such as core.fsmonitor, core.sshCommand, core.hooksPath, core.pager, or credential.helper), excluding common benign built-in values.
+    Adversaries and malicious repositories abuse these settings for code execution and persistence when git commands run.
+references:
+    - https://git-scm.com/docs/git-config
+author: h4sec
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.execution
+    - attack.t1546
+    - attack.t1059
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\git.exe'
+        - OriginalFileName: 'git.exe'
+    selection_mode:
+        CommandLine|contains:
+            - ' config '
+            - ' -c '
+    selection_keys:
+        CommandLine|contains:
+            - 'core.fsmonitor'
+            - 'core.sshCommand'
+            - 'core.hooksPath'
+            - 'core.pager'
+            - 'credential.helper'
+    filter_optional_fsmonitor_builtin:
+        CommandLine|contains:
+            - 'core.fsmonitor true'
+            - 'core.fsmonitor false'
+            - 'core.fsmonitor=true'
+            - 'core.fsmonitor=false'
+    filter_optional_credential_builtin:
+        CommandLine|contains:
+            - 'credential.helper manager'
+            - 'credential.helper=manager'
+            - 'credential.helper wincred'
+            - 'credential.helper=wincred'
+            - 'credential.helper cache'
+            - 'credential.helper=cache'
+            - 'credential.helper store'
+            - 'credential.helper=store'
+    filter_optional_pager_builtin:
+        CommandLine|contains:
+            - 'core.pager cat'
+            - 'core.pager=cat'
+            - 'core.pager less'
+            - 'core.pager=less'
+            - 'core.pager delta'
+            - 'core.pager=delta'
+    condition: all of selection_* and not 1 of filter_optional_*
+falsepositives:
+    - Developer workstations configuring custom SSH wrappers, pager utilities, or Git credential helpers
+    - CI/CD pipelines configuring repository-local hook directories such as Husky or pre-commit
+level: medium
