@@ -8,6 +8,7 @@ references:
     - https://www.crowdstrike.com/en-us/blog/4-ways-adversaries-hijack-dlls/
 author: Swachchhanda Shrawan Poudel (Nextron Systems)
 date: 2026-01-24
+modified: 2026-12-26
 tags:
     - attack.persistence
     - attack.privilege-escalation
@@ -29,7 +30,9 @@ detection:
         TargetObject|endswith: '\SOFTWARE\Microsoft\MSDTC\MTxOCI\OracleOciLibPath'
     filter_main_ocilibpath:
         # it is looking when oci.dll path is changed to something else like 'C:\Windows\Temp\'
-        Details|contains: '%SystemRoot%\System32\'
+        Details|contains:
+            - '%SystemRoot%\System32\'
+            - '%%SystemRoot%%\System32\'
     condition: (selection_ocilib and not filter_main_ocilib_file) or (selection_ocilibpath and not filter_main_ocilibpath)
 falsepositives:
     - Unlikely
