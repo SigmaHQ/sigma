@@ -1,16 +1,23 @@
 title: SQL Injection Strings In URI
 id: 5513deaf-f49a-46c2-a6c8-3f111b5cb453
 status: test
-description: Detects potential SQL injection attempts via GET requests in access logs.
+description: |
+    Detects potential SQL injection attempts via GET requests in access logs.
+    This includes UNION-based, error-based (such as the MySQL BIGINT overflow) and time-based blind techniques, file access and command execution functions, and common URL-encoding and comment variants.
 references:
     - https://www.acunetix.com/blog/articles/exploiting-sql-injection-example/
     - https://www.acunetix.com/blog/articles/using-logs-to-investigate-a-web-application-attack/
     - https://brightsec.com/blog/sql-injection-payloads/
     - https://web.archive.org/web/20251214222520/https://github.com/payloadbox/sql-injection-payload-list
     - https://book.hacktricks.xyz/pentesting-web/sql-injection/mysql-injection
-author: Saw Win Naung, Nasreddine Bencherchali (Nextron Systems), Thurein Oo (Yoma Bank)
+    - https://dev.mysql.com/doc/refman/8.4/en/out-of-range-and-overflow.html
+    - https://osandamalith.com/2015/07/08/bigint-overflow-error-based-sql-injection/
+    - https://portswigger.net/web-security/sql-injection/cheat-sheet
+    - https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/SQL%20Injection
+    - https://github.com/sqlmapproject/sqlmap/tree/master/data/xml/payloads
+author: Saw Win Naung, Nasreddine Bencherchali (Nextron Systems), Thurein Oo (Yoma Bank), Djordje Lukic (Binalyze)
 date: 2020-02-22
-modified: 2026-12-07
+modified: 2026-12-28
 tags:
     - attack.initial-access
     - attack.t1190
@@ -22,39 +29,122 @@ detection:
     keywords:
         - '@@version'
         - '%271%27%3D%271'
+        - 'and%20sleep('
+        - 'and+sleep('
+        - 'rlike%20sleep('
+        - 'and%20sleep%28'
+        - 'and+sleep%28'
+        - 'rlike%20sleep%28'
+        - '%21sleep%28'
+        - '%252B9223372036854775807'
+        - '%28sleep%28'
+        - '%2B9223372036854775807'
+        - '%29%2BCHAR%28'
+        - '%2Csleep%28'
+        - '%29%7C%7CCHR%28'
+        - '(sleep('
+        - ',sleep('
+        - '!sleep('
+        - ')||CHR('
+        - '/\*!'
+        - '8446744073709551610,'
+        - '8446744073709551610%2C'
+        - 'benchmark('
+        - 'benchmark%28'
         - '=select '
         - '=select('
         - '=select%20'
         - 'concat_ws('
         - 'CONCAT(0x'
+        - 'ctxsys.drithsx.sn'
+        - 'dbms_pipe.receive_message'
+        - 'exp(~('
+        - 'exp%28~%28'
+        - 'and%20extractvalue('
+        - 'and+extractvalue('
+        - 'and%20extractvalue%28'
+        - 'and+extractvalue%28'
         - 'from mysql.innodb_table_stats'
         - 'from%20mysql.innodb_table_stats'
         - 'group_concat('
+        - 'gtid_subset('
+        - 'gtid_subset%28'
+        - 'information_schema.columns'
         - 'information_schema.tables'
+        - "into dumpfile '"
+        - "into outfile '"
+        - "into%20dumpfile%20'"
+        - 'into%20dumpfile%20%27'
+        - "into%20outfile%20'"
+        - 'into%20outfile%20%27'
+        - "into+dumpfile+'"
+        - 'into+dumpfile+%27'
+        - "into+outfile+'"
+        - 'into+outfile+%27'
         - 'json_arrayagg('
+        - "load_file('"
+        - 'load_file(%27'
+        - 'load_file(0x'
+        - 'load_file%28%27'
+        - 'load_file%280x'
         - 'or 1=1#'
         - 'or%201=1#'
         - 'order by '
         - 'order%20by%20'
+        - 'pg_sleep('
+        - 'pg_sleep%28'
         - 'select \* '
         - 'select database()'
         - 'select version()'
+        - 'select (case when '
         - 'select%20\*%20'
         - 'select%20database()'
         - 'select%20version()'
+        - 'select%20(case%20when%20'
+        - 'select%20%28case%20when%20'
         - 'select%28sleep%2810%29'
         - 'SELECTCHAR('
+        - 'select+(case+when+'
+        - 'select+%28case+when+'
         - 'table_schema'
         - 'UNION ALL SELECT'
         - 'UNION SELECT'
         - 'UNION%20ALL%20SELECT'
         - 'UNION%20SELECT'
+        - 'UNION%2F%2A%2A%2FALL%2F%2A%2A%2FSELECT'
+        - 'UNION%2F%2A%2A%2FSELECT'
+        - 'UNION%09SELECT'
+        - 'UNION%0ASELECT'
+        - 'UNION%0D%0ASELECT'
+        - 'UNION%2520ALL%2520SELECT'
+        - 'UNION%2520SELECT'
+        - 'UNION+ALL+SELECT'
+        - 'UNION+SELECT+0x'
+        - 'UNION+SELECT+1'
+        - 'UNION+SELECT+NULL'
+        - 'UNION/\*\*/ALL/\*\*/SELECT'
+        - 'UNION/\*\*/SELECT'
+        - 'and%20updatexml('
+        - 'and+updatexml('
+        - 'and%20updatexml%28'
+        - 'and+updatexml%28'
+        - 'utl_inaddr.'
+        - "waitfor delay '"
+        - "waitfor%20delay%20'"
+        - 'waitfor%20delay%20%27'
+        - "waitfor+delay+'"
+        - 'waitfor+delay+%27'
+        - "xp_cmdshell%20'"
+        - 'xp_cmdshell%20%27'
+        - "xp_cmdshell+'"
+        - 'xp_cmdshell+%27'
+        - '.xp_dirtree'
         - "'1'='1"
     filter_main_status:
         sc-status: 404
     condition: selection and keywords and not 1 of filter_main_*
 falsepositives:
     - Java scripts and CSS Files
-    - User searches in search boxes of the respective website
+    - User searches in search boxes of the respective website, especially on sites with SQL or database documentation
     - Internal vulnerability scanners can cause some serious FPs when used, if you experience a lot of FPs due to this think of adding more filters such as "User Agent" strings and more response codes
 level: high
