@@ -221,9 +221,9 @@ def find_info_files(regression_data_paths: List[str]) -> List[str]:
     """Find all info.yml files under the regression_data tree(s)."""
     info_files = []
     for base in regression_data_paths:
-        if not os.path.exists(base):
-            print(f"Warning: regression_data path {base} does not exist")
-            continue
+        if not os.path.isdir(base):
+            print(f"Error: regression_data path {base} does not exist or is not a directory")
+            sys.exit(1)
         for root, _, files in os.walk(base):
             for file in files:
                 if file == "info.yml":
