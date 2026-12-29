@@ -5,6 +5,7 @@ description: |
     Detects the creation of native messaging host manifest files in browser-specific directories on macOS.
     Native messaging allows browser extensions to communicate with local binaries via stdin/stdout.
     Adversaries may abuse this mechanism to execute arbitrary commands and escape the browser sandbox.
+    No platform-specific in-the-wild example is publicly documented for macOS as of this writing.
 references:
     - https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
     - https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/developer-guide/native-messaging
@@ -21,8 +22,16 @@ logsource:
 detection:
     selection:
         TargetFilename|contains:
+            - '/Library/Google/Chrome/NativeMessagingHosts/'
             - '/Library/Application Support/Google/Chrome/NativeMessagingHosts/'
+            - '/Library/Google/ChromeForTesting/NativeMessagingHosts/'
+            - '/Library/Application Support/Google/ChromeForTesting/NativeMessagingHosts/'
+            - '/Library/Application Support/Chromium/NativeMessagingHosts/'
+            - '/Library/Microsoft/Edge/NativeMessagingHosts/'
             - '/Library/Application Support/Microsoft Edge/NativeMessagingHosts/'
+            - '/Library/Application Support/Microsoft Edge Beta/NativeMessagingHosts/'
+            - '/Library/Application Support/Microsoft Edge Dev/NativeMessagingHosts/'
+            - '/Library/Application Support/Microsoft Edge Canary/NativeMessagingHosts/'
             - '/Library/Application Support/Mozilla/NativeMessagingHosts/'
     condition: selection
 falsepositives:
