@@ -1,0 +1,80 @@
+title: Suspicious Child Process Of Perl Running As Web Server User
+id: 10baa361-429f-463c-ab8d-2a04b23d088b
+related:
+    - id: 818f7b24-0fba-4c49-a073-8b755573b9c7
+      type: similar
+status: experimental
+description: |
+    Detects a Perl process that runs under a web server account and spawns a shell with reconnaissance or download commands, or spawns such tools directly.
+    Perl web applications that run as CGI script or PSGI application execute in a Perl interpreter and not in the web server process itself.
+    Code execution vulnerabilities in such applications therefore show up as child processes of Perl, for example the exploitation of the Movable Type Data API code injection CVE-2026-139968.
+references:
+    - https://movabletype.org/news/2026/12/mt-933-released.html
+    - https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html
+    - https://corgea.com/research/movable-type-9-3-3-cve-2026-139968-unauthenticated-perl-code-injection-december-2026/
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-139968
+author: Thomas Patzke (AI assisted)
+date: 2026-12-29
+tags:
+    - attack.initial-access
+    - attack.persistence
+    - attack.t1190
+    - attack.t1505.003
+    - cve.2026-139968
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_parent:
+        ParentImage|endswith: '/perl'
+        User:
+            - 'apache'
+            - 'http'
+            - 'httpd'
+            - 'lighttpd'
+            - 'nginx'
+            - 'www'
+            - 'www-data'
+            - 'wwwrun'
+    selection_child_shell:
+        Image|endswith:
+            - '/ash'
+            - '/bash'
+            - '/busybox'
+            - '/csh'
+            - '/dash'
+            - '/ksh'
+            - '/sh'
+            - '/tcsh'
+            - '/zsh'
+        CommandLine|contains:
+            - '-c id'
+            - '-c "id'
+            - ';id'
+            - '/dev/tcp/'
+            - 'base64 '
+            - 'cat /etc/'
+            - 'crontab'
+            - 'curl '
+            - 'hostname'
+            - 'id;'
+            - 'ifconfig'
+            - 'python'
+            - 'uname'
+            - 'wget '
+            - 'whoami'
+    selection_child_tools:
+        - Image|endswith:
+              - '/curl'
+              - '/hostname'
+              - '/id'
+              - '/nc'
+              - '/ncat'
+              - '/uname'
+              - '/wget'
+              - '/whoami'
+        - Image|contains: '/python'
+    condition: selection_parent and 1 of selection_child_*
+falsepositives:
+    - Perl web applications that invoke these command line tools as part of their regular operation
+level: medium
