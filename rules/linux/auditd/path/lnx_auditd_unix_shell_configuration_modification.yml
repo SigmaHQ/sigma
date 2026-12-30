@@ -11,7 +11,7 @@ references:
     - https://web.archive.org/web/20260612172646/https://www.anomali.com/blog/pulling-linux-rabbit-rabbot-malware-out-of-a-hat
 author: Peter Matkovski, IAI
 date: 2023-03-06
-modified: 2023-03-15
+modified: 2026-12-30
 tags:
     - attack.privilege-escalation
     - attack.persistence
@@ -19,6 +19,10 @@ tags:
 logsource:
     product: linux
     service: auditd
+    definition: |
+        Scope PATH events to audit rules monitoring writes or attribute changes to shell configuration files.
+        If reads are also collected, correlate PATH with SYSCALL using the audit event ID to distinguish read-only access.
+        A PATH record alone does not establish that the file was modified.
 detection:
     selection:
         type: 'PATH'
@@ -50,5 +54,6 @@ detection:
             - '/home/*/.zlogout'
     condition: selection
 falsepositives:
-    - Admin or User activity are expected to generate some false positives
+    - Legitimate changes by users, administrators or package managers
+    - Normal shell startup when read-only access to profile files is audited
 level: medium
