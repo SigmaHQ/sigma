@@ -1,0 +1,34 @@
+title: Suspicious Bulk Force Stop Of Hyper-V Virtual Machines Via PowerShell
+id: 4340f78c-ad2c-4b66-b30c-7e039a1260cd
+status: experimental
+description: |
+    Detects a PowerShell command line that pipes the Hyper-V "Get-VM" inventory into "Stop-VM", or runs "Stop-VM *", with the "-TurnOff" switch (or an abbreviation such as "-T"), which hard powers off every virtual machine on the host at once without a guest shutdown.
+    Ransomware affiliates run this one-liner on Hyper-V hosts right before encrypting the virtual disk files, because running VMs keep their VHDX files locked.
+    Administrators stop individual machines or use graceful shutdowns; a forced bulk power-off of all VMs is a strong pre-encryption indicator.
+references:
+    - https://securelist.com/the-gentlemen-raas/120447/
+    - https://learn.microsoft.com/en-us/powershell/module/hyper-v/stop-vm
+    - https://github.com/ByteRay-Labs/Query-Hub/blob/a453fcb09118894840a4e00b0db0f9807ba8441d/queries/the_gentlemen_raas_custom_backdoors_and_evolving_tactics.yml
+author: elhoim
+date: 2026-11-10
+tags:
+    - attack.impact
+    - attack.t1529
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_stop:
+        CommandLine|contains: 'Stop-VM'
+    selection_turnoff:
+        # -TurnOff or any abbreviation of it (no other Stop-VM parameter starts with T); PowerShell also accepts en, em and horizontal-bar dashes
+        CommandLine|re|i: '\s[-–—―]t(?:u(?:r(?:n(?:o(?:f(?:f)?)?)?)?)?)?(?:[\s:;|)}"'']|$)'
+    selection_bulk:
+        - CommandLine|contains: 'Get-VM'
+        # A bare * argument anywhere after Stop-VM: Stop-VM *, Stop-VM -Force -Name *, Stop-VM -VMName:*
+        - CommandLine|re|i: 'Stop-VM\s(?:.*[\s:])?["'']?\*["'']?(?:[\s;|)}"'']|$)'
+    condition: all of selection_*
+falsepositives:
+    - Host maintenance scripts that hard power off all virtual machines before a planned host shutdown
+level: high
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_powershell_hyperv_bulk_vm_force_stop/info.yml
