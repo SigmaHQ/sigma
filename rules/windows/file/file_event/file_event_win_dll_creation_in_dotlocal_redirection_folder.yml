@@ -1,0 +1,52 @@
+title: Potential DLL Search Order Hijacking Via DotLocal Redirection Folder
+id: 47d8abb5-d76c-449b-bf2a-998a1dec37d9
+related:
+    - id: 07a99744-56ac-40d2-97b7-2095967b0e03 # Potential Privilege Escalation Attempt Via .Exe.Local Technique
+      type: similar
+    - id: 838781c7-92db-4068-bb75-1bbf960645a2 # Potential DLL Redirection Via DotLocal File Creation
+      type: similar
+status: experimental
+description: |
+    Detects the creation of a DLL inside a "<application>.exe.local" folder next to an executable, or inside the "microsoft.system.package.metadata\application.local" folder of a packaged app.
+    When such a folder exists, the Windows loader resolves the application's DLL loads from it first (DLL redirection, also called DotLocal), whatever path the application passes to LoadLibrary.
+    For an application with a manifest, plain DotLocal redirection is only honoured when the DevOverrideEnable Image File Execution Options value is set.
+    Side-by-side assembly folders inside the ".local" folder, as abused against auto-elevated binaries, still apply.
+    Dropping a DLL there makes the application load attacker code on its next start without touching the binary, its registry keys or the DLL in System32.
+    The technique is used for persistence, privilege escalation through auto-elevated binaries, and for side-loading into trusted processes.
+    The related rule "Potential Privilege Escalation Attempt Via .Exe.Local Technique" covers comctl32.dll in the folders of five auto-elevating System32 binaries, so these events are excluded here; this rule covers any other executable and DLL name.
+references:
+    - https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-redirection
+    - https://github.com/elastic/detection-rules/blob/f4ef34b1c996da53880053dd497ca546c1b0bbfa/rules/windows/execution_shared_modules_local_sxs_dll.toml
+    - https://www.hexacorn.com/blog/2015/01/09/beyond-good-ol-run-key-part-23/
+    - https://github.com/hfiref0x/UACME/blob/3f1885cab0e3a277db0cadc83d0a782bafa9e4cd/Source/Akagi/methods/hybrids.c#L280-L300
+author: elhoim
+date: 2026-11-10
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1129
+    - attack.t1574.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains:
+            - '.exe.local\'
+            - '\microsoft.system.package.metadata\application.local\'
+        TargetFilename|endswith: '.dll'
+    filter_main_system32_comctl32:
+        TargetFilename|startswith:
+            - 'C:\Windows\System32\consent.exe.local\'
+            - 'C:\Windows\System32\logonUI.exe.local\'
+            - 'C:\Windows\System32\narrator.exe.local\'
+            - 'C:\Windows\System32\werFault.exe.local\'
+            - 'C:\Windows\System32\wermgr.exe.local\'
+        TargetFilename|endswith: '\comctl32.dll'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Legacy applications shipped with a .local redirection folder to pin their own version of a shared DLL; installers of such applications create the folder once
+level: medium
+regression_tests_path: regression_data/rules/windows/file/file_event/file_event_win_dll_creation_in_dotlocal_redirection_folder/info.yml

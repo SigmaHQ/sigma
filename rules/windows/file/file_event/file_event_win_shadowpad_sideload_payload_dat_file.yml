@@ -1,0 +1,43 @@
+title: Suspicious DLL Sideloading Payload File Creation - ShadowPad Loader Pairs
+id: 27b5dd40-d9ef-488d-8b36-70ff88a2c90f
+related:
+    - id: c30ede32-670a-4356-aa04-3a760a241aec # Potential HP Or Symantec DLL Sideloading - Hpqhvsei And RasTls
+      type: similar
+status: experimental
+description: |
+    Detects the creation of a file named after the encrypted payload that accompanies known ShadowPad sideloading sets.
+    The names are "secur32.dll.dat" (host "consent.exe"), "log.dll.dat" (host "BDReinit.exe" of Bitdefender), "iviewers.dll.dat" (host "Oleview.exe") and "RasTls.dat" (host "RasTls.exe" of Symantec).
+    In these sets a legitimate signed executable loads a malicious DLL from its own directory, which then decrypts and runs the payload stored in the ".dat" file next to it. The three files are dropped together in a writable folder.
+    The double extension ".dll.dat" names are not used by the legitimate products, and "RasTls.dat" is excluded inside the Symantec installation folders.
+references:
+    - https://www.hexacorn.com/blog/2023/02/25/beyond-good-ol-run-key-part-141/
+    - https://www.sophos.com/en-us/research/shadowpad-malware-analysis
+    - https://st.drweb.com/static/new-www/news/2020/october/Study_of_the_ShadowPad_APT_backdoor_and_its_relation_to_PlugX_en.pdf
+author: elhoim
+date: 2026-11-12
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1574.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith:
+            - '\iviewers.dll.dat'
+            - '\log.dll.dat'
+            - '\RasTls.dat'
+            - '\secur32.dll.dat'
+    filter_main_symantec:
+        # "RasTls.dat" is not a double extension name: exclude the Symantec installation folders, as the image_load rule of the same pair does
+        TargetFilename|endswith: '\RasTls.dat'
+        TargetFilename|startswith:
+            - 'C:\Program Files (x86)\Symantec\'
+            - 'C:\Program Files\Symantec\'
+            - 'C:\ProgramData\Symantec\'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unknown
+level: high
+regression_tests_path: regression_data/rules/windows/file/file_event/file_event_win_shadowpad_sideload_payload_dat_file/info.yml
