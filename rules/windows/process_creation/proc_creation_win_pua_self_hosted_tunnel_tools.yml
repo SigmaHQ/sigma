@@ -1,0 +1,83 @@
+title: PUA - Self-Hosted Tunnel Tool Execution
+id: 6ea612b9-af21-4d7f-b07d-56e55b7c4c22
+related:
+    - id: 32410e29-5f94-4568-b6a3-d91a8adad863
+      type: similar
+status: experimental
+description: |
+    Detects the execution of self-hosted TCP, SOCKS and WebSocket tunnelling tools.
+    Most tools are matched by their image name combined with their forwarding arguments, others by distinctive arguments alone.
+    GOST is matched with "-L" and rtcp:// or rudp:// listeners, or "-F" and relay+ or socks5+ forward chains such as relay+tls://.
+    Wstunnel is matched with "client" or "server" and a ws:// or wss:// endpoint.
+    Bore is matched with "local ... --to".
+    Shootback is matched with "slaver.py -m ... -t".
+    These tools forward internal services to a server controlled by the operator and are used by numerous intrusion sets (Cadet Blizzard, MirrorFace, Octo Tempest, MuddyWater, Volt Typhoon) to reach RDP, SMB or SSH inside the victim network.
+references:
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/gost.md
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/wstunnel.md
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/shootback.md
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/bore.md
+    - https://www.microsoft.com/en-us/security/blog/2023/10/25/octo-tempest-crosses-boundaries-to-facilitate-extortion-encryption-and-destruction/
+    - https://www.microsoft.com/en-us/security/blog/2023/06/14/cadet-blizzard-emerges-as-a-novel-and-distinct-russian-threat-actor/
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a
+author: elhoim
+date: 2026-11-12
+tags:
+    - attack.command-and-control
+    - attack.t1090
+    - attack.t1095
+    - attack.t1572
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_gost_img:
+        Image|endswith: '\gost.exe'
+        CommandLine|contains:
+            - ' -L'
+            - ' -F'
+    selection_gost_cli:
+        CommandLine|contains:
+            - ' -L=rtcp://'
+            - ' -L rtcp://'
+            - ' -L=rudp://'
+            - ' -L rudp://'
+            - ' -F=relay+'
+            - ' -F relay+'
+            - ' -F=socks5+'
+            - ' -F socks5+'
+    selection_wstunnel_img:
+        Image|endswith: '\wstunnel.exe'
+        CommandLine|contains:
+            - ' client '
+            - ' server '
+    selection_wstunnel_cli_mode:
+        CommandLine|contains:
+            - ' client '
+            - ' server '
+    selection_wstunnel_cli_endpoint:
+        CommandLine|contains:
+            - ' ws://'
+            - ' wss://'
+    selection_wstunnel_cli_forward:
+        CommandLine|contains:
+            - ' -L '
+            - ' -R '
+            - '--local-to-remote'
+            - '--remote-to-local'
+            - ' server ws'
+    selection_bore:
+        Image|endswith: '\bore.exe'
+        CommandLine|contains|all:
+            - ' local '
+            - ' --to '
+    selection_shootback_slaver:
+        CommandLine|contains|all:
+            - 'slaver.py'
+            - ' -m '
+            - ' -t '
+    condition: 1 of selection_gost_* or selection_wstunnel_img or all of selection_wstunnel_cli_* or selection_bore or selection_shootback_slaver
+falsepositives:
+    - Administrators or developers using these tools for legitimate port forwarding or lab access
+level: medium
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_pua_self_hosted_tunnel_tools/info.yml

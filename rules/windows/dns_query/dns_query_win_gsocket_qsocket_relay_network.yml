@@ -1,0 +1,52 @@
+title: Suspicious DNS Query To Global Socket Or QSocket Relay Network
+id: a8f89874-7047-4b40-9308-2a2a6bec84fc
+status: experimental
+description: |
+    Detects a DNS query for a host under "gs.thc.org", "gsocket.io" or "qsocket.io" issued by a process that is not a web browser. These domains host the Global Socket Relay Network (GSRN) and the QSocket Relay Network (QSRN), through which the gs-netcat and qs-netcat tools connect two hosts that are both behind NAT or a firewall using only a shared secret.
+    Current gsocket builds connect to "<letter>.gs.thc.org" by default (older builds and the documentation use "gsocket.io"), and qs-netcat connects to "relay.qsocket.io".
+    The toolkits provide interactive reverse shells, port forwarding and file transfer without any listening port, are widely deployed by intrusion sets and by Linux malware, and have Windows builds (qs-netcat, qs-lite, qs-proxy and the gs-netcat client). The binaries carry no version information and are usually renamed, so the relay lookup is the most dependable artefact on Windows.
+references:
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/gsocket.md
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/qsocket.md
+    - https://github.com/hackerschoice/gsocket/blob/95f814d46a713c024bc79ba7a816fd4cdb0d624a/lib/gsocket-engine.c
+    - https://github.com/qsocket/qsocket/blob/f0dbbf7ed78dc6c59917e492b29c69d2106cd1f4/config/cli.go
+author: elhoim
+date: 2026-11-10
+tags:
+    - attack.command-and-control
+    - attack.t1071
+    - attack.t1095
+    - attack.t1572
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        QueryName|endswith:
+            - '.gs.thc.org'
+            - '.gsocket.io'
+            - '.qsocket.io'
+    filter_main_project_websites:
+        # Project websites, never used as relay hosts (gs-netcat uses "<letter>.gs.thc.org" or "<letter>.gsocket.io", qs-netcat "relay.qsocket.io")
+        QueryName:
+            - 'www.gsocket.io'
+            - 'www.qsocket.io'
+    filter_optional_chrome:
+        Image:
+            - 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+            - 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
+    filter_main_edge:
+        Image|startswith:
+            - 'C:\Program Files (x86)\Microsoft\Edge\Application\'
+            - 'C:\Program Files\Microsoft\Edge\Application\'
+        Image|endswith: '\msedge.exe'
+    filter_optional_firefox:
+        Image:
+            - 'C:\Program Files\Mozilla Firefox\firefox.exe'
+            - 'C:\Program Files (x86)\Mozilla Firefox\firefox.exe'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Security researchers or administrators reading the project websites with a browser that is not in the filters
+    - Authorised use of the Global Socket toolkit by administrators
+level: high
+regression_tests_path: regression_data/rules/windows/dns_query/dns_query_win_gsocket_qsocket_relay_network/info.yml
