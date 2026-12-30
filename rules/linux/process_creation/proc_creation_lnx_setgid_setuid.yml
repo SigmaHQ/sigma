@@ -1,12 +1,15 @@
 title: Setuid and Setgid
 id: c21c4eaa-ba2e-419a-92b2-8371703cbe21
 status: test
-description: Detects suspicious change of file privileges with chown and chmod commands
+description: |
+    Detects the setuid bit being set on a file with chmod, in symbolic (e.g. "u+s") or octal (e.g. "4755") form.
+    Also detects command lines that combine a chown to root with a chmod that sets the setuid or setgid bit.
 references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1548.001/T1548.001.md
-author: Ömer Günal
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.001/T1548.001.md
+author: Ömer Günal, OProprioKratos
 date: 2020-06-16
-modified: 2022-10-05
+modified: 2026-12-30
 tags:
     - attack.persistence
     - attack.privilege-escalation
@@ -15,13 +18,20 @@ logsource:
     product: linux
     category: process_creation
 detection:
-    selection_root:
+    selection_shell_root:
         CommandLine|contains: 'chown root'
-    selection_perm:
+    selection_shell_perm:
         CommandLine|contains:
             - ' chmod u+s'
             - ' chmod g+s'
-    condition: all of selection_*
+    selection_chmod_img:
+        Image|endswith: '/chmod'
+    selection_chmod_mode:
+        # The mode is the first argument that is not an option, so file names such as "4755" do not match
+        - CommandLine|re: '^\S+(\s+-\S+)*\s+(\S+,)?([ugoa]*[ua][ugoa]*)?([-+=][rwxXst]*)*[+=][rwxXst]*s' # Symbolic, e.g. "u+s", "+s", "u+xs", "u=rwxs,g=rx"
+        - CommandLine|re: '^\S+(\s+-\S+)*\s+[+=]?0*[4-7][0-7]{3}(\s|$)' # Octal, e.g. "4755", "06711"
+    condition: all of selection_shell_* or all of selection_chmod_*
 falsepositives:
     - Legitimate administration activities
+    - Package installation scripts that set the setuid bit with chmod, e.g. fuse3 and polkitd on Ubuntu
 level: low
