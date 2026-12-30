@@ -1,0 +1,47 @@
+title: HackTool - Container Escape Or Enumeration Tool Execution
+id: bdac3544-7fd7-49db-9ed6-d732690c26f2
+related:
+    - id: dcae0d64-1b0c-45fe-a1ed-91d416e323d8
+      type: similar
+status: experimental
+description: |
+    Detects the execution of well-known container breakout and enumeration tools (DEEPCE, CDK, amicontained, Break Out The Box).
+    Adversaries who have gained access to a container use these tools to enumerate capabilities, mounts and runtime sockets, and to escape to the host.
+references:
+    - https://github.com/stealthcopter/deepce
+    - https://github.com/cdk-team/CDK
+    - https://github.com/genuinetools/amicontained
+    - https://github.com/brompwnie/botb
+author: elhoim
+date: 2026-10-15
+tags:
+    - attack.discovery
+    - attack.privilege-escalation
+    - attack.t1611
+    - attack.t1613
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_tools_image:
+        - Image|endswith:
+              - '/amicontained'
+              - '/botb'
+              - '/deepce.sh'
+        - Image|contains:
+              - '/botb-linux'
+              - '/cdk_linux'
+    selection_tools_cli:
+        CommandLine|contains: 'deepce.sh'
+    selection_cdk_cli:
+        Image|endswith: '/cdk'
+        CommandLine|contains:
+            - ' auto-escape'
+            - ' eva'
+            - ' run mount-cgroup'
+            - ' run mount-disk'
+            - ' run shim-pwn'
+    condition: 1 of selection_tools_* or selection_cdk_cli
+falsepositives:
+    - Authorized container security assessments
+level: high

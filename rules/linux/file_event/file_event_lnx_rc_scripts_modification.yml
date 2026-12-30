@@ -1,0 +1,40 @@
+title: Potential Persistence Via Linux RC Startup Script
+id: 3fd20ebd-e243-43f6-8eb1-9724033179b4
+status: experimental
+description: |
+    Detects the creation or modification of SysV/BSD style RC startup scripts ("/etc/rc.local", "/etc/rc.common", "/etc/rc.d/" and "/etc/init.d/") by a process other than a package manager.
+    Adversaries may add commands to these scripts to establish persistence, as they are executed with root privileges during system boot.
+references:
+    - https://man7.org/linux/man-pages/man8/systemd-rc-local-generator.8.html
+    - https://www.elastic.co/security-labs/threat-command/sequel-on-persistence-mechanisms
+    - https://pberba.github.io/security/2022/02/06/linux-threat-hunting-for-persistence-initialization-scripts-and-shell-configuration/
+    - https://github.com/Aegrah/PANIX/blob/98e2e502e08b30b6364f798ae77d3f015853260f/modules/setup_rc_local_backdoor.sh
+author: elhoim
+date: 2026-10-15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1037.004
+logsource:
+    category: file_event
+    product: linux
+detection:
+    selection:
+        - TargetFilename:
+              - '/etc/rc.common'
+              - '/etc/rc.local'
+        - TargetFilename|startswith:
+              - '/etc/init.d/'
+              - '/etc/rc.d/'
+    filter_main_package_managers:
+        Image|re: '^/(usr/)?s?bin/(apk|apt|apt-get|dnf|dpkg|pacman|rpm|yum|zypper)$'
+    filter_optional_ansible_atomic_move:
+        # Ansible writes a hidden ".ansible_tmp*" file next to the target and renames it over the original
+        Image|re: '^/usr/bin/python[0-9.]*$'
+        TargetFilename|re: '^/etc/(init\.d|rc\.d)/\.ansible_tmp[^/]+$'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Software installed outside of a package manager (e.g. vendor installers or "make install") registering an init script
+    - Administrators or configuration management tools editing "/etc/rc.local"
+    - Enabling a SysV service with "chkconfig" or "systemd-sysv-install", which creates links under "/etc/rc.d/"
+level: medium

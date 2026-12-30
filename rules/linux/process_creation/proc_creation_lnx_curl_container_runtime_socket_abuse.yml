@@ -1,0 +1,45 @@
+title: Potential Container Creation Or Exec Via Runtime Socket Using Curl
+id: dcae0d64-1b0c-45fe-a1ed-91d416e323d8
+related:
+    - id: bdac3544-7fd7-49db-9ed6-d732690c26f2
+      type: similar
+status: experimental
+description: |
+    Detects "curl" sending data or exec/create requests directly to a container runtime socket (Docker, containerd or CRI-O).
+    Plain queries without a data flag or a state-changing request method (DELETE, PATCH, POST or PUT), such as listing containers or reading the version, are not matched.
+    Adversaries who have gained access to a container with a mounted runtime socket abuse it to start a privileged container and escape to the host.
+references:
+    - https://github.com/stealthcopter/deepce
+    - https://github.com/cdk-team/CDK
+    - https://docs.docker.com/reference/api/engine/
+author: elhoim
+date: 2026-10-15
+tags:
+    - attack.privilege-escalation
+    - attack.t1611
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/curl'
+    selection_socket_client:
+        CommandLine|contains: '--unix-socket'
+    selection_socket_path:
+        CommandLine|contains:
+            - 'containerd.sock'
+            - 'crio.sock'
+            - 'docker.sock'
+    selection_socket_action:
+        # Creating, running or building containers through the socket is what the escape needs; read-only queries (version, ping, container list) are monitoring
+        - CommandLine|contains:
+              - '/build'
+              - '/containers/create'
+              - '/exec'
+              - '/images/create'
+              - '/start'
+        - CommandLine|re: '\s(-[a-zA-WYZ]*[dFT]|-[a-zA-Z]*X ?(DELETE|PATCH|POST|PUT)|--(data|form|json|upload-file)|--request (DELETE|PATCH|POST|PUT))'
+    condition: all of selection_*
+falsepositives:
+    - Deployment or orchestration scripts that create or exec containers through the Docker Engine API on its UNIX socket with curl
+level: medium
