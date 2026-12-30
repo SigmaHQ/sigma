@@ -1,0 +1,47 @@
+title: Suspicious Inline JavaScript Execution Via Deno
+id: 4acba9a4-d4a9-4392-85dc-728040aa7ff4
+related:
+    - id: 6c0ce3b6-85e2-49d4-9c3f-6e008ce9796e
+      type: similar
+    - id: 98f15209-5980-47cd-8971-417415d7a368
+      type: similar
+status: experimental
+description: |
+    Detects the Deno JavaScript/TypeScript runtime executing code passed inline on the command line: a "data:" URL, often base64-encoded, or a snippet containing "eval(", "atob(", "import(", "fromCharCode(" or "Deno.Command(".
+    Deno is a signed, legitimate developer tool that threat actors bring along as a "bring your own runtime" loader: the LeakNet ransomware operator and ClickFix campaigns launch "deno.exe -A data:application/javascript;base64,..." from VBS or PowerShell to run a C2 loader entirely in memory.
+    Modules fetched from an HTTP(S) URL are covered by a separate rule, and the file_event rule that watches Deno's remote module cache fires once a file is written.
+references:
+    - https://reliaquest.com/threat-research/threat-report/casting-a-wider-net-clickfix-deno-and-leaknets-scaling-threat/
+    - https://taggart-tech.com/evildeno/
+    - https://github.com/elastic/detection-rules/blob/f4ef34b1c996da53880053dd497ca546c1b0bbfa/rules/windows/execution_susp_javascript_via_deno.toml
+    - https://docs.deno.com/runtime/fundamentals/modules/
+author: elhoim
+date: 2026-11-09
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1027.010
+    - attack.t1059.007
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\deno.exe'
+        - OriginalFileName: 'deno.exe'
+    selection_cli_data_url:
+        CommandLine|contains:
+            - 'data:application/'
+            - 'data:text/'
+    selection_cli_inline_code:
+        CommandLine|contains:
+            - 'atob('
+            - 'Deno.Command('
+            - 'eval('
+            - 'fromCharCode('
+            - 'import('
+    condition: selection_img and 1 of selection_cli_*
+falsepositives:
+    - Developers evaluating one-liners with "deno eval" that use dynamic "import(" or "eval("
+level: high
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_deno_susp_js_execution/info.yml

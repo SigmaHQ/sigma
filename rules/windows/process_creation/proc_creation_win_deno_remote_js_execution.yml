@@ -1,0 +1,47 @@
+title: Potential Remote JavaScript Execution Via Deno
+id: 98f15209-5980-47cd-8971-417415d7a368
+related:
+    - id: 4acba9a4-d4a9-4392-85dc-728040aa7ff4
+      type: similar
+    - id: 6c0ce3b6-85e2-49d4-9c3f-6e008ce9796e
+      type: similar
+status: experimental
+description: |
+    Detects the Deno JavaScript/TypeScript runtime started with an HTTP(S) URL on the command line, as done when "deno run <url>" downloads a remote module and executes it immediately.
+    Deno is a signed, legitimate developer tool that threat actors can bring along as a "bring your own runtime" loader for a script hosted on an attacker controlled server.
+    Modules of the official Deno standard library and examples are excluded only when the official URL is the module that Deno runs, so that appending an official URL to the command line does not suppress the alert.
+references:
+    - https://taggart-tech.com/evildeno/
+    - https://www.malwarebytes.com/blog/threat-intel/2026/05/fake-software-on-github-and-sourceforge-distribute-deno-rat
+    - https://reliaquest.com/threat-research/threat-report/casting-a-wider-net-clickfix-deno-and-leaknets-scaling-threat/
+    - https://github.com/elastic/detection-rules/blob/f4ef34b1c996da53880053dd497ca546c1b0bbfa/rules/windows/execution_susp_javascript_via_deno.toml
+    - https://docs.deno.com/runtime/fundamentals/modules/
+author: elhoim
+date: 2026-11-09
+tags:
+    - attack.command-and-control
+    - attack.execution
+    - attack.t1059.007
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\deno.exe'
+        - OriginalFileName: 'deno.exe'
+    selection_cli:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+    filter_main_official_modules:
+        # The first argument after the binary, the optional sub-command and its flags is an official standard library or example module
+        # Flags carrying a path, URL or file name (e.g. "--preload=evil.ts", "--import-map=map.json") and URL paths with dot segments, backslashes or percent-encoding (e.g. "std/../x/") are not excluded
+        CommandLine|re: '^(?:"[^"]+"|\S+)(?:\s+(?:bench|cache|compile|install|run|test))?(?:\s+-{1,2}[^\s"%./:\\]+)*\s+"?https://(?:deno\.land/std[@/]|docs\.deno\.com/|examples\.deno\.land/|jsr\.io/@std/)(?:[^\s"%/\\]*[^\s"%./\\][^\s"%/\\]*/)*[^\s"%/\\]*(?:"|\s|$)'
+    condition: selection_img and selection_cli and not 1 of filter_main_*
+falsepositives:
+    - Developer workstations and CI runners running Deno scripts straight from a third-party URL (for example a raw GitHub file, a "deno.land/x" or a "jsr.io" package)
+    - Build or deployment tooling that installs Deno scripts with "deno install" from a URL
+    - Local scripts that receive a URL as an argument (for example "deno run main.ts --url http://localhost:8000")
+    - Official standard library modules started with a flag that carries a host, path or file value (for example "--allow-net=0.0.0.0:8000")
+level: medium
