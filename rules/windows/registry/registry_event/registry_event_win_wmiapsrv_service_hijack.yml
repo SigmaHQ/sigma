@@ -1,0 +1,29 @@
+title: WmiApSrv Service Registry Key Tampering
+id: 8f3b2c91-4d1e-4a7b-9c82-1e5f7a0b3d4c
+status: experimental
+description: Detects deletion or modification of the WmiApSrv service registry key by non-standard processes, indicative of service hijacking loaders.
+references:
+    - https://www.virustotal.com/gui/file/c302f0fa525814bbb61bf19d170b8a6dde9a11c871febff96c4a77d1403c5bba
+author: C
+date: 2026-12-31
+tags:
+    - attack.persistence
+    - attack.t1543.003
+    - attack.t1036.005
+    - attack.t1112
+logsource:
+    category: registry_event
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Services\WmiApSrv'
+    filter_main_legit:
+        Image|endswith:
+            - '\services.exe'
+            - '\svchost.exe'
+            - '\msiexec.exe'
+            - '\TrustedInstaller.exe'
+    condition: selection and not filter_main_legit
+falsepositives:
+    - Rare administrative scripts rebuilding WMI performance adapter services
+level: high
