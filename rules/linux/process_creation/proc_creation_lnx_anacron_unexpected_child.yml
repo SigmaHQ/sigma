@@ -1,0 +1,67 @@
+title: Unexpected Child Process Of Anacron
+id: f88a3e5c-77d8-43f8-9cc9-f234461f6ec7
+status: experimental
+description: |
+    Detects anacron spawning a child process that is not part of its documented
+    job-execution or mail-notification path. The CVE-2026-159651 backdoor in the
+    Debian anacron package (versions 2.3-46 through 2.3-53) repurposes the mailer
+    execution path: when a 4096-byte trigger file in /tmp matches a hardcoded
+    SHA-256 digest, run_job forks and calls execl as root, while a modified loop
+    condition in main.c suppresses the job from anacron's own log output. The
+    process tree is therefore the only host-level signal that survives the log
+    suppression, because the resulting child is still parented to anacron.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-159651
+    - https://www.openwall.com/lists/oss-security/2026/12/24/1
+author: Shah Zaib Sajid
+date: 2026-12-31
+tags:
+    - attack.persistence
+    - attack.t1053.003
+    - detection.threat-hunting
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        ParentImage|endswith: '/anacron'
+    filter_main_run_parts:
+        # Documented path: anacron runs each job through the shell, which in
+        # turn invokes run-parts over /etc/cron.{daily,weekly,monthly}.
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/run-parts'
+    filter_main_mailer:
+        # Documented path: job output is mailed to the job owner.
+        Image|endswith:
+            - '/sendmail'
+            - '/sendmail.postfix'
+            - '/exim4'
+            - '/mail'
+            - '/mailx'
+            - '/msmtp'
+    filter_main_flock:
+        # Debian's anacron units wrap job execution in flock.
+        Image|endswith:
+            - '/flock'
+            - '/nice'
+            - '/ionice'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - >-
+        Locally written anacron jobs that invoke an interpreter or binary directly
+        rather than through a shell wrapper. Enumerate /etc/anacrontab and
+        /etc/cron.{daily,weekly,monthly} on the fleet before deployment and add the
+        legitimate job targets as filters; the three filters shipped here cover the
+        distribution defaults only.
+    - >-
+        Mail transfer agents other than those listed, or a site-local mail wrapper
+        script. Identify the configured MTA from /etc/anacrontab and the
+        sendmail alternatives link, then extend filter_main_mailer.
+    - >-
+        Monitoring or configuration-management agents that invoke anacron directly
+        for testing, which can produce an unusual process tree during the
+        validation run. Correlate with the agent's own activity window.
+level: medium

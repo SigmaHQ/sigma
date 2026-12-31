@@ -1,0 +1,44 @@
+title: Anacron Backdoor Trigger File Creation - CVE-2026-159651
+id: b2cd1a6b-0b37-465e-8bb5-3c4d8dbc12d2
+status: experimental
+description: |
+    Detects creation of a file matching the trigger-file pattern used by the
+    CVE-2026-159651 backdoor in the Debian anacron package, by a process other
+    than anacron itself. While reading its job table, a backdoored anacron looks
+    for /tmp/anacron- followed by seven characters derived from the system time,
+    exactly 4096 bytes in size, and executes its contents as root if they hash to
+    a hardcoded SHA-256 digest. The file is planted by the triggering user, not by
+    anacron, so the writing process is the discriminator: anacron creates
+    similarly named temporary files during normal mail handling, which is
+    precisely the camouflage the backdoor relies on.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-159651
+    - https://www.openwall.com/lists/oss-security/2026/12/24/1
+author: Shah Zaib Sajid
+date: 2026-12-31
+tags:
+    - attack.privilege-escalation
+    - attack.t1068
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename|startswith: '/tmp/anacron-'
+    filter_main_anacron_itself:
+        # anacron's own temporary mail files use the same prefix.
+        Image|endswith: '/anacron'
+    condition: selection and not filter_main_anacron_itself
+falsepositives:
+    - >-
+        Packaging, build and test environments that exercise anacron and create
+        fixture files under the same prefix. Scope builder and test asset groups
+        separately.
+    - >-
+        Backup, antivirus or indexing agents that copy or quarantine an existing
+        file in /tmp and recreate it under the same name. Identify the agent by
+        its Image path and extend the filter.
+    - >-
+        Administrators preserving the trigger file for forensic analysis, which
+        the published guidance explicitly recommends on affected hosts.
+level: high
