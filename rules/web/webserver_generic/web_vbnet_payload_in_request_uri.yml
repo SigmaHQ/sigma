@@ -21,42 +21,50 @@ tags:
 logsource:
     category: webserver
 detection:
-    selection:
+    selection_directives:
         cs-uri-stem|contains:
             - '#Const '
+            - '#Const%20'
+            - '#Const+'
             - '#End ExternalSource'
             - '#End If'
+            - '#End%20ExternalSource'
+            - '#End%20If'
+            - '#End+ExternalSource'
+            - '#End+If'
+            - '#EndIf'
+            - '%23Const '
+            - '%23Const%20'
+            - '%23Const+'
+            - '%23End ExternalSource'
+            - '%23End If'
+            - '%23End%20ExternalSource'
+            - '%23End%20If'
+            - '%23End+ExternalSource'
+            - '%23End+If'
+            - '%23EndIf'
+            - 'End ExternalSource'
+    selection_code_tokens:
+        cs-uri-stem|contains:
+            - '=HttpContext.'
             - 'Dim '
+            - 'Dim%20'
+            - 'Dim+'
             - 'End Sub'
             - 'End With'
-            - 'Shared Sub'
-            - 'Sub New'
-            - '#Const+'
-            - '#Const%20'
-            - '#End+ExternalSource'
-            - '#End%20ExternalSource'
-            - '#End+If'
-            - '#End%20If'
-            - '#EndIf'
-            - '%23Const+'
-            - '%23Const%20'
-            - '%23End+ExternalSource'
-            - '%23End%20ExternalSource'
-            - '%23End+If'
-            - '%23End%20If'
-            - '%23EndIf'
-            - '=HttpContext.'
-            - 'Dim+'
-            - 'Dim%20'
-            - 'End+Sub'
             - 'End%20Sub'
-            - 'End+With'
             - 'End%20With'
-            - 'Shared+Sub'
+            - 'End+Sub'
+            - 'End+With'
+            - 'Shared Sub New'
+            - 'Shared Sub'
             - 'Shared%20Sub'
-            - 'Sub+New'
+            - 'Shared+Sub'
+            - 'Sub New'
             - 'Sub%20New'
-    condition: selection
+            - 'Sub+New'
+            - 'WScript.Shell'
+    condition: all of selection_*
 falsepositives:
-    - Application paths that legitimately contain short VB.NET keywords such as "Dim" or "End" etc. as path segments
-level: medium
+    - Web applications with URL path segments that coincidentally contain encoded VB.NET keywords
+level: high
