@@ -1,0 +1,44 @@
+title: Potential Kerberos Credential Cache File Access Or Theft
+id: c30e3c1f-5b74-4b1e-aeaa-b03512ba1e9e
+status: experimental
+description: |
+    Detects file-handling or transfer utilities reading or copying Kerberos credential cache (ccache) files on Linux.
+    MIT Kerberos stores a user's active tickets in a FILE-type ccache, by default "/tmp/krb5cc_<uid>" (SSSD uses "/tmp/krb5cc_<uid>_XXXXXX"); hosts configured for KEYRING or KCM caches keep no such file. An adversary who can read these files can copy them and reuse the still-valid tickets to impersonate the user without their password (Pass-the-Ticket).
+references:
+    - https://web.mit.edu/kerberos/krb5-latest/doc/basic/ccache_def.html
+    - https://www.tarlogic.com/blog/how-to-attack-kerberos/
+    - https://cloud.google.com/blog/topics/threat-intelligence/kerberos-tickets-on-linux-red-teams
+author: vladisl0th
+date: 2026-11-29
+tags:
+    - attack.credential-access
+    - attack.t1558.005
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+            - '/base64'
+            - '/cat'
+            - '/cp'
+            - '/dd'
+            - '/head'
+            - '/install'
+            - '/less'
+            - '/more'
+            - '/od'
+            - '/rsync'
+            - '/scp'
+            - '/strings'
+            - '/tail'
+            - '/tar'
+            - '/xxd'
+        CommandLine|contains:
+            - 'krb5cc'
+            - 'krb5.ccache'
+    condition: selection
+falsepositives:
+    - Legitimate Kerberos administration and troubleshooting by administrators or users (e.g. backing up or inspecting their own ticket cache).
+    - Scripts that copy a user's own ccache, e.g. into a container or home directory for batch jobs.
+level: medium
