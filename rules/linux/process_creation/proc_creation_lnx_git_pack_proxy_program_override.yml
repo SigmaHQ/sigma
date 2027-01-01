@@ -1,0 +1,43 @@
+title: Git Pack or Proxy Program Override - Linux
+id: 4aa2611d-1286-4694-b2d7-6070c33f86b6
+related:
+    - id: 07a6e448-bb76-4b68-8102-6484c21ea4fc
+      type: similar
+    - id: c2aa5eed-954c-4b1a-9e52-2ebb0afcf4d8
+      type: similar
+status: experimental
+description: |
+    Detects Git being told to run a caller-supplied program in place of one of the helpers it normally starts for itself.
+    The "--upload-pack" and "--receive-pack" options name the program Git runs on the other end to move objects.
+    Their "remote.<name>.uploadpack" and "remote.<name>.receivepack" configuration equivalents set the same program for a remote.
+    "uploadpack.packObjectsHook" runs a shell command instead of "git pack-objects" when a client asks for a packfile.
+    "core.gitProxy" runs a proxy command instead of opening a direct git:// connection.
+    For a local source path Git uses a hardlink optimization and does not run these programs by default.
+    With "--no-local" or a "file://" URL the regular transport is used and the program runs on the host issuing the command.
+references:
+    - https://git-scm.com/docs/git-config
+    - https://git-scm.com/docs/git-clone
+    - https://git-scm.com/docs/git-push
+author: David Burkett (@signalblur)
+date: 2026-12-09
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: '/git'
+        CommandLine|contains:
+            - '--receive-pack'
+            - '--upload-pack'
+            - '.receivepack'
+            - '.uploadpack'
+            - 'core.gitProxy'
+            - 'uploadpack.packObjectsHook'
+    condition: selection
+falsepositives:
+    - Connecting to a server that keeps Git outside the default path, which is the documented reason to pass "--upload-pack" or "--receive-pack".
+    - A proxy program configured for the deprecated "git://" protocol in an environment that still restricts direct outbound connections.
+level: medium
