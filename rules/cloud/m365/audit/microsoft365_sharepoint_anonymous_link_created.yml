@@ -1,0 +1,36 @@
+title: M365 SharePoint Anonymous Sharing Link Created
+id: 0590ab4a-eecb-4dbe-925a-5dd9adc7266c
+status: experimental
+description: |
+    Detects creation of an anonymous ("Anyone") sharing link for a SharePoint resource in Microsoft 365
+    (AnonymousLinkCreated in the unified audit log). Anyone with such a link can access the resource
+    without having to be authenticated, so a single link creation can expose a file or folder to the
+    open internet. This is a classic exfiltration step: an attacker with a compromised account creates
+    an Anyone link to a sensitive document and pulls it down from outside the tenant, with no download
+    from a managed device to spot afterwards.
+    The rule keys on the operation name itself — Microsoft's audit-log documentation defines
+    AnonymousLinkCreated as "User created an anonymous link to a resource. Anyone with this link can
+    access the resource without having to be authenticated" — together with Workload SharePoint and
+    RecordType 14 (SharePointSharingOperation). No link-scope field is selected on: the Microsoft 365
+    Management Activity API schema carries no such field for SharePoint sharing events, so the operation
+    plus the workload and record type is the discriminator.
+references:
+    - https://learn.microsoft.com/en-us/purview/audit-log-activities
+    - https://learn.microsoft.com/en-us/purview/audit-log-sharing
+author: Haroon Arshad
+date: 2026-12-07
+tags:
+    - attack.exfiltration
+    - attack.t1567.002
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: 'SharePoint'
+        Operation: 'AnonymousLinkCreated'
+        RecordType: 14
+    condition: selection
+falsepositives:
+    - Legitimate "Anyone" links created by users sharing files with external partners or the public. Baseline anonymous-link usage in the tenant first; a link created for a sensitive library, or by a user who does not normally share externally, deserves a look.
+level: medium
