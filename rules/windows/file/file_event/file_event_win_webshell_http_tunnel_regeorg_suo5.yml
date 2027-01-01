@@ -1,0 +1,63 @@
+title: Potential ReGeorg Or Suo5 HTTP Tunnel Webshell File Creation
+id: 3dfdf05f-3159-46d1-aae4-cfb9ff53bde9
+related:
+    - id: 2ea44a60-cfda-11ea-87d0-0242ac130003
+      type: similar
+    - id: 39f1f9f2-9636-45de-98f6-a4046aa8e4b9
+      type: similar
+status: experimental
+description: |
+    Detects the creation, inside a web server content directory, of a file carrying one of the default names of the server-side components of the reGeorg, Neo-reGeorg and suo5 HTTP tunnelling tools ("tunnel.aspx", "tunnel.ashx", "tunnel.jsp", "tunnel.jspx", "tunnel.php", "tunnel.nosocket.php", "tunnel.tomcat.5.jsp", "suo5.jsp", "suo5.jspx", "suo5.aspx", "suo5.php", "suo5.js").
+    These web shells turn a compromised web server into a SOCKS proxy: the operator's client wraps TCP traffic in HTTP requests to the page, which relays it into the internal network. They are dropped after the exploitation of an Internet-facing application and are a common pivoting step of state-sponsored and criminal intrusions. The generic web shell creation rule already covers ASP and PHP files dropped in common web roots; this rule adds the tool specific names and the JSP and Tomcat locations.
+references:
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/neo-regeorg.md
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/regeorg.md
+    - https://github.com/LOTTunnels/LOTTunnels.github.io/blob/d6fc42602ff543595b49b6f735f1e353be66bc35/_lottunnels/Binaries/suo5.md
+    - https://github.com/sensepost/reGeorg/tree/1ca54c2a6ab22ded150d04cff8fdb796990b1ced
+    - https://github.com/L-codes/Neo-reGeorg/tree/5357264a5bdd13d50eb9d845bc6e86556b533d0b/templates
+    - https://github.com/zema1/suo5/tree/6904c18e276c2dc36250838d68135a5893c4f66b/assets
+    - https://cert.cyber.gouv.fr/uploads/CERTFR-2025-CTI-009.pdf
+author: elhoim
+date: 2026-11-10
+tags:
+    - attack.command-and-control
+    - attack.persistence
+    - attack.t1090
+    - attack.t1505.003
+    - attack.t1572
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_name:
+        TargetFilename|endswith:
+            - '\tunnel.aspx'
+            - '\tunnel.ashx'
+            - '\tunnel.jsp'
+            - '\tunnel.jspx'
+            - '\tunnel.php'
+            - '\tunnel.nosocket.php'
+            - '\tunnel.tomcat.5.jsp'
+            - '\suo5.jsp'
+            - '\suo5.jspx'
+            - '\suo5.aspx'
+            - '\suo5.php'
+            - '\suo5.js'
+    selection_webroot:
+        TargetFilename|contains:
+            - '\inetpub\'
+            - '\wwwroot\'
+            - '\webapps\'
+            - '\htdocs\'
+            - '\www\'
+            - '\ClientAccess\'
+            - '\FrontEnd\HttpProxy\'
+            - '\Web Server Extensions\'
+            - '\Tomcat'
+            - '\xampp\'
+            - '\nginx\'
+    condition: all of selection_*
+falsepositives:
+    - Web applications that legitimately ship a page named "tunnel" (some VPN or proxy management portals)
+level: medium
+regression_tests_path: regression_data/rules/windows/file/file_event/file_event_win_webshell_http_tunnel_regeorg_suo5/info.yml
