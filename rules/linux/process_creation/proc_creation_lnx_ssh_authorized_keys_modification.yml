@@ -1,0 +1,39 @@
+title: Potential SSH Authorized Keys File Modification
+id: b4d8762c-3457-45cb-9a74-131b4f91f1b6
+status: experimental
+description: |
+    Detects a shell redirect or a file-writing utility (tee, cp, mv, install, sed, curl, wget) targeting an "authorized_keys" file.
+    Attackers add their own public key to this file to keep SSH access to a compromised host without a password, and often re-add it after the account owner removes it.
+    Read-only access to the file (cat, ls, grep) is not matched.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/3c62c9701d1009b991ad0224606c762fa02ba513/atomics/T1098.004/T1098.004.md
+    - https://www.ssh.com/academy/ssh/authorized-keys-file
+    - https://www.trendmicro.com/en_us/research/22/i/how-malicious-actors-abuse-native-linux-tools-in-their-attacks.html
+author: zerotracedev
+date: 2026-12-14
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_file:
+        CommandLine|contains: '/.ssh/authorized_keys'
+    selection_write_tool:
+        Image|endswith:
+            - '/tee'
+            - '/cp'
+            - '/mv'
+            - '/install'
+            - '/sed'
+            - '/curl'
+            - '/wget'
+    selection_write_redirect:
+        CommandLine|re: '>>?\s*\S*/\.ssh/authorized_keys'
+    condition: selection_file and 1 of selection_write_*
+falsepositives:
+    - Administrators adding their own keys by hand
+    - Provisioning and configuration management scripts that distribute SSH keys
+level: medium

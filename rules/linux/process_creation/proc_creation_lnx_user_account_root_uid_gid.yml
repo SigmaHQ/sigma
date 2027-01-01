@@ -1,0 +1,36 @@
+title: Suspicious User Account Created Or Modified With Root UID Or GID
+id: b45ffe85-ffd2-4c49-b629-43bace9620fe
+related:
+    - id: 0ac15ec3-d24f-4246-aa2a-3077bb1cf90e
+      type: similar
+status: experimental
+description: |
+    Detects "useradd", "usermod" or "adduser" assigning user ID 0 or primary group ID 0 to an account.
+    An account with UID 0 is a second root account under another name, which attackers create as a backdoor that survives password changes of the real root account.
+    Regular account management uses IDs above the system range, so an explicit UID or GID of 0 is rare in normal operation.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/3c62c9701d1009b991ad0224606c762fa02ba513/atomics/T1136.001/T1136.001.md
+    - https://man7.org/linux/man-pages/man8/useradd.8.html
+author: zerotracedev
+date: 2026-12-14
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1136.001
+    - attack.t1098
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/useradd'
+            - '/usermod'
+            - '/adduser'
+    selection_id:
+        # Covers "-u 0", "-u0", "-ou 0", "--uid 0", "--uid=0" and the same forms for "-g" / "--gid"
+        CommandLine|re: '\s(-[a-zA-Z]*[ug]|--[ug]id)[\s=]?0(\s|$)'
+    condition: all of selection_*
+falsepositives:
+    - System image builders that create the root account explicitly
+level: high

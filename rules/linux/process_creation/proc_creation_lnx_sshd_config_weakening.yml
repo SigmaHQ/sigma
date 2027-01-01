@@ -1,0 +1,47 @@
+title: Suspicious SSHD Configuration Change Enabling Root Or Password Login
+id: f6c7302d-1db7-416e-a768-51e9e27457d3
+status: experimental
+description: |
+    Detects a command line that writes "PermitRootLogin yes", "PasswordAuthentication yes" or "PermitEmptyPasswords yes" into the OpenSSH server configuration (sshd_config or a drop-in file in sshd_config.d).
+    Attackers who gain root on a hardened host re-enable root and password logins so they can return over SSH with a password they set, instead of depending on a key or a web shell.
+    Commands that only read the configuration (grep, cat, diff) are not matched.
+references:
+    - https://man.openbsd.org/sshd_config
+    - https://www.trendmicro.com/en_us/research/22/i/how-malicious-actors-abuse-native-linux-tools-in-their-attacks.html
+    - https://www.ssh.com/academy/ssh/sshd_config
+author: zerotracedev
+date: 2026-12-14
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_file:
+        CommandLine|contains: 'sshd_config'
+    selection_setting:
+        CommandLine|contains:
+            - 'PermitRootLogin yes'
+            - 'PermitRootLogin=yes'
+            - 'PasswordAuthentication yes'
+            - 'PasswordAuthentication=yes'
+            - 'PermitEmptyPasswords yes'
+            - 'PermitEmptyPasswords=yes'
+    filter_main_read_only:
+        Image|endswith:
+            - '/grep'
+            - '/egrep'
+            - '/cat'
+            - '/less'
+            - '/more'
+            - '/head'
+            - '/tail'
+            - '/diff'
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrators enabling password or root login on purpose, for example on lab or rescue systems
+    - Provisioning scripts for images that are intended to accept password logins
+level: high
