@@ -1,0 +1,48 @@
+title: Potential Persistence Via Handwriting Recognizer DLL Registration
+id: 0eea0806-57ca-4359-9d6c-3dd8088397e4
+status: experimental
+description: |
+    Detects the registration of a handwriting recognizer whose DLL is located outside of the Program Files directories and is not a DLL stored directly in System32 or SysWOW64.
+    The recognizers listed under the "TPG\System Recognizers" and "TPG\Recognizers" registry keys are loaded by the touch keyboard and handwriting panel (TabTip.exe) and by the applications that use ink recognition.
+    An attacker can register or replace a recognizer in order to get a DLL loaded each time the handwriting panel starts.
+references:
+    - https://www.hexacorn.com/blog/2017/10/21/beyond-good-ol-run-key-part-67/
+    - https://learn.microsoft.com/en-us/windows/win32/tablet/registering-your-recognizer-dll
+author: elhoim
+date: 2026-11-12
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains:
+            - '\Microsoft\TPG\Recognizers\'
+            - '\Microsoft\TPG\System Recognizers\'
+        TargetObject|endswith: '\Recognizer dll'
+    selection_path_traversal:
+        # A value such as "C:\Program Files\..\Users\Public\x.dll" would otherwise pass the protected locations filter
+        Details|contains:
+            - '\..\'
+            - '\../'
+            - '/..\'
+            - '/../'
+    filter_main_protected_locations:
+        Details|startswith:
+            - '%CommonProgramFiles%\'
+            - '%CommonProgramFiles(x86)%\'
+            - '%ProgramFiles%\'
+            - '%ProgramFiles(x86)%\'
+            - 'C:\Program Files (x86)\'
+            - 'C:\Program Files\'
+    filter_main_system_folder:
+        # Only a DLL directly in System32 or SysWOW64: some of their subfolders (e.g. Tasks, spool\drivers\color) are writable by standard users
+        Details|re|i: '^"?(?:C:\\Windows|%%?SystemRoot%%?|%%?windir%%?)\\(?:System32|SysWOW64)\\[^\\/"]+\.dll"?$'
+    condition: selection and (selection_path_traversal or not 1 of filter_main_*)
+falsepositives:
+    - Third-party handwriting recognition software that is installed outside of the Program Files directories
+level: medium
+regression_tests_path: regression_data/rules/windows/registry/registry_set/registry_set_persistence_handwriting_recognizer_dll/info.yml

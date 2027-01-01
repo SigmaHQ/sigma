@@ -1,0 +1,56 @@
+title: AutoPlay Or Still Image Event Handler Registration
+id: 44499296-5963-4afb-9d32-8636e73bdc76
+status: experimental
+description: |
+    Detects the registration or modification of an AutoPlay handler ("Explorer\AutoplayHandlers\Handlers") or of a Windows Image Acquisition / Still Image push model application ("StillImage\Registered Applications" and "StillImage\Events\STIProxyEvent").
+    Writes by Windows Installer or the Windows servicing stack are excluded.
+    The program behind an AutoPlay handler is started by the shell when a matching media or device arrives, and a registered Still Image application is started when a scanner or camera event such as a button press occurs.
+    An attacker can add a handler or redirect the "InvokeProgID", "InvokeVerb", "ProgID", "InitCmdLine" or "CLSID" value of a handler that an installed product already registered.
+    This gives an event triggered persistence that autostart inventories rarely show.
+    Media player installers that are not based on Windows Installer (for example VLC) register handlers the same way, so this is a hunting rule: review the writing process and the handler values.
+references:
+    - https://www.hexacorn.com/blog/2019/09/07/beyond-good-ol-run-key-part-114/
+    - https://www.hexacorn.com/blog/2012/07/23/beyond-good-ol-run-key/
+    - https://learn.microsoft.com/en-us/windows/win32/shell/how-to-register-a-handler-for-a-device-event
+author: elhoim
+date: 2026-11-12
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546
+    - detection.threat-hunting
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_autoplay:
+        TargetObject|contains: '\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\'
+        TargetObject|endswith:
+            - '\CLSID'
+            - '\InitCmdLine'
+            - '\InvokeProgID'
+            - '\InvokeVerb'
+            - '\ProgID'
+    selection_wia:
+        TargetObject|contains:
+            - '\Microsoft\Windows\CurrentVersion\StillImage\Registered Applications\'
+            - '\Control\StillImage\Events\STIProxyEvent\'
+    filter_main_empty:
+        Details: '(Empty)'
+    filter_main_msiexec:
+        Image:
+            - 'C:\Windows\System32\msiexec.exe'
+            - 'C:\Windows\SysWOW64\msiexec.exe'
+    filter_main_servicing_trustedinstaller:
+        Image: 'C:\Windows\servicing\TrustedInstaller.exe'
+    filter_main_servicing_tiworker:
+        Image|startswith: 'C:\Windows\WinSxS\'
+        Image|endswith: '\TiWorker.exe'
+    filter_main_media_player_setup:
+        Image: 'C:\Windows\System32\unregmp2.exe'
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Installers of media players (for example VLC), disc burning, photo or scanner software that are not based on Windows Installer
+    - Scanner and multifunction printer driver packages that register their scan utility for device events
+level: low
+regression_tests_path: regression_data/rules-threat-hunting/windows/registry/registry_set/registry_set_persistence_autoplay_wia_handlers/info.yml
