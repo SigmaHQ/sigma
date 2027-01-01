@@ -1,5 +1,8 @@
 title: Potential PowerShell Console History Access Attempt via History File
 id: f4ff7323-b5fc-4323-8b52-6b9408e15788
+related:
+    - id: 8b1f125c-c933-46d0-a510-1ab15cc45326
+      type: similar
 status: experimental
 description: |
     Detects potential access attempts to the PowerShell console history directly via history file (ConsoleHost_history.txt).
@@ -8,6 +11,7 @@ references:
     - https://0xdf.gitlab.io/2018/11/08/powershell-history-file.html
 author: Luc Génaux
 date: 2025-04-03
+modified: 2026-12-16
 tags:
     - attack.credential-access
     - attack.t1552.001
@@ -19,7 +23,12 @@ detection:
         CommandLine|contains:
             - 'ConsoleHost_history.txt'
             - '(Get-PSReadLineOption).HistorySavePath'
-    condition: selection
+    filter_main_removal:
+        CommandLine|contains:
+            - 'Remove-Item '
+            - 'rm '
+            - 'del '
+    condition: selection and not 1 of filter_main_*
 falsepositives:
     - Legitimate access of the console history file is possible
 level: medium
