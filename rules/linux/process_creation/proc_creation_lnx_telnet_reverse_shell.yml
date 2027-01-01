@@ -1,0 +1,37 @@
+title: Potential Telnet Reverse Shell Execution
+id: b2185042-40ad-414c-a5bf-cd1496f55ae1
+status: experimental
+description: |
+    Detects execution of "telnet" in the command line patterns used to build a reverse shell, either by piping a shell through two telnet sessions or by using a named pipe created with "mkfifo".
+    This is a well known cheat-sheet technique used when netcat is not installed on the target host.
+references:
+    - https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+    - https://www.revshells.com/
+    - https://gtfobins.github.io/gtfobins/telnet/
+author: ZweeTy23
+date: 2026-12-21
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_telnet_pipe:
+        CommandLine|contains|all:
+            - 'telnet '
+            - '| telnet '
+    selection_telnet_fifo:
+        CommandLine|contains|all:
+            - 'mkfifo '
+            - 'telnet '
+    selection_shell:
+        CommandLine|contains:
+            - '/bin/sh'
+            - '/bin/bash'
+            - '| sh '
+            - '| bash '
+    condition: selection_shell and 1 of selection_telnet_*
+falsepositives:
+    - Unlikely
+level: high
