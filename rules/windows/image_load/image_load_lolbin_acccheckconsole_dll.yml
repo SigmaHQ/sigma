@@ -1,0 +1,36 @@
+title: Potential DLL Sideloading Via AccCheckConsole.EXE
+id: c2b3a9c9-0a66-4e8a-aea2-a4c4f95dd933
+status: experimental
+description: |
+    Detects AccCheckConsole.exe loading a DLL outside common system and program directories.
+    Group-IB observed Dark Pink checking for the executable but did not observe the group using it to load a DLL.
+references:
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/AccCheckConsole/
+    - https://learn.microsoft.com/en-us/windows/win32/winauto/the-accchecker-console
+    - https://www.group-ib.com/blog/dark-pink-episode-2/
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1574.001
+    - attack.t1127
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\AccCheckConsole.exe'
+        ImageLoaded|endswith: '.dll'
+    filter_main_system:
+        ImageLoaded|contains:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+            - 'C:\Windows\WinSxS\'
+            - 'C:\Windows\Microsoft.NET\'
+            - 'C:\Program Files\'
+            - 'C:\Program Files (x86)\'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Legitimate use of the UI Accessibility Checker with verification routine DLLs stored in user directories
+level: medium

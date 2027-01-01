@@ -1,0 +1,41 @@
+title: Kernel Driver Service Registered From Suspicious Path
+id: e63c949e-af9c-435e-af67-fd840d5af84a
+status: experimental
+description: |
+    Detects a Windows service ImagePath registry value pointing to a .sys file under a suspicious path.
+    This can indicate vulnerable-driver staging, but the registry write does not establish that the driver loaded or was exploited.
+references:
+    - https://www.loldrivers.io/
+    - https://www.huntress.com/blog/encase-byovd-edr-killer
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1543.003
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Services\'
+        TargetObject|endswith: '\ImagePath'
+        Details|endswith: '.sys'
+    selection_paths:
+        Details|contains:
+            - '\Users\'
+            - '\Temp\'
+            - '\Tmp\'
+            - '\AppData\'
+            - '\ProgramData\'
+            - '\Windows\Temp\'
+            - '\PerfLogs\'
+            - '\Downloads\'
+            - '\Public\'
+            - '\Windows\Tasks\'
+    filter_main_defender:
+        Details|contains: '\ProgramData\Microsoft\Windows Defender\'
+    condition: all of selection* and not 1 of filter_main_*
+falsepositives:
+    - Some legitimate software installs drivers from ProgramData or vendor temp paths; baseline and filter known-good driver paths
+level: high
