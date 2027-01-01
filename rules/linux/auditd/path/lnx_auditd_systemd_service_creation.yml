@@ -6,7 +6,7 @@ references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1543.002/T1543.002.md
 author: 'Pawel Mazur'
 date: 2022-02-03
-modified: 2022-02-06
+modified: 2026-12-22
 tags:
     - attack.privilege-escalation
     - attack.persistence
@@ -22,8 +22,18 @@ detection:
         name|startswith:
             - '/usr/lib/systemd/system/'
             - '/etc/systemd/system/'
+            - '/etc/systemd/user/'
+            - '/etc/xdg/systemd/user/'
+            - '/usr/local/lib/systemd/system/'
+            - '/usr/local/lib/systemd/user/'
+            - '/usr/local/share/systemd/user/'
     name_2:
-        name|contains: '/.config/systemd/user/'
+        name|contains:
+            - '/.config/systemd/user/'
+            - '/.local/share/systemd/user/'
+    name_3:
+        name|startswith: '/run/user/'
+        name|contains: '/systemd/user/'
     condition: path and 1 of name_*
 falsepositives:
     - Admin work like legit service installs.
