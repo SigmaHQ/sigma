@@ -5,8 +5,10 @@ description: |
     Detects attempts to execute remote commands, within a Pod's container using e.g. the "kubectl exec" command.
 references:
     - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Exec%20into%20container/
+    - https://github.com/kubernetes/enhancements/blob/52a683f6719922b8368ec09ab92ab06b227c0b48/keps/sig-api-machinery/4006-transition-spdy-to-websockets/README.md
 author: Leo Tsaousis (@laripping)
 date: 2024-03-26
+modified: 2026-12-28
 tags:
     - attack.t1609
     - attack.execution
@@ -16,7 +18,9 @@ logsource:
     service: audit
 detection:
     selection:
-        verb: 'create'
+        verb:
+            - 'create' # SPDY, the default before Kubernetes v1.30
+            - 'get' # WebSocket, the default since Kubernetes v1.30
         objectRef.resource: 'pods'
         objectRef.subresource: 'exec'
     condition: selection
