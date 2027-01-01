@@ -1,0 +1,50 @@
+title: Inbox Rule Forwarding Mail Combined With Message Hiding Action
+id: ea90afe5-74f9-450e-bc55-100f52f538f6
+related:
+    - id: c726e007-2cd0-4a55-abfb-79730fbedee5 # Mail Forwarding/Redirecting Activity In O365 (threat-hunting)
+      type: similar
+    - id: d3577be1-42c9-44a7-b56e-2e8de97349d3 # Inbox Rules Creation Or Update Activity in O365 (threat-hunting)
+      type: similar
+status: experimental
+description: |
+    Detects creation or modification of an Exchange Online inbox rule that both forwards or redirects mail
+    and hides messages from the mailbox owner (delete, soft-delete, mark as read or move to another folder) in a single rule.
+    This combination is a common Business Email Compromise pattern: the attacker keeps receiving a copy of the victim's mail
+    while the victim does not see the forwarded messages. Either action on its own is common in legitimate rules; the combination is much rarer.
+references:
+    - https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/new-inboxrule?view=exchange-ps
+    - https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-inboxrule?view=exchange-ps
+    - https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account
+    - https://redcanary.com/threat-detection-report/techniques/email-hiding-rules/
+author: Mitigating-attack
+date: 2026-12-16
+tags:
+    - attack.collection
+    - attack.t1114.003
+    - attack.stealth
+    - attack.t1564.008
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'Parameters' field is a list of dict (Name/Value). Map it so that parameter names are searchable; a greedy string match over the whole field is used here."
+detection:
+    selection_operation:
+        Operation:
+            - 'New-InboxRule'
+            - 'Set-InboxRule'
+    selection_forward:
+        Parameters|contains:
+            - 'ForwardTo'
+            - 'ForwardAsAttachmentTo'
+            - 'RedirectTo'
+    selection_hide:
+        Parameters|contains:
+            - 'DeleteMessage'
+            - 'SoftDeleteMessage'
+            - 'MarkAsRead'
+            - 'MoveToFolder'
+    condition: all of selection_*
+falsepositives:
+    - Users or administrators forwarding a shared or legacy mailbox to another mailbox and filing the original away
+    - Parameters explicitly set to False (for example '-DeleteMessage $false') still match the parameter name
+level: high
