@@ -1,0 +1,40 @@
+title: NTDS.dit Database Accessed Locally
+id: f3c42c0d-41be-4ae9-8889-76652de95465
+status: experimental
+description: |
+    Detects a process opening or reading the Active Directory database file
+    (Windows\NTDS\ntds.dit) on a domain controller outside the process that hosts the
+    ESE engine. Attackers copy the file locally after creating a volume shadow copy or
+    after using ntdsutil IFM, then exfiltrate it for offline credential extraction this
+    event is the local collection step and is not covered by the existing rule for
+    ntds.dit transfers over network shares.
+references:
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663
+    - https://www.ired.team/offensive-security/credential-access-and-credential-dumping/ntds.dit-enumeration
+    - https://stealthbits.com/blog/extracting-password-hashes-from-the-ntds-dit-file/
+author: wonzt
+date: 2026-12-10
+tags:
+    - attack.credential-access
+    - attack.t1003.003
+logsource:
+    product: windows
+    service: security
+    definition: |
+        Requires the advanced audit policy "Object Access > Audit File System" plus a SACL
+        on the NTDS directory (or the whole volume) that audits handle requests and read
+        access. Without that SACL the DC generates no 4656/4663 event for the file.
+detection:
+    selection:
+        EventID:
+            - 4656
+            - 4663
+        ObjectType: 'File'
+        ObjectName|endswith: '\ntds.dit'
+    filter_main_ese_engine:
+        ProcessName|endswith: '\lsass.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Domain controller backup and disaster-recovery software reading ntds.dit
+    - Authorized Active Directory health-check or migration tooling run by administrators
+level: high
