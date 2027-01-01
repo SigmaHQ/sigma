@@ -1,0 +1,28 @@
+title: Windows Script Host Runtime Loaded by IIS Worker Process
+id: 2c9d7d1c-64a2-4d0b-8f0c-3a2b9a7e51f4
+status: experimental
+description: |
+    Detects the IIS worker process (w3wp.exe) loading wshom.ocx, the library that implements the WScript.Shell COM object.
+    Web shells and exploits such as those for CVE-2026-142748 (NemesIIS) use this object to run commands from inside the worker process.
+references:
+    - https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/
+    - https://www.threatlocker.com/resources/blog/nemesiis-cve-2026-142748-how-to-identify-exploitation.html
+author: Thomas Patzke (AI assisted)
+date: 2026-12-27
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.t1059.005
+    - attack.t1505.003
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\w3wp.exe'
+        ImageLoaded|endswith: '\wshom.ocx'
+    condition: selection
+falsepositives:
+    - Legacy classic ASP or ASP.NET applications that use WScript.Shell or WScript.Network
+level: medium
+regression_tests_path: regression_data/rules/windows/image_load/image_load_win_iis_worker_wshom/info.yml
