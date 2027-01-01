@@ -1,0 +1,36 @@
+title: Evasive Panda MgBot Suspicious Goopdate.DLL Sideloading
+id: 7a9e3b10-4c21-4d89-9b41-261222000101
+status: experimental
+description: Detects DLL sideloading of an unsigned or non-Google goopdate.dll from ProgramData or Users Public directories, matching Evasive Panda (MgBot) loader persistence abusing signed AvastBrowserUpdate.exe.
+references:
+    - https://github.com/diaomaonoble/mgbot-endpoint-audit-kit/blob/365d2e6a4a861405fee4269cf3c7accbeb41be0d/threat-intel/MGBOT_2025_PUBLIC_IOCS.md
+    - https://www.virustotal.com/gui/file/18de31d53a9c59b97a2a0ef1c4548ee89d82d582f2c644746d760934178f777b/relations
+author: diaomaonoble
+date: 2026-12-22
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1574.001
+    - detection.emerging-threats
+logsource:
+    category: image_load
+    product: windows
+detection:
+    selection:
+        ImageLoaded|endswith: '\goopdate.dll'
+        ImageLoaded|contains:
+            - '\ProgramData\Microsoft\MF\'
+            - '\ProgramData\Microsoft\eHome\'
+            - '\ProgramData\Microsoft\ODBC\'
+            - '\Users\Public\'
+    filter_main_google:
+        Signed: 'true'
+        Signature|contains:
+            - 'Google LLC'
+            - 'Google Inc'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unlikely; legitimate Google Update goopdate.dll is signed by Google and installed under Google Update paths.
+level: high
