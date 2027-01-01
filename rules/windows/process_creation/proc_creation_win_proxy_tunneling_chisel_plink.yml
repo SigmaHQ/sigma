@@ -1,0 +1,40 @@
+title: Reverse Proxy Tunneling via Chisel or Plink
+id: 6e1d94b7-2f8a-49c1-a305-8b42f1c907d4
+status: experimental
+description: >-
+    Detects command-line execution of proxy tunneling utilities such as Chisel
+    and Plink configured for reverse port forwarding or SOCKS proxying.
+references:
+    - https://github.com/HeyImCA/threat-hunting
+author: C
+date: 2026-12-30
+tags:
+    - attack.command-and-control
+    - attack.t1090
+    - attack.t1090.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_chisel_base:
+        CommandLine|contains|all:
+            - 'client'
+            - 'R:'
+    selection_chisel_ports:
+        CommandLine|contains:
+            - 'socks'
+            - ':1080'
+            - ':8080'
+            - ':9050'
+    selection_plink_img:
+        - Image|endswith: '\plink.exe'
+        - OriginalFileName: 'Plink'
+    selection_plink_flags:
+        CommandLine|contains:
+            - ' -R '
+            - ' -D '
+            - ' -L '
+    condition: (selection_chisel_base and selection_chisel_ports) or (selection_plink_img and selection_plink_flags)
+falsepositives:
+    - Authorized developer or administrator SSH port forwarding
+level: high
