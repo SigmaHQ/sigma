@@ -1,0 +1,41 @@
+title: Ollama Configured To Listen On All Network Interfaces Via Launchctl
+id: 6ca6f4a1-4b1b-4328-9c0e-ee0195e0de6e
+related:
+    - id: d1044c6d-ac76-4285-9466-95d7d7210672
+      type: similar
+status: experimental
+description: |
+    Detects "launchctl setenv" being used to set "OLLAMA_HOST" to a value that makes the Ollama API listen on every network interface.
+    Ollama only listens on the loopback address by default and its local API has no authentication, so anyone who can reach the port can run, pull or delete models.
+references:
+    - https://docs.ollama.com/faq
+    - https://docs.ollama.com/api/authentication
+    - https://github.com/ollama/ollama/blob/c3313e994ca12597224665d8968bda30675e8fc5/envconfig/config.go
+    - https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama
+author: Mustafa Akpinar
+date: 2026-12-25
+tags:
+    - attack.initial-access
+    - attack.persistence
+    - attack.t1133
+logsource:
+    category: process_creation
+    product: macos
+detection:
+    selection_img:
+        Image|endswith: '/launchctl'
+        CommandLine|contains|all:
+            - 'setenv'
+            - 'OLLAMA_HOST'
+    selection_value:
+        CommandLine|contains:
+            - '0.0.0.0'
+            - '[::]'
+            - '://:' # Scheme and port with no host, e.g. "http://:11434"
+            - 'OLLAMA_HOST :' # Port with no host, e.g. ":11434", or "::"
+    filter_main_loopback:
+        CommandLine|contains: 'OLLAMA_HOST ::1' # IPv6 loopback without brackets
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrators or developers intentionally sharing an Ollama server on a trusted network
+level: medium

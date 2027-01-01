@@ -1,0 +1,38 @@
+title: Ollama Configured To Listen On All Network Interfaces
+id: d1044c6d-ac76-4285-9466-95d7d7210672
+related:
+    - id: 6ca6f4a1-4b1b-4328-9c0e-ee0195e0de6e
+      type: similar
+status: experimental
+description: |
+    Detects the "OLLAMA_HOST" environment variable being set, for a user or system-wide, to a value that makes the Ollama API listen on every network interface.
+    Ollama only listens on the loopback address by default and its local API has no authentication, so anyone who can reach the port can run, pull or delete models.
+references:
+    - https://docs.ollama.com/faq
+    - https://docs.ollama.com/api/authentication
+    - https://github.com/ollama/ollama/blob/c3313e994ca12597224665d8968bda30675e8fc5/envconfig/config.go
+    - https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama
+author: Mustafa Akpinar
+date: 2026-12-25
+tags:
+    - attack.initial-access
+    - attack.persistence
+    - attack.t1133
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection_target:
+        TargetObject|endswith: '\Environment\OLLAMA_HOST'
+    selection_details:
+        - Details|contains:
+              - '0.0.0.0'
+              - '[::]'
+              - '://:' # Scheme and port with no host, e.g. "http://:11434"
+        - Details|startswith: ':' # Port with no host, e.g. ":11434", or "::"
+    filter_main_loopback:
+        Details|startswith: '::1' # IPv6 loopback without brackets
+    condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrators or developers intentionally sharing an Ollama server on a trusted network
+level: medium
