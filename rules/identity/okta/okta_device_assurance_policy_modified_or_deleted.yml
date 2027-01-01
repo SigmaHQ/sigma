@@ -1,0 +1,31 @@
+title: Okta Device Assurance Policy Modified or Deleted
+id: f0261a32-c2af-4bba-9f31-ba0025a01f66
+status: experimental
+description: |
+    Detects when an Okta device assurance policy is updated or deleted.
+    Device assurance policies define the posture a device must meet, such as a minimum OS version, disk encryption or screen lock, and authentication policy rules evaluate them when granting access.
+    Weakening or removing a policy lets devices that would otherwise be denied satisfy those rules.
+references:
+    - https://developer.okta.com/docs/reference/api/event-types/
+    - https://developer.okta.com/docs/api/openapi/okta-management/management/tag/DeviceAssurance/
+author: Alex @sifex
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556.009
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType:
+            - device.assurance.policy.update
+            - device.assurance.policy.delete
+    condition: selection
+falsepositives:
+    - Administrators tuning or retiring device posture requirements
+    - Infrastructure as code tools that manage device assurance policies
+level: medium
+regression_tests_path: regression_data/rules/okta/okta_device_assurance_policy_modified_or_deleted/info.yml
