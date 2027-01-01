@@ -1,0 +1,42 @@
+title: Potential Privilege Escalation Via Unshare User Namespace Root Mapping
+id: 28d0e75f-a8a1-4f76-9bb5-ffc91ad22593
+status: experimental
+description: |
+    Detects execution of "unshare" with options that map the current user to root inside a new user namespace (e.g. "-r", "--map-root-user") while spawning a shell or an interpreter.
+    This technique gives an unprivileged user a full set of capabilities within the namespace and is commonly used as a first step in local privilege escalation and container escape exploits (e.g. those abusing OverlayFS, netfilter or cgroup bugs).
+    Review the parent process and the user. Legitimate use exists in rootless container tooling, build sandboxes and developer workflows.
+references:
+    - https://man7.org/linux/man-pages/man1/unshare.1.html
+    - https://man7.org/linux/man-pages/man7/user_namespaces.7.html
+    - https://gtfobins.github.io/gtfobins/unshare/
+author: ZweeTy23
+date: 2026-12-21
+tags:
+    - attack.privilege-escalation
+    - attack.t1068
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/unshare'
+    selection_userns:
+        CommandLine|contains:
+            - ' --map-root-user'
+            - ' --map-user=0'
+            - ' -Ur'
+            - ' -rU'
+            - ' -r '
+    selection_shell:
+        CommandLine|contains:
+            - '/bin/ash'
+            - '/bin/bash'
+            - '/bin/dash'
+            - '/bin/sh'
+            - '/bin/zsh'
+            - 'python'
+            - 'perl'
+    condition: all of selection_*
+falsepositives:
+    - Rootless container runtimes, build sandboxes (e.g. bubblewrap-like wrappers, CI runners) and developers testing namespaces
+level: medium
