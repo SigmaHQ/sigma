@@ -1,0 +1,39 @@
+title: AI Coding Agent CLI With Permission Bypass Spawned By Script Interpreter - Linux
+id: 2f3b8c4b-bba2-4fda-8177-d21a0b3b9d3b
+related:
+    - id: 3a665b29-4cf7-401f-a73a-d2c6f1666cfe
+      type: similar
+status: experimental
+description: |
+    Detects an AI coding agent CLI started with an option that skips its permission prompts, such as Claude Code's "--dangerously-skip-permissions", Gemini CLI's "--yolo" or Amazon Q's "--trust-all-tools", by a script interpreter such as node or bun.
+    People usually start these tools from an interactive shell. A script interpreter as the parent matches the malicious Nx npm packages of August 2025, whose install script ran local AI agents with their permission checks turned off to search the machine for secrets.
+references:
+    - https://snyk.io/blog/weaponizing-ai-coding-agents-for-malware-in-the-nx-malicious-package
+    - https://socket.dev/blog/nx-packages-compromised
+author: Brendan Chamberlain
+date: 2026-12-23
+tags:
+    - attack.execution
+    - attack.t1059.007
+    - attack.credential-access
+    - attack.t1552.001
+    - attack.initial-access
+    - attack.t1195.002
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_parent:
+        ParentImage|endswith:
+            - '/node'
+            - '/bun'
+            - '/deno'
+    selection_cli:
+        CommandLine|contains:
+            - ' --dangerously-skip-permissions'
+            - ' --yolo'
+            - ' --trust-all-tools'
+    condition: all of selection_*
+falsepositives:
+    - Developer scripts or agent orchestration tools written in Node.js that start coding agents unattended on purpose
+level: high
