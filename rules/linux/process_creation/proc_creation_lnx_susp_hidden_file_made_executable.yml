@@ -1,0 +1,35 @@
+title: Hidden File Made Executable
+id: 6d896d7e-014b-4818-847c-84a694d81f2a
+status: experimental
+description: |
+    Detects a chmod that makes a hidden file (a path whose name starts with a dot, for
+    example /root/.16) executable. SSH botnet droppers upload a hidden payload and then mark
+    it executable right after logging in, often reusing the guessed password through
+    "sudo -S". Making a dot-file executable is rarely normal administration, especially in a
+    brand new session.
+references:
+    - https://github.com/realzephaniahjohnson/ssh-botnet-incident-report/tree/c3e40996127f666df8e872e92cb6d60bb1e1067e
+author: Nick Costa (EmberStack)
+date: 2026-12-30
+tags:
+    - attack.stealth
+    - attack.defense-impairment
+    - attack.t1222.002
+    - attack.t1564.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_chmod:
+        CommandLine|contains:
+            - 'chmod +x'
+            - 'chmod 777'
+            - 'chmod 755'
+            - 'chmod u+x'
+            - 'chmod a+x'
+    selection_hidden:
+        CommandLine|re: '/\.[^/ ]'
+    condition: all of selection_*
+falsepositives:
+    - Administrators or installers that mark a dot-file executable, for example a script under a user's ~/.local
+level: medium
