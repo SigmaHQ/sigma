@@ -1,0 +1,57 @@
+title: Local LLM Inference Server Bound To All Network Interfaces
+id: 78897e92-a379-4c41-9984-05758b92fac4
+status: experimental
+description: |
+    Detects local LLM inference and proxy servers (vLLM, llama.cpp server, LiteLLM, Text Generation Inference, or containerized Ollama) started with command-line flags binding the API listener to all network interfaces (0.0.0.0 or ::).
+    Many local LLM runtimes do not enforce authentication by default; exposing their API endpoints beyond localhost can permit unauthorized inference, model exfiltration, SSRF, or remote abuse.
+references:
+    - https://docs.ollama.com/faq
+    - https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html
+    - https://docs.litellm.ai/docs/proxy/deploy
+    - https://github.com/remmapai/remmap
+author: RemMap
+date: 2027-01-01
+tags:
+    - attack.initial-access
+    - attack.exfiltration
+    - attack.t1190
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection_server_bin:
+        Image|endswith:
+            - '/llama-server'
+            - '/vllm'
+            - '/litellm'
+            - '/text-generation-launcher'
+            - '/lmdeploy'
+    selection_python_server:
+        Image|endswith:
+            - '/python'
+            - '/python3'
+        CommandLine|contains:
+            - 'vllm.entrypoints'
+            - 'llama_cpp.server'
+            - 'litellm'
+            - 'mlx_lm.server'
+    selection_bind_flag:
+        CommandLine|contains:
+            - '--host 0.0.0.0'
+            - '--host=0.0.0.0'
+            - '--host ::'
+            - '--host=::'
+            - '-H 0.0.0.0'
+            - '--hostname 0.0.0.0'
+            - '--hostname=0.0.0.0'
+    selection_docker_ollama:
+        Image|endswith:
+            - '/docker'
+            - '/podman'
+        CommandLine|contains|all:
+            - 'ollama'
+            - 'OLLAMA_HOST=0.0.0.0'
+    condition: ((selection_server_bin or selection_python_server) and selection_bind_flag) or selection_docker_ollama
+falsepositives:
+    - Dedicated inference servers intentionally exposed on an internal or segmented network behind a reverse proxy or firewall.
+level: medium
