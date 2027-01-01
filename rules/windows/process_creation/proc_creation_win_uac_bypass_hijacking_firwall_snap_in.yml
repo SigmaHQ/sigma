@@ -6,6 +6,7 @@ references:
     - https://www.elastic.co/guide/en/security/current/uac-bypass-via-windows-firewall-snap-in-hijack.html#uac-bypass-via-windows-firewall-snap-in-hijack
 author: Tim Rauch, Elastic (idea)
 date: 2022-09-27
+modified: 2026-12-14
 tags:
     - attack.privilege-escalation
     - attack.t1548
@@ -17,7 +18,9 @@ detection:
         ParentImage|endswith: '\mmc.exe'
         ParentCommandLine|contains: 'WF.msc'
     filter:
-        Image|endswith: '\WerFault.exe'
+        Image:
+            - 'C:\Windows\System32\WerFault.exe'
+            - 'C:\Windows\SysWOW64\WerFault.exe'
     condition: selection and not filter
 falsepositives:
     - Unknown
