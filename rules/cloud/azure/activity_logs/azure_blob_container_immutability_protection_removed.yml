@@ -1,0 +1,31 @@
+title: Azure Blob Container Immutability Protection Removed
+id: b9b0742d-fa29-441f-be4a-6d57e7e9d81c
+status: experimental
+description: |
+    Detects the deletion of an unlocked immutability policy or the removal of a legal hold on an Azure Blob Storage container.
+    Both stop the blobs in the container, often backups, from being changed or deleted. A legal hold also blocks deletion of the whole storage account. Storm-0501 deleted immutability policies before destroying data in its cloud ransomware attacks.
+references:
+    - https://www.microsoft.com/en-us/security/blog/2025/08/27/storm-0501s-evolving-techniques-lead-to-cloud-based-ransomware/
+    - https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-container-level-worm-policies
+    - https://learn.microsoft.com/en-us/rest/api/storagerp/blob-containers/delete-immutability-policy
+    - https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage#microsoftstorage
+author: 'Bartosz Siedlikowski @bsiedlikowski'
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+    - attack.impact
+    - attack.t1490
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName:
+            - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/IMMUTABILITYPOLICIES/DELETE'
+            - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/CLEARLEGALHOLD/ACTION'
+    condition: selection
+falsepositives:
+    - Administrators deleting a policy that was created for testing before it was locked
+    - Removing a legal hold after the related legal case or investigation has ended
+level: medium
