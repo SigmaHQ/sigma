@@ -6,8 +6,10 @@ related:
 status: experimental
 description: |
     Detects a modification of the "CN=AdminSDHolder,CN=System" object of an Active Directory domain.
-    The AdminSDHolder object is the permission template that the SDProp process copies every 60 minutes onto all protected accounts and groups (Domain Admins, Enterprise Admins, Administrators, krbtgt...).
-    An attacker who adds an ACE for a controlled principal to this object obtains a persistent backdoor: SDProp grants the same rights on every protected object and re-applies them whenever they are removed.
+    The AdminSDHolder object is the permission template that the SDProp process copies every 60 minutes
+    onto all protected accounts and groups (Domain Admins, Enterprise Admins, Administrators, krbtgt...).
+    An attacker who adds an ACE for a controlled principal to this object obtains a persistent backdoor:
+    SDProp grants the same rights on every protected object and re-applies them whenever they are removed.
     The object is not changed by normal domain operations, so any modification is worth an investigation.
 references:
     - https://adsecurity.org/?p=1906
@@ -15,8 +17,9 @@ references:
     - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136
     - https://github.com/elastic/detection-rules/blob/f4ef34b1c996da53880053dd497ca546c1b0bbfa/rules/windows/persistence_ad_adminsdholder.toml
     - https://netwrix.com/en/resources/blog/adminsdholder/
+    - https://thedfirreport.com/wp-content/uploads/2023/11/WS_FTP-Exploit-Activity-leads-to-Sliver.pdf
 author: elhoim
-date: 2026-11-09
+date: 2027-01-01
 tags:
     - attack.persistence
     - attack.privilege-escalation
@@ -35,7 +38,8 @@ detection:
         ObjectDN|startswith: 'CN=AdminSDHolder,CN=System,'
     condition: selection
 falsepositives:
-    - Installation or upgrade of products that extend the AdminSDHolder permissions, such as Microsoft Exchange Server "Setup /PrepareAD", Active Directory schema or domain preparation (adprep) or identity management suites. Validate the account, the attribute and the time window against the change management records.
+    - Installation or upgrade of products that extend the AdminSDHolder permissions, such as Microsoft Exchange
+      Server "Setup /PrepareAD", Active Directory schema or domain preparation (adprep) or identity management suites.
     - Deliberate hardening of the AdminSDHolder ACL by a Tier 0 administrator.
 level: high
 regression_tests_path: regression_data/rules/windows/builtin/security/win_security_adminsdholder_object_modification/info.yml
