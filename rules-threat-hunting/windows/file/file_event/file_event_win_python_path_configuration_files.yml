@@ -14,8 +14,10 @@ references:
     - https://www.volexity.com/blog/2024/04/12/zero-day-exploitation-of-unauthenticated-remote-code-execution-vulnerability-in-globalprotect-cve-2024-3400/
     - https://www.virustotal.com/gui/file/3de2a4392b8715bad070b2ae12243f166ead37830f7c6d24e778985927f9caac
     - https://docs.python.org/3/library/site.html
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1546/python_pth_file_creation/python_pth_file_creation.log
 author: Andreas Braathen (mnemonic.io), Nasreddine Bencherchali (Nextron Systems)
 date: 2024-04-25
+modified: 2026-12-23
 tags:
     - attack.execution
     - attack.t1059.006
@@ -25,13 +27,19 @@ logsource:
     category: file_event
 detection:
     selection:
-        TargetFilename|re: '(?i)\\(venv|python(.+)?)\\lib\\site-packages\\' # Covers both Virtual envs and default paths
+        TargetFilename|contains: '\site-packages\' # Covers virtual environments, conda environments and default paths
         TargetFilename|endswith: '.pth'
-    filter_main_python:
-        Image|endswith: '\python.exe'
+    filter_main_known:
         TargetFilename|endswith:
-            - '\pywin32.pth' # VS Studio Python extension
+            - '-nspkg.pth'
+            - '\_virtualenv.pth'
+            - '\a1_coverage.pth'
             - '\distutils-precedence.pth'
+            - '\easy-install.pth'
+            - '\pywin32.pth' # VS Studio Python extension
+            - '\setuptools.pth'
+    filter_main_editable:
+        TargetFilename|contains: '\__editable__'
     condition: selection and not 1 of filter_main_*
 falsepositives:
     - Although .pth files are discouraged due to potential security implications, these are legitimate files by specification.

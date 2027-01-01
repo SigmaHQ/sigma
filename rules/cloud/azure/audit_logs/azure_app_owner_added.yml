@@ -4,8 +4,10 @@ status: test
 description: Detects when a new owner is added to an application. This gives that account privileges to make modifications and configuration changes to the application.
 references:
     - https://learn.microsoft.com/en-us/entra/architecture/security-operations-applications#new-owner
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/azure_ad_add_serviceprincipal_owner/azure-audit.log
 author: Mark Morowczynski '@markmorow', Bailey Bercik '@baileybercik'
 date: 2022-06-02
+modified: 2026-12-23
 tags:
     - attack.t1552
     - attack.credential-access
@@ -14,7 +16,10 @@ logsource:
     service: auditlogs
 detection:
     selection:
-        properties.message: Add owner to application
+        - properties.message: Add owner to application
+        - operationName:
+              - 'Add owner to application'
+              - 'Add owner to service principal'
     condition: selection
 falsepositives:
     - When a new application owner is added by an administrator

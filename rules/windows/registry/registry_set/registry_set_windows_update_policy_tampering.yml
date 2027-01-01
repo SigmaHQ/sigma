@@ -1,0 +1,40 @@
+title: Windows Update Policy Tampering Via Registry
+id: fd41e667-a698-415a-be9b-0b3dc2a7d515
+status: experimental
+description: |
+    Detects registry modifications of the Windows Update policies that disable automatic updates, the automatic reboot after updates or the connection to the Windows Update servers.
+    Malware changes these policies to keep a system in a vulnerable state and to avoid reboots that would interrupt its activity.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+    - https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1112
+    - attack.t1685
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_enable:
+        TargetObject|endswith:
+            - '\Policies\Microsoft\Windows\WindowsUpdate\AU\NoAutoRebootWithLoggedOnUsers'
+            - '\Policies\Microsoft\Windows\WindowsUpdate\AU\NoAutoUpdate'
+            - '\Policies\Microsoft\Windows\WindowsUpdate\DisableWindowsUpdateAccess'
+            - '\Policies\Microsoft\Windows\WindowsUpdate\DoNotConnectToWindowsUpdateInternetLocations'
+        Details: 'DWORD (0x00000001)'
+    selection_options:
+        TargetObject|endswith: '\Policies\Microsoft\Windows\WindowsUpdate\AU\AUOptions'
+        Details:
+            - 'DWORD (0x00000001)'
+            - 'DWORD (0x00000002)'
+    filter_main_group_policy:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Update policies that are deployed by management software or by local administrators
+level: medium

@@ -1,0 +1,31 @@
+title: Routing And Remote Access Router Manager DLL Changed
+id: 9e39bf54-8f7f-4503-9094-5e6b2010b6a9
+status: experimental
+description: |
+    Detects changes of the DLL path of a router manager of the Routing and Remote Access service by a process other than the service host.
+    The DLL configured there is loaded by the service, which is abused for persistence and privileged code execution.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1112/remote_access_reg/remote_access_reg.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1112
+    - attack.t1543.003
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Services\RemoteAccess\RouterManagers\'
+        TargetObject|endswith: '\DLLPath'
+    filter_main_svchost:
+        Image:
+            - 'C:\Windows\System32\services.exe'
+            - 'C:\Windows\System32\svchost.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unknown
+level: high

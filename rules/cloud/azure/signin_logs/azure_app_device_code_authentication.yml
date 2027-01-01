@@ -7,8 +7,10 @@ description: |
     This can be a misconfigured application or potentially something malicious.
 references:
     - https://learn.microsoft.com/en-us/entra/architecture/security-operations-applications#application-authentication-flows
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1528/device_code_authentication/azure-audit.log
 author: Mark Morowczynski '@markmorow', Bailey Bercik '@baileybercik'
 date: 2022-06-01
+modified: 2026-12-23
 tags:
     - attack.stealth
     - attack.t1078
@@ -20,7 +22,8 @@ logsource:
     service: signinlogs
 detection:
     selection:
-        properties.message: Device Code
+        - properties.message: Device Code
+        - properties.authenticationProtocol: 'deviceCode'
     condition: selection
 falsepositives:
     - Applications that are input constrained will need to use device code flow and are valid authentications.

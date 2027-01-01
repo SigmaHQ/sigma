@@ -1,0 +1,45 @@
+title: Data Destruction Via Shred Or Rm No-Preserve-Root
+id: f78db315-18e3-47ce-a21b-99a2246e7146
+status: experimental
+description: |
+    Detects the use of shred with options that overwrite and delete files and the use of rm with the option --no-preserve-root.
+    Both are used by attackers and wipers to destroy data.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_no_preserve_root/linux_auditd_no_preserve_root.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1485/linux_auditd_shred/auditd_proctitle_shred.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.t1485
+logsource:
+    product: linux
+    service: auditd
+    definition: |
+        The shred selection requires decoded PROCTITLE records.
+        The audit daemon writes the proctitle value hex encoded with NUL separated arguments if a command has arguments.
+        The value has to be converted to plain text with spaces as separator, e.g. by ausearch -i or by the log shipper.
+detection:
+    selection_shred_cmd:
+        type: 'PROCTITLE'
+        proctitle|contains: 'shred '
+    selection_shred_option:
+        proctitle|contains:
+            - ' --remove'
+            - ' -n '
+            - ' -u'
+            - ' -z'
+    selection_rm_type:
+        type: 'EXECVE'
+    selection_rm_cmd:
+        - a0: 'rm'
+        - a0|endswith: '/rm'
+    selection_rm_option:
+        - a1: '--no-preserve-root'
+        - a2: '--no-preserve-root'
+        - a3: '--no-preserve-root'
+        - a4: '--no-preserve-root'
+    condition: all of selection_shred_* or all of selection_rm_*
+falsepositives:
+    - Secure deletion by administrators
+level: medium

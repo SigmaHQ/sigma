@@ -1,0 +1,36 @@
+title: Shell Redirection To Network Pseudo Device
+id: a5fe7d15-6563-454f-ae4b-f966ff001e8b
+related:
+    - id: 6cc5fceb-9a71-4c23-aeeb-963abe0b279c # Suspicious Use of /dev/tcp
+      type: similar
+status: experimental
+description: |
+    Detects command lines that open the pseudo devices /dev/tcp or /dev/udp of bash and connect the input and output of a shell or of commands to it.
+    This is a common reverse shell technique that also works without the interactive flag of the shell.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/linux_bash_reverse_shell/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_dev:
+        CommandLine|contains:
+            - '/dev/tcp/'
+            - '/dev/udp/'
+    selection_redirect:
+        CommandLine|contains:
+            - '0>&1'
+            - '<&'
+            - '<>/dev/tcp/'
+            - '<>/dev/udp/'
+            - 'sh -i'
+    condition: all of selection_*
+falsepositives:
+    - Scripts that use /dev/tcp for port checks
+level: medium

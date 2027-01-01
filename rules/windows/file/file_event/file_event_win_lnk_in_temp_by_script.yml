@@ -1,0 +1,35 @@
+title: Shortcut File Created In Temp Directory By Script Interpreter
+id: a968771e-d0b0-409c-bf9f-b3115ea46004
+status: experimental
+description: |
+    Detects the creation of a shortcut file in a temporary directory by PowerShell or the Windows Script Host.
+    Phishing payloads drop shortcut files there before they are executed or moved to the startup folder.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1566.002/lnk_file_temp_folder/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.initial-access
+    - attack.t1204.002
+    - attack.t1566.002
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\cmd.exe'
+        TargetFilename|contains:
+            - '\AppData\Local\Temp\'
+            - '\Windows\Temp\'
+        TargetFilename|endswith: '.lnk'
+    condition: selection
+falsepositives:
+    - Installers that create shortcuts in a staging directory
+level: medium

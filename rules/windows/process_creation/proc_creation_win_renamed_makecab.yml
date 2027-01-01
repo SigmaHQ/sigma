@@ -1,0 +1,35 @@
+title: Renamed Cabinet Utility Execution
+id: 79c5ccca-9c3a-4171-9737-93012b4489c2
+related:
+    - id: 36480ae1-a1cb-4eaa-a0d6-29801d7e9142 # Potential Defense Evasion Via Binary Rename
+      type: similar
+status: experimental
+description: Detects the execution of the cabinet utilities makecab.exe, expand.exe or extrac32.exe under another file name based on the original file name in the version information.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036.003/renamed_lolbas_binary/cisco_evm.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.stealth
+    - attack.t1036.003
+    - attack.t1560.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        OriginalFileName:
+            - 'expand.exe'
+            - 'extrac32.exe'
+            - 'makecab.exe'
+    filter_main_name:
+        Image|endswith:
+            - '\diantz.exe'
+            - '\expand.exe'
+            - '\extrac32.exe'
+            - '\makecab.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unlikely
+level: medium

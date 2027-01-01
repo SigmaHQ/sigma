@@ -1,0 +1,35 @@
+title: Service Binary With Random Name In Windows Directory
+id: 7b41f728-303b-4048-b8fd-cd88719f88bf
+related:
+    - id: 6fb63b40-e02a-403e-9ffd-3bcc1d749442 # Metasploit Or Impacket Service Installation Via SMB PsExec
+      type: similar
+status: experimental
+description: |
+    Detects a process started by the service control manager from an executable with a random eight letter name directly in the Windows directory.
+    Remote execution tools like Metasploit PsExec, Impacket and CrackMapExec drop their service binaries with such names.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/suspiciously_named_executables/windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.lateral-movement
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\services.exe'
+        Image|re: '(?i)^[a-z]:\\Windows\\[a-z]{8}\.exe$'
+    filter_main_windows:
+        Image|endswith:
+            - '\explorer.exe'
+            - '\HelpPane.exe'
+    filter_optional_psexec:
+        Image|endswith: '\PSEXESVC.exe'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Legitimate services with eight letter binary names installed in the Windows directory
+level: high

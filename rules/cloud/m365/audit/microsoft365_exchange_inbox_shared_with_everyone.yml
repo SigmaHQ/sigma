@@ -1,0 +1,34 @@
+title: Microsoft 365 Mailbox Folder Shared With Everyone Or Anonymous
+id: 829a4f96-e92e-4f91-b076-f3f0c790cf45
+related:
+    - id: 99fa2a91-b5b9-440a-b725-9c36866fb1ee # Microsoft 365 Mailbox Folder Read Permission Granted
+      type: similar
+status: experimental
+description: Detects a mailbox folder permission change that grants read access to the principals Everyone (Default) or Anonymous.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.002/o365_mailbox_folder_read_granted/o365_mailbox_folder_read_granted.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1114.002/o365_inbox_shared_with_all_users/o365_inbox_shared_with_all_users.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.t1114.002
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection:
+        Workload: 'Exchange'
+        Operation:
+            - 'AddFolderPermissions'
+            - 'ModifyFolderPermissions'
+        Item.ParentFolder.MemberUpn:
+            - 'Everyone'
+            - 'Anonymous'
+        Item.ParentFolder.MemberRights|contains: 'ReadAny'
+    filter_main_calendar:
+        Item.ParentFolder.Path|contains: 'Calendar'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Calendars that are shared with the whole organization in mailboxes with a localized folder name, because the filter only knows the English name
+level: high

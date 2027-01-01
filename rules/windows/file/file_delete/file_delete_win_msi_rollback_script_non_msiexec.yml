@@ -1,0 +1,33 @@
+title: MSI Rollback Script Deleted By Non-Msiexec Process
+id: 47c6f616-39f6-47e4-b9a0-94f9e0a95c6f
+status: experimental
+description: |
+    Detects the deletion of Windows Installer rollback files in the "Config.Msi" directory by a process other than msiexec.
+    This is part of privilege escalation techniques that turn an arbitrary file or folder delete primitive into code execution as SYSTEM.
+references:
+    - https://www.zerodayinitiative.com/blog/2022/3/16/abusing-arbitrary-file-deletes-to-escalate-privilege-and-other-great-tricks
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1218.007/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.t1068
+logsource:
+    category: file_delete
+    product: windows
+detection:
+    selection:
+        TargetFilename|contains: ':\Config.Msi\'
+        TargetFilename|endswith:
+            - '.rbs'
+            - '.rbf'
+    filter_main_msiexec:
+        Image|endswith:
+            - ':\Windows\System32\msiexec.exe'
+            - ':\Windows\SysWOW64\msiexec.exe'
+    filter_main_system:
+        Image: 'System'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Disk cleanup tools
+level: high

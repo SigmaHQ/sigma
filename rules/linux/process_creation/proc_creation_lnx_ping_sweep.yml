@@ -1,0 +1,35 @@
+title: Ping Sweep Via Shell Loop
+id: 0787a43f-9dcd-42c7-8120-addabbc13424
+status: experimental
+description: Detects shell loops that ping a range of addresses one by one, a simple way to discover live hosts in a network.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1018/T1018.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.discovery
+    - attack.t1018
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+            - '/bash'
+            - '/dash'
+            - '/sh'
+            - '/zsh'
+            - '/ksh'
+            - '/fish'
+        CommandLine|contains|all:
+            - 'for '
+            - 'ping '
+    selection_range:
+        CommandLine|contains:
+            - 'seq '
+            - '{1..'
+            - '254'
+    condition: all of selection*
+falsepositives:
+    - Network troubleshooting scripts
+level: medium

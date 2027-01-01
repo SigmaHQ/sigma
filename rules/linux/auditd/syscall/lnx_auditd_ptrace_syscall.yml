@@ -1,0 +1,38 @@
+title: Potential Process Injection Via Ptrace System Call
+id: 3aac5aac-c15d-4907-8991-c9bbb44b6108
+status: experimental
+description: |
+    Detects ptrace system calls that attach to another process or that write to its memory or registers.
+    Attackers use these requests to inject code into running processes and to read credentials from their memory.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1055.008/linux_auditd_ptrace/linux_auditd_ptrace.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1055.008
+logsource:
+    product: linux
+    service: auditd
+    definition: |
+        Required auditd configuration:
+        -a always,exit -F arch=b64 -S ptrace -k tracing
+detection:
+    selection_syscall:
+        - type: 'SYSCALL'
+          SYSCALL: 'ptrace'
+        - type: 'SYSCALL'
+          syscall: 101
+    selection_request:
+        # The arguments of a system call are logged as hexadecimal numbers
+        a0:
+            - 4 # PTRACE_POKETEXT
+            - 5 # PTRACE_POKEDATA
+            - 6 # PTRACE_POKEUSER
+            - 10 # PTRACE_ATTACH
+            - 4206 # PTRACE_SEIZE
+    condition: all of selection_*
+falsepositives:
+    - Developers and administrators that attach strace or a debugger to a running process
+level: medium

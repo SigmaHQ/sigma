@@ -1,0 +1,42 @@
+title: Active Directory Object Enumeration Via ADSISearcher
+id: 214b8af8-750e-4e2a-b834-cab8ca6bf2ca
+related:
+    - id: 5ea0cba3-7e07-4c16-beed-993ee081b2d7 # Group Policy Link Enumeration Via ADSI - PowerShell
+      type: similar
+status: experimental
+description: Detects the use of the type accelerator "adsisearcher" with a filter for users, groups, computers or organizational units and the method "FindAll", which enumerates all matching objects of the domain.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1069.002/domain_group_discovery_with_adsisearcher/windows-powershell-xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087.002/AD_discovery/adsisearcher-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087.002/AD_discovery/adsisearcher_powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1087.002/adsi_discovery/windows-powershell-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.discovery
+    - attack.t1018
+    - attack.t1069.002
+    - attack.t1087.002
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_searcher:
+        ScriptBlockText|contains|all:
+            - '[adsisearcher]'
+            - '.FindAll('
+    selection_filter:
+        ScriptBlockText|contains:
+            - 'objectcategory=computer'
+            - 'objectcategory=group'
+            - 'objectcategory=organizationalunit'
+            - 'objectcategory=user'
+            - 'objectclass=computer'
+            - 'objectclass=group'
+            - 'objectclass=user'
+            - 'samAccountType=805306368'
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts and logon scripts
+level: medium

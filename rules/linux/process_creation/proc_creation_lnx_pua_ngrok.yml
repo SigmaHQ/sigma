@@ -1,0 +1,35 @@
+title: PUA - Ngrok Execution - Linux
+id: e4fe7cf2-5d08-4d1a-ada2-74d444155955
+related:
+    - id: ee37eb7c-a4e7-4cd5-8fa4-efa27f1c3f31 # PUA - Ngrok Execution
+      type: similar
+    - id: 2db37a74-c963-4223-b74a-70ab3c84c3cf # Network Connection By Ngrok Binary - Linux
+      type: similar
+status: experimental
+description: Detects the execution of ngrok on Linux by image name or by its tunnel arguments.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1572/ngrok/ngrok_linux-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.t1090
+    - attack.t1572
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/ngrok'
+    selection_cli:
+        CommandLine|contains:
+            - 'ngrok authtoken '
+            - 'ngrok config add-authtoken'
+            - 'ngrok http '
+            - 'ngrok start '
+            - 'ngrok tcp '
+            - 'ngrok tls '
+    condition: 1 of selection_*
+falsepositives:
+    - Developers that use ngrok for testing
+level: medium

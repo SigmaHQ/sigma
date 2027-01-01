@@ -1,0 +1,33 @@
+title: HackTool - Fgdump Or Cachedump Execution
+id: 2036818c-bf82-4424-bcd4-2916f8622020
+status: experimental
+description: Detects the execution of the credential dumping tools fgdump, pwdump and cachedump by image name or by the parent process fgdump.exe.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1003/credential_extraction/logFgdump.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.t1003.002
+    - attack.t1003.005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\fgdump.exe'
+            - '\cachedump.exe'
+            - '\cachedump64.exe'
+            - '\pwdump.exe'
+            - '\pwdump6.exe'
+            - '\pwdump7.exe'
+            - '\servpw.exe'
+            - '\servpw64.exe'
+            - '\pstgdump.exe'
+    selection_parent:
+        ParentImage|endswith: '\fgdump.exe'
+    condition: 1 of selection_*
+falsepositives:
+    - Unlikely
+level: high

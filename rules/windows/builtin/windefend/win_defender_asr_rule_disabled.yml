@@ -1,0 +1,34 @@
+title: Windows Defender Attack Surface Reduction Rule Disabled
+id: 57a9e0de-74ad-46a0-9421-5cc43dc620ad
+related:
+    - id: 330667bd-754a-49e1-8e3a-12c73c1abb0b # Windows Defender Attack Surface Reduction Rule Configuration Changed
+      type: derived
+    - id: 6ea3cde8-52d6-4d89-8569-b36222923765 # Microsoft Defender ASR Rules Removed From Registry
+      type: similar
+status: experimental
+description: Detects that the state of an attack surface reduction rule is changed from an active mode to disabled or that an active rule is removed from the configuration.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059/defender/asr_disabled_registry.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    product: windows
+    service: windefend
+detection:
+    selection_event:
+        EventID: 5007
+        OldValue|contains: '\Windows Defender Exploit Guard\ASR\Rules\'
+    selection_state_disabled:
+        NewValue|contains: '\Windows Defender Exploit Guard\ASR\Rules\'
+        NewValue|endswith: ' = 0x0'
+    selection_state_removed:
+        NewValue: ''
+    filter_main_already_disabled:
+        OldValue|endswith: ' = 0x0'
+    condition: selection_event and 1 of selection_state_* and not 1 of filter_main_*
+falsepositives:
+    - Administrators that change the ASR configuration
+level: medium

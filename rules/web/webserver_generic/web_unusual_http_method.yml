@@ -1,0 +1,82 @@
+title: Request With Unknown HTTP Method
+id: f6259abe-97bc-43bd-9b71-30eaa251c653
+status: experimental
+description: |
+    Detects requests with a method that is not defined for HTTP or WebDAV.
+    Custom methods are used by some web shells and implants as covert trigger and by fuzzers.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1071/zeek_http_unusual_method/http.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.initial-access
+    - attack.t1071.001
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-method|re: '^.+$'
+    filter_main_known:
+        cs-method:
+            - '-'
+            - 'ACL'
+            - 'BASELINE-CONTROL'
+            - 'BCOPY'
+            - 'BDELETE'
+            - 'BIND'
+            - 'BMOVE'
+            - 'BPROPFIND'
+            - 'BPROPPATCH'
+            - 'CHECKIN'
+            - 'CHECKOUT'
+            - 'CONNECT'
+            - 'COPY'
+            - 'DELETE'
+            - 'GET'
+            - 'HEAD'
+            - 'LABEL'
+            - 'LINK'
+            - 'LOCK'
+            - 'MERGE'
+            - 'MKACTIVITY'
+            - 'MKCALENDAR'
+            - 'MKCOL'
+            - 'MKREDIRECTREF'
+            - 'MKWORKSPACE'
+            - 'MOVE'
+            - 'NOTIFY'
+            - 'OPTIONS'
+            - 'ORDERPATCH'
+            - 'PATCH'
+            - 'POLL'
+            - 'POST'
+            - 'PRI'
+            - 'PROPFIND'
+            - 'PROPPATCH'
+            - 'PUT'
+            - 'QUERY'
+            - 'REBIND'
+            - 'REPORT'
+            - 'RPC_IN_DATA'
+            - 'RPC_OUT_DATA'
+            - 'SEARCH'
+            - 'SUBSCRIBE'
+            - 'TRACE'
+            - 'UNBIND'
+            - 'UNCHECKOUT'
+            - 'UNLINK'
+            - 'UNLOCK'
+            - 'UNSUBSCRIBE'
+            - 'UPDATE'
+            - 'UPDATEREDIRECTREF'
+            - 'VERSION-CONTROL'
+            - 'X-MS-ENUMATTS'
+    filter_optional_cache_purge:
+        cs-method: 'PURGE'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Proprietary protocols on top of HTTP
+    - Binary protocols like TLS that are sent to the HTTP port and logged as malformed request line
+level: medium

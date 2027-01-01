@@ -1,0 +1,52 @@
+title: Shell Executed By Web Server Account
+id: ede5b263-0cbd-4eda-a90c-9acd9d85c1b3
+related:
+    - id: c0d3734d-330f-4a03-aae2-65dacc6a8222 # Webshell Remote Command Execution
+      type: similar
+status: experimental
+description: |
+    Detects the execution of a shell by the account of the web server (www-data, apache, nginx).
+    This indicates command execution via a web shell or a vulnerability of a web application.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/emerging_threats/php2shell/audit.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.initial-access
+    - attack.persistence
+    - attack.t1059.004
+    - attack.t1190
+    - attack.t1505.003
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_type:
+        type: 'SYSCALL'
+        exe|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/busybox'
+    selection_syscall:
+        - syscall:
+              - 59
+              - 221
+              - 'execve'
+        - SYSCALL: 'execve'
+    selection_user:
+        uid:
+            - 33 # www-data (Debian, Ubuntu), http (Arch)
+            - 48 # apache (RHEL, Fedora)
+            # Names for log pipelines that resolve the numeric id
+            - 'apache'
+            - 'http'
+            - 'nginx'
+            - 'www-data'
+            - 'wwwrun'
+    condition: all of selection_*
+falsepositives:
+    - Web applications that call external programs via a shell, e.g. image converters or git
+level: medium

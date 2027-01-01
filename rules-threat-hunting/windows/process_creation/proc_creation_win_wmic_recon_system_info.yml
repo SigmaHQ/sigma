@@ -15,9 +15,12 @@ references:
     - https://blog.cyble.com/2023/01/18/aurora-a-stealer-using-shapeshifting-tactics/
     - https://app.any.run/tasks/a6aa0057-82ec-451f-8f99-55650ca537da/
     - https://www.virustotal.com/gui/file/d6f6bc10ae0e634ed4301d584f61418cee18e5d58ad9af72f8aa552dc4aaeca3/behavior
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/lamehug/T1082/wmic_cmd/cisco_evm_windows_wmic_diskdrive_discovery.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/lamehug/T1082/wmic_cmd/cisco_evm_windows_wmic_memory_chip_discovery.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/lamehug/T1082/wmic_cmd/cisco_evm_windows_wmic_network_discovery.log
 author: Joseliyo Sanchez, @Joseliyo_Jstnk
 date: 2023-12-19
-modified: 2024-01-15
+modified: 2026-12-23
 tags:
     - attack.discovery
     - attack.t1082
@@ -39,24 +42,27 @@ detection:
             - 'cpu'
             - 'diskdrive'
             - 'logicaldisk'
+            - 'memorychip'
             - 'memphysical'
+            - 'nicconfig'
             - 'os'
             - 'path'
             - 'startup'
             - 'win32_videocontroller'
     selection_attributes:
         CommandLine|contains:
+            - 'capacity' # Also covers "maxcapacity"
             - 'caption'
             - 'command'
+            - 'description' # Also covers "videomodedescription"
             - 'driverversion'
-            - 'maxcapacity'
+            - 'model'
             - 'name'
             - 'osarchitecture'
             - 'product'
             - 'size'
             - 'smbiosbiosversion'
             - 'version'
-            - 'videomodedescription'
     filter_optional_vmtools:
         ParentCommandLine|contains: '\VMware\VMware Tools\serviceDiscovery\scripts\'
     condition: all of selection_* and not 1 of filter_optional_*

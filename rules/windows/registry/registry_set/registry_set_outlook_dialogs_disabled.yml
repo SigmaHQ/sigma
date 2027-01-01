@@ -1,0 +1,34 @@
+title: Outlook Warning Dialogs Disabled By Uncommon Process
+id: 075a5603-fa12-47d6-952a-93a453175654
+status: experimental
+description: |
+    Detects that the value "PONT_STRING" of the Outlook options, which stores the dialogs that the user chose not to be shown again, is written by a process other than Outlook.
+    The NotDoor backdoor sets this value to suppress the warning dialogs that would reveal its macro.
+references:
+    - https://lab52.io/blog/analyzing-notdoor-inside-apt28s-expanding-arsenal/
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/notdoor/disable_dialogs/windows-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1112
+    - attack.t1137
+    - attack.t1685
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Outlook\Options\General\PONT_STRING'
+    filter_main_outlook:
+        Image|startswith:
+            - 'C:\Program Files\Microsoft Office\'
+            - 'C:\Program Files (x86)\Microsoft Office\'
+        Image|endswith: '\OUTLOOK.EXE'
+    filter_main_svchost:
+        Image: 'C:\Windows\System32\svchost.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unlikely
+level: high

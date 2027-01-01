@@ -1,0 +1,44 @@
+title: Screenshot File Created In Temp Folder By Script Interpreter
+id: b8102b4e-d4f5-453a-bb70-0a0280cefe88
+status: experimental
+description: |
+    Detects the creation of an image file with a typical screenshot name in a temp folder by a script interpreter.
+    Information stealers save screenshots to the temp folder before they are exfiltrated.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1113/braodo_screenshot/braodo_screenshot.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.t1113
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\node.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\python.exe'
+            - '\pythonw.exe'
+            - '\wscript.exe'
+        TargetFilename|contains:
+            - '\AppData\Local\Temp\'
+            - '\Windows\Temp\'
+        TargetFilename|endswith:
+            - '\screenshot.png'
+            - '\screenshot.jpg'
+            - '\screenshot.jpeg'
+            - '\screenshot.bmp'
+            - '\screen.png'
+            - '\screen.jpg'
+            - '\screen.bmp'
+            - '\capture.png'
+            - '\capture.jpg'
+    condition: selection
+falsepositives:
+    - Test automation and monitoring scripts that save screenshots to the temp folder
+level: medium

@@ -1,0 +1,47 @@
+title: Privileged Container Started With Host Namespace
+id: 75863cf8-b513-4ece-a47b-533360e3ae4c
+status: experimental
+description: |
+    Detects the start of a container with the option --privileged in combination with the PID, network or IPC namespace of the host or with a mount of the root file system.
+    Such a container has full control over the host.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1610/linux_suspicious_privileged_container/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1610/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.privilege-escalation
+    - attack.t1610
+    - attack.t1611
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_run:
+        Image|endswith:
+            - '/docker'
+            - '/podman'
+            - '/nerdctl'
+        CommandLine|contains:
+            - ' run '
+            - ' create '
+    selection_priv:
+        CommandLine|contains: '--privileged'
+    selection_host:
+        CommandLine|contains:
+            - '--ipc host'
+            - '--ipc=host'
+            - '--net host'
+            - '--net=host'
+            - '--network host'
+            - '--network=host'
+            - '--pid host'
+            - '--pid=host'
+            - '--volume /:/'
+            - '--volume=/:/'
+            - '-v /:/'
+    condition: all of selection_*
+falsepositives:
+    - Monitoring and security agents that are started as privileged containers
+level: medium

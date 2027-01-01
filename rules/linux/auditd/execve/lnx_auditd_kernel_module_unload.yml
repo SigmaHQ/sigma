@@ -1,0 +1,33 @@
+title: Kernel Module Unloaded Via Modprobe Or Rmmod
+id: 15e9071e-0ea8-4ad5-aaab-55daf758ef8c
+status: experimental
+description: Detects the removal of a kernel module with modprobe -r or rmmod.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.006/linux_auditd_modprobe_unload_module/auditd_execve_modprobe.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1547.006/linux_auditd_modprobe_unload_module/linux_auditd_modprobe_unload_module.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1547.006
+    - attack.t1685
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection_modprobe:
+        type: 'EXECVE'
+        a0|endswith: 'modprobe'
+        a1:
+            - '--remove'
+            - '-r'
+    selection_rmmod:
+        type: 'EXECVE'
+        a0|endswith: 'rmmod'
+    condition: 1 of selection_*
+falsepositives:
+    - Administrative activity
+    - Driver updates
+level: medium

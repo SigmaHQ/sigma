@@ -1,0 +1,27 @@
+title: Microsoft 365 Advanced Auditing Disabled In User License
+id: f0b923c0-2722-417c-b570-5333fa9bb65c
+status: experimental
+description: |
+    Detects a license change of a user after which the service plan M365_ADVANCED_AUDITING is disabled.
+    Attackers disable this plan for a user to stop the logging of MailItemsAccessed events.
+    Later license changes of a user for whom the plan stays disabled match as well.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.008/o365_advanced_audit_disabled/o365_advanced_audit_disabled.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685.002
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ExtendedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Value' field inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Change user license.'
+        ExtendedProperties|re: 'NewValue.{1,500}DisabledPlans=\[[^\]]*M365_ADVANCED_AUDITING'
+    condition: selection
+falsepositives:
+    - License administration
+level: medium

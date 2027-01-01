@@ -1,0 +1,34 @@
+title: Software Protection Platform Key Accessed By Script Interpreter
+id: 5c267f19-7fdb-4dc1-a9a3-0e8b9a66912e
+status: experimental
+description: |
+    Detects audited access to the SoftwareProtectionPlatform registry key by a script interpreter.
+    The key contains the backup of the Windows product key, which is collected by information stealers.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1012/backup_product_key_registry/backup_protection.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.discovery
+    - attack.t1012
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Registry" must be configured for Success and a SACL that audits the access must be set on the monitored registry keys'
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|endswith: '\CurrentVersion\SoftwareProtectionPlatform'
+        ProcessName|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\cmd.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\reg.exe'
+            - '\python.exe'
+    condition: selection
+falsepositives:
+    - Inventory scripts
+level: low

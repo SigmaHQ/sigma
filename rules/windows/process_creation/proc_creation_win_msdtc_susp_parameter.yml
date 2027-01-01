@@ -1,0 +1,32 @@
+title: Msdtc.EXE Execution With Uncommon Parameter
+id: 7daa3a21-edfe-42de-9b78-cd8baf3956b9
+status: experimental
+description: |
+    Detects the execution of msdtc.exe with the single letter parameters "-a" or "-b".
+    The service process is normally started without parameters by the service control manager.
+    PlugX uses msdtc.exe started with such parameters as injection target.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/msdtc_process_param/msdtc_a_sec.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/msdtc_process_param/msdtc_a_sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1036
+    - attack.t1055
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\msdtc.exe'
+        - OriginalFileName: 'MSDTC.EXE'
+    selection_cli:
+        CommandLine|endswith:
+            - ' -a'
+            - ' -b'
+    condition: all of selection_*
+falsepositives:
+    - Unlikely
+level: high

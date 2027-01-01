@@ -1,0 +1,33 @@
+title: PowerShell History Logging Tampering Via AddToHistoryHandler
+id: f8b6e1e0-b04c-4be1-b183-25e3a0890a76
+related:
+    - id: 602f5669-6927-4688-84db-0d4b7afb2150
+      type: similar
+status: experimental
+description: |
+    Detects PowerShell scripts that set a custom "AddToHistoryHandler" with the "Set-PSReadLineOption" cmdlet.
+    The handler decides for every command line whether it is written to the PSReadLine history file.
+    A handler that returns false prevents the logging of all following commands of the session.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.003/T1070.003.md
+    - https://learn.microsoft.com/en-us/powershell/module/psreadline/set-psreadlineoption
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.stealth
+    - attack.t1070.003
+    - attack.t1690
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+            - 'Set-PSReadLineOption'
+            - 'AddToHistoryHandler'
+    condition: selection
+falsepositives:
+    - PowerShell profiles that filter commands with sensitive content from the history
+level: medium

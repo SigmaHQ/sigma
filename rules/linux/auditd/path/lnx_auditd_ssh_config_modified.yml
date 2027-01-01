@@ -1,0 +1,49 @@
+title: SSH Client Or Server Configuration File Modified
+id: a88d8297-d5cf-4ecf-a32c-81a1156d1b63
+status: experimental
+description: |
+    Detects PATH records of auditd that show the creation, deletion or overwriting of the configuration files of the SSH client and server.
+    Attackers modify the configuration to allow root login or other authentication methods or to add a backdoor option.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/auditd_path_ssh_config/path_ssh_config.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/linux_auditd_nopasswd/linux_auditd_ssh_config.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.004/linux_auditd_nopasswd/linux_path_ssh_config.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.004
+logsource:
+    product: linux
+    service: auditd
+    definition: |
+        Required auditd configuration:
+        -w /etc/ssh/ssh_config -p wa -k ssh_config
+        -w /etc/ssh/ssh_config.d/ -p wa -k ssh_config
+        -w /etc/ssh/sshd_config -p wa -k ssh_config
+        -w /etc/ssh/sshd_config.d/ -p wa -k ssh_config
+detection:
+    selection_type:
+        type: 'PATH'
+    selection_name:
+        - name|startswith:
+              - '/etc/ssh/ssh_config'
+              - '/etc/ssh/sshd_config'
+        # Relative names if the file is modified from within /etc/ssh
+        - name:
+              - 'ssh_config'
+              - 'ssh_config~'
+              - 'sshd_config'
+              - 'sshd_config~'
+    selection_write:
+        - nametype:
+              - 'CREATE'
+              - 'DELETE'
+        # Existing file that is opened for writing with O_CREAT, e.g. by an output redirection of a shell
+        - nametype: 'NORMAL'
+          item: 1
+    condition: all of selection_*
+falsepositives:
+    - Administrators and configuration management
+level: low

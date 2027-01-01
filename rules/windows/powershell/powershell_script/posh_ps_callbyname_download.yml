@@ -1,0 +1,29 @@
+title: Method Call Via Microsoft.VisualBasic.Interaction CallByName
+id: b995bfe3-83ab-4199-ab02-9d5026610d2b
+related:
+    - id: 00d2a5d5-2d0e-46f9-ab02-3c3088830dc2 # Obfuscated Download Cradle With String Concatenation - PowerShell
+      type: similar
+status: experimental
+description: Detects the use of the method CallByName of the class Microsoft.VisualBasic.Interaction in PowerShell, which is used by malware to call methods like DownloadString without naming them directly.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/agent_tesla/chm_powershell/windows-powershell-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1027
+    - attack.t1059.001
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+            - 'Microsoft.VisualBasic.Interaction]::CallByname'
+            - 'CallType]::Method'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

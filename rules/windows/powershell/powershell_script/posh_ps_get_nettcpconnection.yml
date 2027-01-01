@@ -1,0 +1,32 @@
+title: Network Connection Discovery Via Get-NetTCPConnection
+id: cc1416a6-aaa4-4960-afc7-00931b6b89be
+related:
+    - id: b366adb4-d63d-422d-8a2c-186463b5ded0 # Use Get-NetTCPConnection
+      type: similar
+    - id: aff815cc-e400-4bf0-a47a-5d8a2407d4e1 # Use Get-NetTCPConnection - PowerShell Module
+      type: similar
+status: experimental
+description: Detects the use of the cmdlet Get-NetTCPConnection in a script block, which lists the TCP connections of the system.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1049/AD_discovery/windows-powershell.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1059.001/powershell_script_block_logging/nettcpconnection.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.discovery
+    - attack.t1049
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains: 'Get-NetTCPConnection'
+    filter_main_module:
+        # Definition of the cmdlet in the NetTCPIP module, which is logged when the module is loaded
+        ScriptBlockText|contains: '__cmdletization_'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrative scripts
+    - Troubleshooting
+level: low

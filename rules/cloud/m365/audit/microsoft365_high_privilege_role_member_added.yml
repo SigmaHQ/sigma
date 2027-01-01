@@ -1,0 +1,42 @@
+title: Microsoft 365 Member Added To Highly Privileged Entra ID Role
+id: 045623c9-e2ba-4eec-a63b-6d994af3729b
+related:
+    - id: ebbeb024-5b1d-4e16-9c0c-917f86c708a7 # User Added to an Administrator's Azure AD Role
+      type: similar
+status: experimental
+description: Detects the addition of a user or service principal to a highly privileged directory role.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_high_priv_role_assigned/o365_high_priv_role_assigned.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/o365_azure_workload_events/o365_azure_workload_events.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.003
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Add member to role.'
+        ModifiedProperties|contains:
+            - 'Application Administrator'
+            - 'Company Administrator'
+            - 'Exchange Administrator'
+            - 'Exchange Service Administrator'
+            - 'Global Administrator'
+            - 'Helpdesk Administrator'
+            - 'Hybrid Identity Administrator'
+            - 'Privileged Authentication Administrator'
+            - 'Privileged Role Administrator'
+            - 'Security Administrator'
+            - 'SharePoint Administrator'
+            - 'SharePoint Service Administrator'
+            - 'User Account Administrator'
+    condition: selection
+falsepositives:
+    - Planned role assignments, activation of eligible roles by Privileged Identity Management
+level: medium

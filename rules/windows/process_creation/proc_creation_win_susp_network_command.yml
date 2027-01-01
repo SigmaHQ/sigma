@@ -4,12 +4,18 @@ status: test
 description: Adversaries may look for details about the network configuration and settings of systems they access or through information discovery of remote systems
 references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1016/T1016.md#atomic-test-1---system-network-configuration-discovery-on-windows
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1049/AD_discovery/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1049/AD_discovery/cisco_evm_network_connection_discovery_with_arp.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/vilsel/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_system_network_config_discovery_display_dns.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/cisco_evm_windows_system_network_connections_discovery_netsh.log
 author: frack113, Christopher Peacock '@securepeacock', SCYTHE '@scythe_io'
 date: 2021-12-07
-modified: 2026-12-01
+modified: 2026-12-23
 tags:
     - attack.discovery
     - attack.t1016
+    - attack.t1049
 logsource:
     category: process_creation
     product: windows
@@ -17,11 +23,14 @@ detection:
     selection:
         CommandLine|re|i:
             - 'ipconfig\s+/all'
+            - 'ipconfig(\.exe)?\s+/displaydns'
             - 'netsh\s+interface show interface'
-            - 'arp\s+-a'
+            - 'netsh(\.exe)?\s+interface ip show config'
+            - 'arp(\.exe)?\s+-a'
             - 'nbtstat\s+-n'
             - 'net\s+config'
-            - 'route\s+print'
+            - 'netstat(\.exe)?\s+-[abno]'
+            - 'route(\.exe)?\s+print'
     condition: selection
 falsepositives:
     - Administrator, hotline ask to user

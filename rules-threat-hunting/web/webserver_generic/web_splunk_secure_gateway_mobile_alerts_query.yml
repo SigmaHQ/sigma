@@ -1,0 +1,27 @@
+title: Splunk Secure Gateway Mobile Alerts Collection Query
+id: e9e0420c-39e7-4f1c-8b8c-b7bd8af8bd55
+status: experimental
+description: |
+    Detects direct queries to the mobile_alerts KV store collection of Splunk Secure Gateway.
+    Crafted requests to the mobile alerts feature were used for code execution in vulnerable versions (CVE-2022-43567).
+    The app queries the collection itself, the events have to be reviewed for unusual users, sources and query contents.
+references:
+    - https://advisory.splunk.com/advisories/SVD-2022-1107
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1210/splunk/splunk_rce_via_secure_gateway_splunk_mobile_alerts_feature.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2022-43567
+    - detection.threat-hunting
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem|contains: '/splunk_secure_gateway/storage/collections/data/mobile_alerts'
+        cs-uri-query|contains: 'query='
+    condition: selection
+falsepositives:
+    - Regular use of the mobile alerts feature, the Splunk Secure Gateway app queries the collection itself
+level: low

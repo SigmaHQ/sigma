@@ -1,0 +1,71 @@
+title: DNS Query To Telegram API By Non-Browser Process
+id: 03c43a25-075f-4a48-87c0-72736e8c9474
+related:
+    - id: c3dbbc9f-ef1d-470a-a90a-d343448d5875 # Suspicious Non-Browser Network Communication With Telegram API
+      type: similar
+status: experimental
+description: |
+    Detects DNS queries for the Telegram bot API by processes that are not browsers or the Telegram client.
+    Malware uses the Telegram bot API as command and control and exfiltration channel.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1071.001/cisco_secure_firewall_braodo/braodo_sysmon_dns_events.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1102.002/telegram_api_dns/telegram_dns.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.exfiltration
+    - attack.t1102.002
+    - attack.t1567
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        QueryName|endswith: 'api.telegram.org'
+    filter_main_chrome:
+        Image:
+            - 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+            - 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
+    filter_main_edge_1:
+        - Image|startswith: 'C:\Program Files (x86)\Microsoft\EdgeWebView\Application\'
+        - Image|endswith: '\WindowsApps\MicrosoftEdge.exe'
+        - Image:
+              - 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+              - 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
+    filter_main_edge_2:
+        Image|startswith:
+            - 'C:\Program Files (x86)\Microsoft\EdgeCore\'
+            - 'C:\Program Files\Microsoft\EdgeCore\'
+        Image|endswith:
+            - '\msedge.exe'
+            - '\msedgewebview2.exe'
+    filter_main_firefox:
+        Image:
+            - 'C:\Program Files\Mozilla Firefox\firefox.exe'
+            - 'C:\Program Files (x86)\Mozilla Firefox\firefox.exe'
+    filter_main_ie:
+        Image:
+            - 'C:\Program Files (x86)\Internet Explorer\iexplore.exe'
+            - 'C:\Program Files\Internet Explorer\iexplore.exe'
+    filter_optional_brave:
+        Image|startswith: 'C:\Program Files\BraveSoftware\'
+        Image|endswith: '\brave.exe'
+    filter_optional_opera:
+        Image|contains: '\AppData\Local\Programs\Opera\'
+        Image|endswith: '\opera.exe'
+    filter_optional_safari:
+        Image|startswith:
+            - 'C:\Program Files (x86)\Safari\'
+            - 'C:\Program Files\Safari\'
+        Image|endswith: '\safari.exe'
+    filter_optional_telegram:
+        Image|contains: '\AppData\Roaming\Telegram Desktop\'
+        Image|endswith: '\Telegram.exe'
+    filter_optional_vivaldi:
+        Image|contains: '\AppData\Local\Vivaldi\'
+        Image|endswith: '\vivaldi.exe'
+    condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*
+falsepositives:
+    - Legitimate tools and scripts that send notifications via Telegram bots
+level: medium

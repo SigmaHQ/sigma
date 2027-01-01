@@ -1,0 +1,25 @@
+title: Jenkins CLI Over HTTP
+id: 05a897eb-eb18-4b59-8f8c-4cd03e0927cb
+status: experimental
+description: |
+    Detects POST requests to the CLI endpoint of Jenkins without remoting.
+    The arbitrary file read CVE-2024-23897 is exploited through this endpoint.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1190/jenkins/nginx_jenkins_cve_2023_23897.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2024-23897
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-method: 'POST'
+        cs-uri-stem|endswith: '/cli'
+        cs-uri-query|contains: 'remoting=false'
+    condition: selection
+falsepositives:
+    - Administrators and scripts that use the Jenkins CLI
+level: medium

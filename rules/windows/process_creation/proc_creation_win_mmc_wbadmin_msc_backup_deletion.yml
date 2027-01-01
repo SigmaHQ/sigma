@@ -1,0 +1,37 @@
+title: Windows Backup Deletion Attempt Via Wbadmin.MSC
+id: dda2188a-8dfd-4088-98c9-3315c3bffbd8
+related:
+    - id: 89f75308-5b1b-4390-b2d8-d6b2340efaf8 # Windows Backup Deleted Via Wbadmin.EXE
+      type: similar
+    - id: 639c9081-f482-47d3-a0bd-ddee3d4ecd76 # All Backups Deleted Via Wbadmin.EXE
+      type: similar
+status: experimental
+description: |
+    Detects the execution of mmc.exe with the snap-in "wbadmin.msc" and the arguments of a wbadmin command that deletes backups or the backup catalog.
+    On systems without the Windows Server Backup feature there is no "wbadmin.exe", so that a command like "wbadmin delete systemstatebackup" is resolved to "wbadmin.msc" and started with mmc.exe.
+    This indicates an attempt to delete backups to inhibit the recovery of the system, as it is done by ransomware.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1490/atomic_red_team/windows-security-2.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.t1490
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\mmc.exe'
+        - OriginalFileName: 'MMC.EXE'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'wbadmin.msc'
+            - 'delete'
+        CommandLine|contains:
+            - 'backup' # Also covers "systemstatebackup"
+            - 'catalog'
+    condition: all of selection_*
+falsepositives:
+    - Backup maintenance scripts that are executed on systems without wbadmin.exe
+level: medium

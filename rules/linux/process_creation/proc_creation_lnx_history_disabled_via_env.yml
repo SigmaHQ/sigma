@@ -1,0 +1,49 @@
+title: Shell History Disabled Via Environment Variables Or Shell Options
+id: 3a59717f-1d86-44d9-a2d6-ccbe73a4623c
+related:
+    - id: fdc88d25-96fb-4b7c-9633-c0e417fdbd4e # Linux Command History Tampering
+      type: similar
+status: experimental
+description: Detects shell command lines that disable or limit shell history collection, e.g. by setting HISTFILE to /dev/null, HISTSIZE or HISTFILESIZE to 0, HISTCONTROL to ignorespace or ignoreboth, setting HISTIGNORE, unsetting HISTFILE or running 'set +o history'.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1690/T1690.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.003/T1070.003.md
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/linux_possible_linux_gsm_privilege_escalation/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1068/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.defense-impairment
+    - attack.t1690
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/bash'
+            - '/dash'
+            - '/sh'
+            - '/zsh'
+            - '/ksh'
+            - '/fish'
+    selection_cli:
+        CommandLine|contains:
+            - 'HISTCONTROL="ignoreboth'
+            - 'HISTCONTROL="ignorespace'
+            - 'HISTCONTROL=''ignoreboth'
+            - 'HISTCONTROL=''ignorespace'
+            - 'HISTCONTROL=ignoreboth'
+            - 'HISTCONTROL=ignorespace'
+            - 'HISTFILE="/dev/null"'
+            - 'HISTFILE=''/dev/null'''
+            - 'HISTFILE=/dev/null'
+            - 'HISTFILESIZE=0'
+            - 'HISTIGNORE='
+            - 'HISTSIZE=0'
+            - 'set +o history'
+            - 'unset HISTFILE'
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts that run with history disabled on purpose
+level: medium

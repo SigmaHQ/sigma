@@ -1,0 +1,28 @@
+title: GitHub Branch Protection Rule Or Ruleset Deleted Or Disabled
+id: 091727f4-d1eb-497d-b8b2-096c988dfb92
+status: experimental
+description: |
+    Detects the deletion of a classic branch protection rule or of a repository ruleset and the deactivation of the branch protections of a repository.
+    Without the protection an attacker can push directly to protected branches and bypass reviews.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.001/github_delete_branch_ruleset/github.json
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.001/github_disable_classic_branch_protection/github.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    product: github
+    service: audit
+    definition: 'Requirements: The audit log streaming feature must be enabled to be able to receive such logs. You can enable following the documentation here: https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise#setting-up-audit-log-streaming'
+detection:
+    selection:
+        action:
+            - 'protected_branch.destroy'
+            - 'repository_branch_protection_evaluation.disable'
+            - 'repository_ruleset.destroy'
+    condition: selection
+falsepositives:
+    - Repository administration
+level: medium

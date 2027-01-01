@@ -1,0 +1,27 @@
+title: System Language Discovery Via Dism.EXE
+id: 79c4e69c-c039-432a-9a97-eef8bbbccd2d
+status: experimental
+description: |
+    Detects the execution of "dism.exe" with the "/Get-Intl" flag, which displays the international settings and languages of the running operating system.
+    Adversaries query the system language to decide whether a system should be infected or spared.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1614.001/T1614.001.md
+    - https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-languages-and-international-servicing-command-line-options
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1614.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\Dism.exe'
+        - OriginalFileName: 'DISM.EXE'
+    selection_cli:
+        CommandLine|contains|windash: '/Get-Intl'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate use by administrators and deployment scripts
+level: low

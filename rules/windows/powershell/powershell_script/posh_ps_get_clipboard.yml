@@ -1,0 +1,33 @@
+title: Clipboard Content Read Via PowerShell
+id: 609be346-9e6d-44d0-8f57-90a0848f49ba
+related:
+    - id: 4cbd4f12-2e22-43e3-882f-bff3247ffb78 # PowerShell Get Clipboard
+      type: similar
+    - id: b9aeac14-2ffd-4ad3-b967-1354a4e628c3 # PowerShell Get-Clipboard Cmdlet Via CLI
+      type: similar
+status: experimental
+description: Detects the access to the content of the clipboard with Get-Clipboard or the .NET clipboard classes.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1590/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/powershell/windows-powershell-xml.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/winpeas/powershell/windows-powershell-xml2.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.t1115
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'Get-Clipboard'
+            - '[Windows.Clipboard]::GetText'
+            - '[System.Windows.Forms.Clipboard]::GetText'
+            - '[Windows.Forms.Clipboard]::GetText'
+    condition: selection
+falsepositives:
+    - Legitimate scripts that use the clipboard
+level: low

@@ -1,0 +1,29 @@
+title: BitLocker Key Protectors Deleted Via Manage-Bde
+id: 76e72831-6e6d-4630-aaaa-66ee478c9f91
+status: experimental
+description: |
+    Detects the deletion of the key protectors of a BitLocker protected volume with manage-bde.
+    Ransomware like ShrinkLocker deletes the protectors after it enabled BitLocker with its own key so that the victim can't recover the data.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1486/bitlocker_sus_commands/bitlocker_sus_commands.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.t1486
+    - attack.t1490
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\manage-bde.exe'
+        - OriginalFileName: 'manage-bde.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - '-protectors'
+            - '-delete'
+    condition: all of selection_*
+falsepositives:
+    - Rare administrative maintenance of BitLocker protectors
+level: high

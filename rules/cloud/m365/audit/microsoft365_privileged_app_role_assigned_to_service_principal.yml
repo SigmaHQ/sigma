@@ -1,0 +1,42 @@
+title: Microsoft 365 Privileged Graph App Role Assigned To Service Principal
+id: 908c3320-ab47-47ab-93a2-59eacf3a5f86
+related:
+    - id: 81c1e4d3-a0e0-427a-80d1-95f454c87a45 # Privileged Graph App Role Assigned To Service Principal
+      type: similar
+    - id: 1844da38-30c8-41da-a83e-20f8b94b819b # Microsoft 365 App Role Assigned By Service Principal
+      type: similar
+status: experimental
+description: Detects the assignment of an application permission to a service principal that allows escalation to Global Administrator or access to all mailboxes and files.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_admin_consent/o365_admin_consent.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_bypass_admin_consent/o365_bypass_admin_consent.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098.003/o365_spn_privesc/o365_spn_privesc.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.003
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Add app role assignment to service principal.'
+        ModifiedProperties|contains:
+            - 'RoleManagement.ReadWrite.Directory'
+            - 'AppRoleAssignment.ReadWrite.All'
+            - 'Application.ReadWrite.All'
+            - 'Directory.ReadWrite.All'
+            - 'Mail.ReadWrite'
+            - 'Mail.Read'
+            - 'Mail.Send'
+            - 'Files.ReadWrite.All'
+            - 'Sites.FullControl.All'
+            - 'full_access_as_app'
+    condition: selection
+falsepositives:
+    - Applications that legitimately need these permissions
+level: high

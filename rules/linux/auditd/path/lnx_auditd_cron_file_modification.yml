@@ -1,0 +1,55 @@
+title: Cron File Created, Deleted Or Modified
+id: 07eebdec-e9f1-401d-ad15-951267e8bbfe
+related:
+    - id: 6c4e2f43-d94d-4ead-b64d-97e53fa2bd05 # New Cron File Created
+      type: similar
+status: experimental
+description: |
+    Detects PATH records of auditd that show the creation, deletion or overwriting of a file in the cron directories or of the system crontab.
+    Attackers add cron jobs to execute code periodically and to persist on a system.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.003/linux_auditd_cron_file_audited/linux_auditd_cron_file_audited2.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1053.003
+logsource:
+    product: linux
+    service: auditd
+    definition: |
+        Required auditd configuration:
+        -w /etc/cron.d/ -p wa -k cron
+        -w /etc/cron.daily/ -p wa -k cron
+        -w /etc/cron.hourly/ -p wa -k cron
+        -w /etc/cron.monthly/ -p wa -k cron
+        -w /etc/cron.weekly/ -p wa -k cron
+        -w /etc/crontab -p wa -k cron
+        -w /etc/anacrontab -p wa -k cron
+        -w /var/spool/cron/ -p wa -k cron
+detection:
+    selection_path:
+        type: 'PATH'
+        name|startswith:
+            - '/etc/anacrontab'
+            - '/etc/cron.d/'
+            - '/etc/cron.daily/'
+            - '/etc/cron.hourly/'
+            - '/etc/cron.monthly/'
+            - '/etc/cron.weekly/'
+            - '/etc/crontab'
+            - '/var/spool/cron/'
+    selection_write:
+        - nametype:
+              - 'CREATE'
+              - 'DELETE'
+        # Existing file that is opened for writing with O_CREAT, e.g. by an output redirection of a shell
+        - nametype: 'NORMAL'
+          item: 1
+    condition: all of selection_*
+falsepositives:
+    - Package installations
+    - Administrators that maintain cron jobs
+level: low

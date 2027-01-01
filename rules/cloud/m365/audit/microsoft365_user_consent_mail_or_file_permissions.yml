@@ -1,0 +1,38 @@
+title: Microsoft 365 User Consent To Application With Mail Or File Permissions
+id: bb5bab9e-4265-47d8-9a4c-2c6b10631802
+related:
+    - id: 9b2cc4c4-2ad4-416d-8e8e-ee6aa6f5035a # End User Consent
+      type: similar
+status: experimental
+description: |
+    Detects the consent of a single user (no admin consent) to an application that requests access to mail or files.
+    This can be the result of a successful consent phishing attack.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1528/o365_user_consent_file_permissions/o365_user_consent_file_permissions.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1528/o365_user_consent_mail_permissions/o365_user_consent_mail_permissions.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.t1528
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Consent to application.'
+        ResultStatus: 'Success'
+        ModifiedProperties|contains:
+            - 'Mail.Read'
+            - 'Mail.Send'
+            - 'Files.Read'
+            - 'Sites.Read'
+            - 'MailboxSettings.ReadWrite'
+    filter_main_admin_consent:
+        ModifiedProperties|re: 'IsAdminConsent"\s*,\s*"NewValue"\s*:\s*"True'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Users consenting to legitimate productivity applications
+level: medium

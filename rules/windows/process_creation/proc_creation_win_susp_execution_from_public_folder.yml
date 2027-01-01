@@ -1,0 +1,33 @@
+title: Process Started From Public User Profile
+id: 794b18fb-d6f1-468c-8152-30c6cdfba7f6
+related:
+    - id: 3dfd06d2-eaf4-4532-9555-68aca59f57c4 # Process Execution From A Potentially Suspicious Folder
+      type: similar
+    - id: 69bd9b97-2be2-41b6-9816-fb08757a4d1a # Potentially Suspicious Execution From Parent Process In Public Folder
+      type: similar
+status: experimental
+description: |
+    Detects the start of an executable from the public user profile.
+    The directory is writable for all users and is frequently used by malware as staging directory.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.004/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1036/suspicious_process_path/cisco_evm.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1543.003/snapattack/snapattack.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1555.003/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.stealth
+    - attack.t1036
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|contains: ':\Users\Public\'
+    filter_optional_ibm:
+        Image|contains: ':\Users\Public\IBM\ClientSolutions\Start_Programs\'
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+    - Software that installs into the public profile like IBM i Access Client Solutions
+level: medium

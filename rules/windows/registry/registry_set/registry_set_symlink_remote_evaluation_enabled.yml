@@ -1,0 +1,38 @@
+title: Remote Symbolic Link Evaluation Enabled Via Registry
+id: 6de2a304-edb6-4aca-8e95-e4df38c55d92
+related:
+    - id: c0b2768a-dd06-4671-8339-b16ca8d1f27f
+      type: similar
+status: experimental
+description: |
+    Detects registry modifications that enable the evaluation of remote to local or remote to remote symbolic links, either in the file system configuration or in the corresponding policy key.
+    Both evaluation types are disabled by default. Ransomware enables them before the encryption, so that it also follows symbolic links to shares and encrypts their targets.
+    The values are also set when "fsutil behavior set SymlinkEvaluation" is executed.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1222/T1222.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1112
+    - attack.t1222.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\Control\FileSystem\SymlinkRemoteToLocalEvaluation'
+            - '\Control\FileSystem\SymlinkRemoteToRemoteEvaluation'
+            - '\Policies\Microsoft\Windows\Filesystems\NTFS\SymlinkRemoteToLocalEvaluation'
+            - '\Policies\Microsoft\Windows\Filesystems\NTFS\SymlinkRemoteToRemoteEvaluation'
+        Details: 'DWORD (0x00000001)'
+    filter_main_group_policy:
+        Image: 'C:\Windows\System32\svchost.exe'
+        TargetObject|contains: '\Policies\Microsoft\Windows\Filesystems\NTFS\'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrators that enable remote symbolic links for file server migrations or DFS scenarios
+level: medium

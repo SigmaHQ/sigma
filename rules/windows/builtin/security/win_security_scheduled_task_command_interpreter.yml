@@ -1,0 +1,31 @@
+title: Scheduled Task Created With Script Interpreter As Command
+id: 048c92b5-c676-48bd-8e57-c1a5244eaf84
+related:
+    - id: 3a734d25-df5c-4b99-8034-af1ddb5883a4 # Suspicious Scheduled Task Creation
+      type: similar
+status: experimental
+description: Detects the creation of a scheduled task that directly starts a command line interpreter, script host or a LOLBin used as proxy for code execution.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.005/atomic_red_team/4698_shell_windows-security.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1053.005/winevent_scheduled_task_created_to_spawn_shell/windows-xml.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1053.005
+    - attack.t1059
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit Other Object Access Events" must be configured for Success'
+detection:
+    selection:
+        EventID: 4698
+        TaskContent|re: '(?i)<Command>"?(?:[^<"]*\\)?(?:powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|msbuild|certutil|bitsadmin)(?:\.exe)?"?</Command>'
+    condition: selection
+falsepositives:
+    - Administrative maintenance tasks
+    - Software that registers tasks which start scripts
+level: low

@@ -1,0 +1,32 @@
+title: Recycle Bin Content Deleted Via Command Line
+id: c2e279a6-712f-422d-a665-0fcdee56ee91
+status: experimental
+description: |
+    Detects command lines that delete the folder "$Recycle.Bin" of a drive.
+    This empties the Recycle Bin of every user. Attackers use it to make deleted tools and files unrecoverable.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.004/T1070.004.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.impact
+    - attack.stealth
+    - attack.t1070.004
+    - attack.t1490
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_folder:
+        CommandLine|contains: '$Recycle.Bin'
+    selection_command:
+        CommandLine|contains:
+            - 'rd '
+            - 'rmdir '
+            - 'del '
+            - 'erase '
+            - 'Remove-Item '
+    condition: all of selection_*
+falsepositives:
+    - Clean-up scripts and disk clean-up tools
+level: medium

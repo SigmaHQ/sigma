@@ -1,0 +1,32 @@
+title: Shell Command Logging Via PROMPT_COMMAND
+id: 090a5c98-af2c-4cf4-8950-dbf84d4e0def
+status: experimental
+description: |
+    Detects PROMPT_COMMAND being set to log or forward the shell history, for example 'history -a' combined with logger or tee.
+    This can be abused to capture commands typed by other users.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1056.001/T1056.001.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.collection
+    - attack.credential-access
+    - attack.t1056.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains: 'PROMPT_COMMAND='
+    selection_action:
+        CommandLine|contains:
+            - 'history -a'
+            - 'logger'
+            - 'tee '
+            - '/dev/tcp/'
+            - 'curl '
+            - 'nc '
+    condition: all of selection*
+falsepositives:
+    - Administrators enabling central shell logging
+level: medium

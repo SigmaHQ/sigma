@@ -1,0 +1,28 @@
+title: Python Search Path Environment Variable Set In Registry
+id: a6072bd7-ab53-4a5e-ba04-9e76f4eb1a8c
+status: experimental
+description: |
+    Detects that the environment variables PYTHONPATH, PYTHONSTARTUP or PYTHONHOME are persisted in the registry.
+    These variables control which modules and scripts the Python interpreter loads at start.
+    Malicious packages set them to get their code executed by every Python process.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1574.007/python_pythonpath_modification/python_pythonpath_modification.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.stealth
+    - attack.t1574.007
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\Environment\PYTHONPATH'
+            - '\Environment\PYTHONSTARTUP'
+            - '\Environment\PYTHONHOME'
+    condition: selection
+falsepositives:
+    - Developers and build systems that configure Python environments
+level: low

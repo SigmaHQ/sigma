@@ -1,0 +1,38 @@
+title: Non-Interactive SSH Session With Disabled Host Key Check And Script Download
+id: 1d594809-20ae-4d7c-b2c9-d7ae07e05715
+status: experimental
+description: |
+    Detects ssh that is started in batch mode with disabled host key checking and a remote command that contains a URL or a download tool.
+    This is used by worms and scripts that spread via SSH.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1021.004/atomic_red_team/linux-sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.lateral-movement
+    - attack.t1021.004
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_ssh:
+        Image|endswith: '/ssh'
+        CommandLine|contains|all:
+            - 'StrictHostKeyChecking=no'
+            - 'BatchMode=yes'
+    selection_cmd:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'curl '
+            - 'wget '
+            - '| bash'
+            - '|bash'
+            - '| sh'
+            - '|sh'
+    condition: all of selection_*
+falsepositives:
+    - Deployment and orchestration scripts
+level: medium

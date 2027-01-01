@@ -1,0 +1,35 @@
+title: Browser Extension Allowed Or Force Installed Via Registry
+id: 6557cfee-9683-444f-a29c-d7e470f26c14
+status: experimental
+description: |
+    Detects that an extension is added to the extension installation allowlist or forcelist policy of Chrome, Edge or Brave by a process other than the group policy client.
+    Attackers add their malicious extension to these policies to bypass extension restrictions or to install it without user interaction.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1185/chrome_allow_list/chrome_extension_allow_list.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1112
+    - attack.t1176.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains:
+            - '\Policies\BraveSoftware\Brave\ExtensionInstallAllowlist\'
+            - '\Policies\BraveSoftware\Brave\ExtensionInstallForcelist\'
+            - '\Policies\Google\Chrome\ExtensionInstallAllowlist\'
+            - '\Policies\Google\Chrome\ExtensionInstallForcelist\'
+            - '\Policies\Microsoft\Edge\ExtensionInstallAllowlist\'
+            - '\Policies\Microsoft\Edge\ExtensionInstallForcelist\'
+    filter_main_gpo:
+        Image: 'C:\Windows\System32\svchost.exe'
+    filter_main_default:
+        TargetObject|endswith: '\(Default)'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Device management software
+level: medium

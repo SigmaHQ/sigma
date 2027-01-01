@@ -1,0 +1,77 @@
+title: DNS Query To Paste Or File Sharing Service By Script Host Or LOLBin
+id: 0e05523f-9786-4cc5-bb88-8537850812f7
+related:
+    - id: 297ae038-edc2-4b2e-bb3e-7c5fc94dd5c7 # New Connection Initiated To Potential Dead Drop Resolver Domain
+      type: similar
+status: experimental
+description: Detects DNS queries for paste sites and file sharing services by script hosts, PowerShell and other LOLBins, which use these services to download the next stage of malware.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/malware/remcos/remcos_pastebin_download/sysmon.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.command-and-control
+    - attack.t1102
+    - attack.t1105
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\bitsadmin.exe'
+            - '\certutil.exe'
+            - '\cmd.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\msiexec.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\regsvr32.exe'
+            - '\rundll32.exe'
+            - '\wscript.exe'
+    selection_domain:
+        - QueryName:
+              - '0x0.st'
+              - 'anonfiles.com'
+              - 'catbox.moe'
+              - 'cdn.discordapp.com'
+              - 'controlc.com'
+              - 'file.io'
+              - 'ghostbin.co'
+              - 'gofile.io'
+              - 'hastebin.com'
+              - 'ix.io'
+              - 'media.discordapp.net'
+              - 'paste.ee'
+              - 'pastebin.com'
+              - 'pastebin.pl'
+              - 'privatebin.net'
+              - 'rentry.co'
+              - 'termbin.com'
+              - 'textbin.net'
+              - 'transfer.sh'
+        - QueryName|endswith:
+              - '.0x0.st'
+              - '.anonfiles.com'
+              - '.catbox.moe'
+              - '.cdn.discordapp.com'
+              - '.controlc.com'
+              - '.file.io'
+              - '.ghostbin.co'
+              - '.gofile.io'
+              - '.hastebin.com'
+              - '.ix.io'
+              - '.media.discordapp.net'
+              - '.paste.ee'
+              - '.pastebin.com'
+              - '.pastebin.pl'
+              - '.privatebin.net'
+              - '.rentry.co'
+              - '.termbin.com'
+              - '.textbin.net'
+              - '.transfer.sh'
+    condition: all of selection_*
+falsepositives:
+    - Administrative scripts that use these services
+level: high

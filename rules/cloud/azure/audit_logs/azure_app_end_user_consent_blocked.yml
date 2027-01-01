@@ -4,8 +4,10 @@ status: test
 description: Detects when end user consent is blocked due to risk-based consent.
 references:
     - https://learn.microsoft.com/en-us/entra/architecture/security-operations-applications#end-user-stopped-due-to-risk-based-consent
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1528/azure_ad_user_consent_blocked/azure_ad_user_consent_blocked.log
 author: Bailey Bercik '@baileybercik', Mark Morowczynski '@markmorow'
 date: 2022-07-10
+modified: 2026-12-23
 tags:
     - attack.credential-access
     - attack.t1528
@@ -13,9 +15,13 @@ logsource:
     product: azure
     service: auditlogs
 detection:
-    selection:
+    selection_status_reason:
         failure_status_reason: 'Microsoft.online.Security.userConsentBlockedForRiskyAppsExceptions'
-    condition: selection
+    selection_result_reason:
+        operationName: 'Consent to application'
+        properties.result: 'failure'
+        properties.resultReason|contains: 'UserConsentBlockedForRiskyApps'
+    condition: 1 of selection_*
 falsepositives:
     - Unknown
 level: medium

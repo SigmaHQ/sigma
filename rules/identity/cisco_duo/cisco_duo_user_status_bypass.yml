@@ -1,0 +1,26 @@
+title: Cisco Duo User Status Set To Bypass
+id: 6e49f94b-8d02-4127-8c11-727f7ffb506d
+status: experimental
+description: Detects the change of the status of a Duo user to Bypass, which lets the user sign in without second factor.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1556/cisco_duo_bypass_2FA/cisco_duo_activity.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556.006
+logsource:
+    product: cisco
+    service: duo
+detection:
+    selection:
+        action.name: 'user_update'
+        target.details|re: '"status"\s*:\s*"Bypass"'
+    filter_main_already_bypass:
+        old_target.details|re: '"status"\s*:\s*"Bypass"'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Temporary exceptions for users without their device, which should be done with bypass codes
+level: high

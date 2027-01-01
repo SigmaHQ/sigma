@@ -4,8 +4,10 @@ status: test
 description: Detects the change of user type from "Guest" to "Member" for potential elevation of privilege.
 references:
     - https://learn.microsoft.com/en-gb/entra/architecture/security-operations-user-accounts#monitoring-external-user-sign-ins
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/azure_ad_guest_user_type_changed_to_member/azure-audit.log
 author: MikeDuddington, '@dudders1'
 date: 2022-06-30
+modified: 2026-12-23
 tags:
     - attack.persistence
     - attack.privilege-escalation
@@ -16,11 +18,14 @@ logsource:
     product: azure
     service: auditlogs
 detection:
-    selection:
+    selection_message:
         Category: 'UserManagement'
         OperationName: 'Update user'
         properties.message: '"displayName":"UserType","oldValue":"[\"Guest\"]","newValue":"[\"Member\"]"'
-    condition: selection
+    selection_target_resources:
+        operationName: 'Update user'
+        properties.targetResources|re: 'UserType.{1,8}oldValue.{1,12}Guest.{1,24}newValue.{1,12}Member'
+    condition: 1 of selection_*
 falsepositives:
     - If this was approved by System Administrator.
 level: medium

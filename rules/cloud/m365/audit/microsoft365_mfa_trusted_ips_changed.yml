@@ -1,0 +1,28 @@
+title: Microsoft 365 MFA Trusted IP Configuration Changed
+id: 25cb81a8-bbe9-4afb-a027-9c5df1428ec2
+status: experimental
+description: |
+    Detects a change of the strong authentication policy of the tenant, which contains the trusted IP addresses that are exempt from MFA.
+    An attacker adds own addresses to bypass MFA.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1562.007/o365_bypass_mfa_via_trusted_ip/o365_bypass_mfa_via_trusted_ip.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1556.006
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation: 'Set Company Information.'
+        ModifiedProperties|contains: 'StrongAuthenticationPolicy'
+    condition: selection
+falsepositives:
+    - Planned change of the MFA service settings
+level: medium

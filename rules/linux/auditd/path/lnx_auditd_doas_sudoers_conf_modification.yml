@@ -1,0 +1,52 @@
+title: Doas Or Sudoers Configuration Modified
+id: a4a135e0-7587-48a1-98cc-c1e030f40499
+related:
+    - id: 00eee2a5-fdb0-4746-a21d-e43fbdea5681 # Linux Doas Conf File Creation
+      type: similar
+    - id: ddb26b76-4447-4807-871f-1b035b2bfa5d # Persistence Via Sudoers Files
+      type: similar
+status: experimental
+description: |
+    Detects PATH records of auditd that show the creation, deletion or overwriting of the doas configuration or of a sudoers file.
+    Attackers change these files to allow an account the execution of commands as root.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/auditd_path_cwd_doas_conf/path_doas.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/auditd_path_sudoers/path_sudoers.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_auditd_sudoers_access/linux_auditd_sudoers_access.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1548.003/linux_audited_doas_conf/linux_audited_doas_conf.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.003
+logsource:
+    product: linux
+    service: auditd
+    definition: |
+        Required auditd configuration:
+        -w /etc/sudoers -p wa -k sudoers
+        -w /etc/sudoers.d/ -p wa -k sudoers
+        -w /etc/doas.conf -p wa -k doas
+detection:
+    selection_type:
+        type: 'PATH'
+    selection_name:
+        - name|startswith:
+              - '/etc/doas.conf'
+              - '/etc/sudoers'
+        # Relative names if the file is modified from within /etc
+        - name:
+              - 'doas.conf'
+              - 'doas.conf~'
+              - 'sudoers'
+    selection_write:
+        - nametype:
+              - 'CREATE'
+              - 'DELETE'
+        # Existing file that is opened for writing with O_CREAT, e.g. by an output redirection of a shell
+        - nametype: 'NORMAL'
+          item: 1
+    condition: all of selection_*
+falsepositives:
+    - Administrators and configuration management that maintain the configuration, e.g. with visudo
+level: medium

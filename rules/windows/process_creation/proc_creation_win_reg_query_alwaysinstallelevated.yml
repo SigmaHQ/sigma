@@ -1,0 +1,30 @@
+title: AlwaysInstallElevated Policy Query Via Reg.EXE
+id: 82e63346-a9fd-4f87-a0ae-97b225741a7c
+status: experimental
+description: |
+    Detects the execution of "reg.exe" in order to query the "AlwaysInstallElevated" Windows Installer policy.
+    If the policy is enabled in the machine and the user hive, every user can install MSI packages with SYSTEM privileges.
+    The check is a common step of local privilege escalation enumeration, performed manually or by scripts.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1012/T1012.md
+    - https://learn.microsoft.com/en-us/windows/win32/msi/alwaysinstallelevated
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1012
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\reg.exe'
+        - OriginalFileName: 'reg.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - ' query '
+            - 'AlwaysInstallElevated'
+    condition: all of selection_*
+falsepositives:
+    - Compliance checks and vulnerability scanners
+level: medium

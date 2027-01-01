@@ -1,0 +1,39 @@
+title: Shell Spawned By Ghostscript
+id: 1776c081-0c04-45e5-b000-89082bf7cdf5
+status: experimental
+description: |
+    Detects a shell that is started by the Ghostscript interpreter.
+    This indicates the exploitation of a sandbox escape like CVE-2023-36664 or CVE-2024-29510 by a malicious document.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204.002/linux_ghostscript_exploitation/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1204.002/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.execution
+    - attack.t1203
+    - attack.t1204.002
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        ParentImage|endswith:
+            - '/gs'
+            - '/ghostscript'
+            - '/gsc'
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/python'
+            - '/python3'
+            - '/perl'
+            - '/curl'
+            - '/wget'
+            - '/nc'
+    condition: selection
+falsepositives:
+    - Printing filters that call scripts via pipes
+level: high

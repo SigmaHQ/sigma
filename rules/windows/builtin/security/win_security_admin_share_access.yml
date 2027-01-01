@@ -4,9 +4,10 @@ status: test
 description: Detects access to ADMIN$ network share
 references:
     - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5140
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1135/net_share_discovery_via_dir/smb_access_security_xml.log
 author: Florian Roth (Nextron Systems)
 date: 2017-03-04
-modified: 2024-01-16
+modified: 2026-12-23
 tags:
     - attack.lateral-movement
     - attack.t1021.002
@@ -17,7 +18,7 @@ logsource:
 detection:
     selection:
         EventID: 5140
-        ShareName: 'Admin$'
+        ShareName|endswith: 'Admin$' # The event contains the value in the form \\*\ADMIN$
     filter_main_computer_account:
         SubjectUserName|endswith: '$'
     condition: selection and not 1 of filter_*

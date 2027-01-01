@@ -1,0 +1,38 @@
+title: Windows Recall Data Accessed By Uncommon Process
+id: 97c5f3ae-bf2e-4230-9833-93438acedc44
+status: experimental
+description: |
+    Detects audited access to the data directory of Windows Recall by a process that is not part of Windows.
+    The directory contains the screenshots and the database with the extracted text of the user activity.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1119/snapattack/snapattack.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.collection
+    - attack.t1005
+    - attack.t1113
+    - attack.t1119
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit File System" must be configured for Success and a SACL that audits the access must be set on the monitored files or directories'
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|contains: '\AppData\Local\CoreAIPlatform.00\UKP\'
+    filter_main_system:
+        ProcessName|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SystemApps\'
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Program Files\WindowsApps\'
+    filter_main_defender:
+        ProcessName|startswith:
+            - 'C:\Program Files\Windows Defender\'
+            - 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
+        ProcessName|endswith: '\MsMpEng.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Backup software
+level: high

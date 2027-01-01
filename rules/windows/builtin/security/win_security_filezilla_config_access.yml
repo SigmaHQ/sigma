@@ -1,0 +1,40 @@
+title: FileZilla Configuration Accessed By Other Process
+id: 871d3a90-cd1c-4183-b5f1-4f55153cf655
+status: experimental
+description: Detects audited access to the configuration files of FileZilla, which contain saved servers and credentials, by a process other than FileZilla.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1552.001/file_xml_config/filezilla_obj.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    product: windows
+    service: security
+    definition: 'Requirements: The advanced audit policy setting "Object Access > Audit File System" must be configured for Success and a SACL that audits the access must be set on the monitored files or directories'
+detection:
+    selection:
+        EventID: 4663
+        ObjectName|endswith:
+            - '\FileZilla\recentservers.xml'
+            - '\FileZilla\sitemanager.xml'
+            - '\FileZilla\filezilla.xml'
+    filter_main_filezilla:
+        ProcessName|endswith:
+            - '\filezilla.exe'
+            - '\fzsftp.exe'
+    filter_main_system:
+        ProcessName:
+            - 'C:\Windows\explorer.exe'
+            - 'C:\Windows\System32\SearchIndexer.exe'
+            - 'C:\Windows\System32\SearchProtocolHost.exe'
+    filter_main_defender:
+        ProcessName|startswith:
+            - 'C:\Program Files\Windows Defender\'
+            - 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
+        ProcessName|endswith: '\MsMpEng.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Backup software
+level: medium

@@ -1,0 +1,36 @@
+title: EFI Bootloader File Deleted
+id: e1c644a7-b331-46eb-bfec-5dfa694f38bb
+status: experimental
+description: Detects the deletion of files in the EFI system partition. The deletion of the bootloader makes the system unbootable.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1542/linux_efi_bootloader_file_deletion/snapattack_linux.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1542/snapattack/snapattack_linux.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.impact
+    - attack.t1485
+logsource:
+    category: file_delete
+    product: linux
+detection:
+    selection:
+        TargetFilename|startswith:
+            - '/boot/efi/'
+            - '/efi/'
+        TargetFilename|endswith: '.efi'
+    filter_main_pkg:
+        Image|endswith:
+            - '/dpkg'
+            - '/rpm'
+            - '/grub-install'
+            - '/grub2-install'
+            - '/bootctl'
+            - '/fwupdmgr'
+            - '/fwupd'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Manual maintenance of the boot configuration
+    - Updates of the boot loader packages by package managers that are not covered by the filter, e.g. dnf or yum, which run inside of the Python interpreter
+    - Removal of old unified kernel images during kernel updates
+level: high

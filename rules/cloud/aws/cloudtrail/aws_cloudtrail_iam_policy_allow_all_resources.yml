@@ -1,0 +1,32 @@
+title: AWS IAM Policy Created That Allows All Actions On All Resources
+id: 619d19ac-c6d3-43f9-a525-d79e80098bc9
+status: experimental
+description: Detects the creation of an IAM policy or policy version whose document contains an allow statement, a wildcard action and a wildcard resource.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078/aws_create_policy_version/asl_ocsf_cloudtrail.json
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.003
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'iam.amazonaws.com'
+        eventName:
+            - 'CreatePolicy'
+            - 'CreatePolicyVersion'
+    selection_effect:
+        requestParameters.policyDocument|re: '"Effect"\s*:\s*"Allow"'
+    selection_action:
+        requestParameters.policyDocument|re: '"Action"\s*:\s*\[?\s*"\*"'
+    selection_resource:
+        requestParameters.policyDocument|re: '"Resource"\s*:\s*\[?\s*"\*"'
+    condition: all of selection*
+falsepositives:
+    - Creation of administrator policies by administrators
+    - Policies in which the wildcard action and the wildcard resource belong to different statements
+level: high

@@ -1,0 +1,32 @@
+title: Shell Startup File Modified Via Redirection
+id: 3b39f398-a9dc-4f97-a50c-4a5438964745
+status: experimental
+description: |
+    Detects shells that write content to user or system shell startup files such as ~/.bashrc, ~/.profile, ~/.bash_logout or /etc/profile using output redirection.
+    Attackers use this for persistence or to disable history logging.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546.004/T1546.004.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-19
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith:
+            - '/bash'
+            - '/dash'
+            - '/sh'
+            - '/zsh'
+            - '/ksh'
+            - '/fish'
+    selection_cli:
+        CommandLine|re: '>>?\s*\S*(/\.bashrc|/\.bash_profile|/\.bash_login|/\.bash_logout|/\.profile|/\.shrc|/\.zshrc|/\.zshenv|/\.zprofile|/\.zlogin|/etc/profile|/etc/bash\.bashrc|/etc/zsh/zshrc)\b'
+    condition: all of selection_*
+falsepositives:
+    - Software installers that add PATH entries to shell startup files
+level: medium

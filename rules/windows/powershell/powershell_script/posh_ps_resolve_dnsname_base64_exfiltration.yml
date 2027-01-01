@@ -1,0 +1,27 @@
+title: Potential DNS Exfiltration Via Resolve-DnsName And Base64 Encoding
+id: f023da0a-09b5-4d63-b579-d9f24594a45f
+status: experimental
+description: |
+    Detects PowerShell scripts that call the "Resolve-DnsName" cmdlet and encode data as Base64 in the same script block.
+    This combination is typical for scripts that exfiltrate data in chunks as subdomain labels of DNS queries.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1041/T1041.md
+    - https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.exfiltration
+    - attack.t1048.003
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+            - 'Resolve-DnsName'
+            - 'ToBase64String'
+    condition: selection
+falsepositives:
+    - Unknown
+level: medium

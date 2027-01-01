@@ -1,0 +1,30 @@
+title: Okta Successful Authentication With Single Factor
+id: ac974d3a-10b2-4102-ac55-91aa94e93e98
+status: experimental
+description: |
+    Detects an allowed sign-on policy evaluation in Okta for which only one authentication method was verified.
+    The rule shows accounts and applications that are not protected by MFA.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1078.004/okta_single_factor_auth/okta_single_factor_auth.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.initial-access
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.stealth
+    - attack.t1078.004
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType: 'policy.evaluate_sign_on'
+        outcome.result: 'ALLOW'
+        debugContext.debugData.authMethodFirstVerificationTime|exists: true
+    filter_main_second_factor:
+        debugContext.debugData.authMethodSecondVerificationTime|exists: true
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Applications and users that are excluded from MFA by policy
+level: low

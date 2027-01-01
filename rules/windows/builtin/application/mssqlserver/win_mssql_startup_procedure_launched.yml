@@ -1,0 +1,28 @@
+title: MSSQL Startup Procedure Launched
+id: 4c8266f7-1873-4d00-960d-9b8585d8b84c
+status: experimental
+description: |
+    Detects that SQL Server launched a startup procedure.
+    Startup procedures are executed automatically with sysadmin rights at each start of the server and are used for persistence.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.001/simulation/sql_startupprocedure_widows-application.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.t1505.001
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Provider_Name|contains: 'MSSQL'
+        EventID: 17135
+    filter_optional_sql_features:
+        Data|contains:
+            - 'sp_MSrepl_startup' # Replication
+            - 'sp_ssis_startup' # Integration Services catalog
+    condition: selection and not 1 of filter_optional_*
+falsepositives:
+    - Legitimate startup procedures of applications, baseline required
+level: medium

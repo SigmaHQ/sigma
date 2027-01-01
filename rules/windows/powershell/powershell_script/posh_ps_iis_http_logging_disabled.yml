@@ -1,0 +1,36 @@
+title: IIS HTTP Logging Disabled Via PowerShell
+id: 951383fe-35f9-4f6a-927d-9e80e81c88e2
+status: experimental
+description: Detects that the HTTP logging of IIS is disabled with the WebAdministration PowerShell module.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1505.004/4104_disable_http_logging_windows-powershell.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.defense-impairment
+    - attack.persistence
+    - attack.t1505.004
+    - attack.t1685.001
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_site:
+        ScriptBlockText|contains|all:
+            - 'Set-ItemProperty'
+            - 'IIS:\'
+            - 'Logfile.enabled'
+        ScriptBlockText|contains:
+            - '$false'
+            - ' false'
+            - ' 0'
+    selection_global:
+        ScriptBlockText|contains|all:
+            - 'Set-WebConfigurationProperty'
+            - 'httpLogging'
+            - 'dontLog'
+    condition: 1 of selection_*
+falsepositives:
+    - Administrators that change the logging configuration
+level: high

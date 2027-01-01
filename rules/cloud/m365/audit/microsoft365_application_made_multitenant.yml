@@ -1,0 +1,30 @@
+title: Microsoft 365 Application Made Available To Other Tenants
+id: 4b7aa37b-d5e1-485d-b1a3-dd28cdd4ad56
+status: experimental
+description: |
+    Detects an application registration that is created or changed to be available to other tenants.
+    A multi tenant application can be used from an attacker tenant to access the resources the application has permissions for.
+references:
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1098/o365_azure_workload_events/o365_azure_workload_events.log
+    - https://github.com/splunk/attack_data/blob/9eeb7b54cba8d8b79988f8c9f9ce505d1eadcd76/datasets/attack_techniques/T1136.003/o365_multiple_service_principals_created/o365_multiple_service_principals_created.log
+author: Thomas Patzke (AI assisted)
+date: 2026-12-17
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.003
+logsource:
+    product: m365
+    service: audit
+    definition: "Requirements: The 'ModifiedProperties' field is a list of dict. The rule matches on the serialized list, a correct mapping to the 'Name' and 'NewValue' fields inside is recommended to avoid greedy search"
+detection:
+    selection:
+        Workload: 'AzureActiveDirectory'
+        Operation:
+            - 'Update application.'
+            - 'Add application.'
+        ModifiedProperties|re: 'AvailableToOtherTenants"\s*,\s*"NewValue"\s*:\s*"\[\s*(\\r\\n)?\s*true'
+    condition: selection
+falsepositives:
+    - Development of multi tenant applications
+level: medium
