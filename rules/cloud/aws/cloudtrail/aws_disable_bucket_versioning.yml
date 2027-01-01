@@ -4,8 +4,10 @@ status: test
 description: Detects when S3 bucket versioning is disabled. Threat actors use this technique during AWS ransomware incidents prior to deleting S3 objects.
 references:
     - https://invictus-ir.medium.com/ransomware-in-the-cloud-7f14805bbe82
+    - https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketVersioning.html
 author: Sean Johnstone | Unit 42
 date: 2023-10-28
+modified: 2026-12-09
 tags:
     - attack.impact
     - attack.t1490
@@ -16,7 +18,7 @@ detection:
     selection:
         eventSource: s3.amazonaws.com
         eventName: PutBucketVersioning
-        requestParameters|contains: 'Suspended'
+        requestParameters.VersioningConfiguration.Status: 'Suspended'
     condition: selection
 falsepositives:
     - AWS administrator legitimately disabling bucket versioning
