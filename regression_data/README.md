@@ -96,11 +96,12 @@ Fields per entry in `regression_tests_info`:
 | `type`        | yes      | `evtx`, `json`, `ndjson`, or `jsonl`.                              |
 | `path`        | yes      | Path to the event sample.                                          |
 | `match_count` | no       | Expected number of matches. Fails if fewer; warns if more.        |
+| `expected_match_field` | no | JSON event field containing a Boolean expectation. Fails on any per-event mismatch, missing expectation, or inconsistent match count. |
 | `provider`    | no       | Event provider (informational, used by EVTX tests).               |
 | `pipelines`   | no       | Sigma pipelines applied before conversion (JSON types).           |
 | `filters`     | no       | Sigma filters applied during conversion (JSON types).             |
 
-If `match_count` is omitted, the test passes when there is at least one match.
+If neither expectation is specified, the test passes when there is at least one match.
 
 ## Validation rules
 
