@@ -1,0 +1,27 @@
+title: Google Cloud Logging Sink Deleted Or Updated
+id: 47ab786e-3b60-4e4c-b445-4b7d624e978c
+status: experimental
+description: |
+    Detects deletion or modification of a Cloud Logging sink in Google Cloud.
+    Sinks route logs to storage, BigQuery or a SIEM. An attacker can delete a sink or point it at a different destination or filter to stop audit logs reaching the security team.
+references:
+    - https://cloud.google.com/logging/docs/export/configure_export_v2
+    - https://cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks
+author: ZweeTy23 (rule created with AI assistance)
+date: 2026-12-21
+tags:
+    - attack.defense-impairment
+    - attack.t1685.002
+logsource:
+    product: gcp
+    service: gcp.audit
+detection:
+    selection:
+        gcp.audit.service_name: 'logging.googleapis.com'
+        gcp.audit.method_name:
+            - 'google.logging.v2.ConfigServiceV2.DeleteSink'
+            - 'google.logging.v2.ConfigServiceV2.UpdateSink'
+    condition: selection
+falsepositives:
+    - Planned changes to log routing by platform or security engineers, and infrastructure-as-code runs.
+level: medium
