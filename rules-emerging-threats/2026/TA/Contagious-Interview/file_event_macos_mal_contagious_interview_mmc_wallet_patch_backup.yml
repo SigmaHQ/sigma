@@ -1,0 +1,38 @@
+title: Contagious Interview Wallet Module Backup Files In Browser Profile - MacOS
+id: e439bf18-51cc-49aa-a57a-9d8e852ef985
+status: experimental
+description: |
+    Detects the backup files the OtterCandy wallet module of the DPRK "Contagious Interview" campaign writes into a Chrome or Brave profile while it patches a wallet extension.
+    Before rewriting an extension script in "Service Worker/ScriptCache" it copies the cache entry to "<entry>.mmc.bak".
+    Before relaunching the browser it copies the session files ("Current Session", "Current Tabs", "Last Session", "Last Tabs" and the "Sessions" folder) to "<name>.mmc_bak".
+    On macOS the files are written by a headless copy of the browser driven over the DevTools protocol, so the writing process can be the browser itself.
+references:
+    - https://n4uu.github.io/2026/ottercandy-polygon-address-book/#macos-let-the-browser-do-it
+author: n4uu
+date: 2026-12-05
+tags:
+    - attack.persistence
+    - attack.t1176.001
+    - attack.collection
+    - attack.credential-access
+    - attack.t1056
+    - detection.emerging-threats
+logsource:
+    category: file_event
+    product: macos
+detection:
+    selection_cache:
+        TargetFilename|contains: '/Service Worker/ScriptCache/'
+        TargetFilename|endswith: '.mmc.bak'
+    selection_session_files:
+        TargetFilename|endswith:
+            - '/Current Session.mmc_bak'
+            - '/Current Tabs.mmc_bak'
+            - '/Last Session.mmc_bak'
+            - '/Last Tabs.mmc_bak'
+    selection_session_folder:
+        TargetFilename|contains: '/Sessions.mmc_bak/'
+    condition: 1 of selection_*
+falsepositives:
+    - Unlikely
+level: high
