@@ -1,0 +1,63 @@
+title: Process Or Service Creation Via WMI Method Call In PowerShell Script
+id: 7bc17583-880a-4b80-b2eb-6827af982f23
+status: experimental
+description: |
+    Detects PowerShell script block content that calls the "Create" method of the "Win32_Process", "Win32_Service" or "Win32_ScheduledJob" WMI classes through "Invoke-WmiMethod" or "Invoke-CimMethod" (or their aliases "iwmi" and "icim"), or through the "[wmiclass]" type accelerator.
+    These calls start a process, install a service or register a job through the WMI provider host (locally or on a remote computer with -ComputerName or a CimSession), so the resulting child process appears under wmiprvse.exe instead of the script host.
+    This is the source-side view of WMI-based execution, lateral movement and persistence.
+references:
+    - https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/invoke-cimmethod
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/invoke-wmimethod?view=powershell-5.1
+    - https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process
+    - https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-service
+    - https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-scheduledjob
+    - https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/modules/powershell/lateral_movement/invoke_wmi.py#L25
+    - https://github.com/PowerShellMafia/PowerSploit/blob/d943001a7defb5e0d1657085a77a0e78609be58f/CodeExecution/Invoke-WmiCommand.ps1#L321
+author: elhoim
+date: 2026-11-09
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1047
+    - attack.t1053.002
+    - attack.t1543.003
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_cmdlet:
+        ScriptBlockText|contains:
+            - 'Invoke-WmiMethod'
+            - 'Invoke-CimMethod'
+            - 'iwmi '
+            - 'icim '
+    selection_create_class:
+        ScriptBlockText|contains:
+            - 'Win32_Process'
+            - 'Win32_Service'
+            - 'Win32_ScheduledJob'
+    selection_create_method:
+        ScriptBlockText|contains:
+            - '-Name Create'
+            - '-Name "Create"'
+            - "-Name 'Create'"
+            - '-Name:Create'
+            - '-MethodName Create'
+            - '-MethodName "Create"'
+            - "-MethodName 'Create'"
+            - '-MethodName:Create'
+            - 'Win32_Process Create'
+            - 'Win32_Service Create'
+            - 'Win32_ScheduledJob Create'
+    selection_wmiclass:
+        ScriptBlockText|contains|all:
+            - '[wmiclass]'
+            - '.Create('
+    condition: selection_create_class and ((selection_cmdlet and selection_create_method) or selection_wmiclass)
+falsepositives:
+    - Administration scripts that start processes or install services on remote hosts through WMI/CIM; filter on the script path or the running account
+    - Software deployment agents that start processes via Win32_Process Create to escape job objects
+level: low
+regression_tests_path: regression_data/rules/windows/powershell/powershell_script/posh_ps_wmi_method_process_or_service_creation/info.yml
