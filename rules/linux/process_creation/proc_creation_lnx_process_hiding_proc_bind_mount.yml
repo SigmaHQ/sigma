@@ -1,0 +1,27 @@
+title: Process Hidden Via Proc Bind Mount
+id: da3e9703-023e-48fe-bcc4-ffa031b473e6
+status: experimental
+description: |
+    Detects a process being hidden by bind-mounting a directory over its "/proc/<pid>" entry using the mount command.
+    The target process keeps running but disappears from "/proc", "ps" and "top", which read process information from procfs.
+    This covers invocation through the mount command. A direct mount(2) syscall, which produces the same effect, is not visible through process creation telemetry.
+references:
+    - https://attack.mitre.org/techniques/T1564/
+    - https://man7.org/linux/man-pages/man2/mount.2.html
+author: vahid malekmohammadi
+date: 2026-12-18
+tags:
+    - attack.stealth
+    - attack.t1564
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '/mount'
+        CommandLine|contains: 'bind'
+        CommandLine|re: '/proc/[0-9]+'
+    condition: selection
+falsepositives:
+    - Container or sandbox runtimes that bind-mount paths under a numeric "/proc/<pid>" directory. Investigate the targeted pid and the mount source.
+level: high
