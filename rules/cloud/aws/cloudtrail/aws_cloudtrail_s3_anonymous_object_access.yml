@@ -1,0 +1,36 @@
+title: Anonymous S3 Object Read Request
+id: e7fc473f-992e-44ce-bab4-6b38c3725f78
+status: experimental
+description: |
+    Detects CloudTrail GetObject or SelectObjectContent requests to S3 with an anonymous account identity.
+    The rule matches both successful and failed requests. Review the event outcome before concluding that object data was retrieved.
+references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging.html
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-request-identification.html
+    - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.collection
+    - attack.t1530
+logsource:
+    product: aws
+    service: cloudtrail
+    definition: 'CloudTrail S3 object-level data events must be enabled'
+detection:
+    selection_event:
+        eventSource: 's3.amazonaws.com'
+        eventName:
+            - 'GetObject'
+            - 'SelectObjectContent'
+    selection_anonymous:
+        userIdentity.accountId: 'anonymous'
+    condition: all of selection_*
+falsepositives:
+    - Intentionally public buckets serving static website content or public datasets
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: AWS - Scan for Anonymous Access to S3
+      technique: T1530
+      atomic_guid: 979356b9-b588-4e49-bba4-c35517c484f5
