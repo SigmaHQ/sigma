@@ -1,0 +1,37 @@
+title: eBPF Program Load From Suspicious Location
+id: c582ff3c-0a02-49f2-ad48-83662c381cc9
+status: experimental
+description: |
+    Detects a process running from a user-writable location that successfully loads an eBPF program with the bpf syscall (BPF_PROG_LOAD).
+    Adversaries load eBPF programs to hook authentication routines and steal credentials, for example pamspy hooking pam_get_authtok in libpam, and to build rootkits.
+    Legitimate eBPF agents and container runtimes normally run from system paths and are not matched.
+references:
+    - https://man7.org/linux/man-pages/man2/bpf.2.html
+    - https://github.com/citronneur/pamspy
+    - https://redcanary.com/blog/ebpf-malware/
+author: vahid malekmohammadi
+date: 2026-12-06
+tags:
+    - attack.stealth
+    - attack.t1014
+logsource:
+    product: linux
+    service: auditd
+detection:
+    selection:
+        type: 'SYSCALL'
+        SYSCALL: 'bpf'
+        success: 'yes'
+        a0: 5 # BPF_PROG_LOAD
+        exe|startswith:
+            - '/dev/shm/'
+            - '/home/'
+            - '/root/'
+            - '/run/user/'
+            - '/tmp/'
+            - '/var/tmp/'
+    condition: selection
+falsepositives:
+    - Developers building or testing eBPF tooling from home or temporary directories
+    - Unpackaged eBPF troubleshooting tools run by administrators
+level: medium
