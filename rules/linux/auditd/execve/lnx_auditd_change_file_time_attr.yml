@@ -6,7 +6,7 @@ references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.006/T1070.006.md
 author: 'Igor Fits, oscd.community'
 date: 2020-10-15
-modified: 2022-11-28
+modified: 2026-12-30
 tags:
     - attack.stealth
     - attack.t1070.006
@@ -14,16 +14,33 @@ logsource:
     product: linux
     service: auditd
 detection:
-    execve:
+    selection_touch:
         type: 'EXECVE'
-    touch:
-        - 'touch'
-    selection2:
-        - '-t'
-        - '-acmr'
-        - '-d'
-        - '-r'
-    condition: execve and touch and selection2
+        a0|endswith: 'touch'
+    # The options are matched at the start of an argument, so that file names such as "dpkg-run-stamp" don't match
+    selection_option:
+        - a1|startswith:
+              - '-acmr'
+              - '-d'
+              - '-r'
+              - '-t'
+              - '--date'
+              - '--reference'
+        - a2|startswith:
+              - '-acmr'
+              - '-d'
+              - '-r'
+              - '-t'
+              - '--date'
+              - '--reference'
+        - a3|startswith:
+              - '-acmr'
+              - '-d'
+              - '-r'
+              - '-t'
+              - '--date'
+              - '--reference'
+    condition: all of selection_*
 falsepositives:
     - Unknown
 level: medium
