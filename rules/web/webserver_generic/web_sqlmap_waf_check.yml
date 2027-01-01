@@ -1,0 +1,29 @@
+title: SQLMap WAF Detection Probe In URI
+id: 81ce46ae-cac5-4314-8231-51104c97ccba
+status: experimental
+description: |
+    Detects the request that SQLMap sends by default at the start of a scan to find out whether a web application firewall protects the target.
+    The payload combines SQL injection, cross-site scripting, command execution and path traversal strings in one randomly named query parameter, so it stands out even when the user agent is randomized.
+    Some WAF fingerprinting tools reuse the same payload.
+references:
+    - https://github.com/sqlmapproject/sqlmap/blob/eb428e0f13ee5e6ba499cd37f87ab255b6631829/lib/core/settings.py#L948
+    - https://github.com/sqlmapproject/sqlmap/blob/eb428e0f13ee5e6ba499cd37f87ab255b6631829/lib/controller/checks.py#L1760
+author: Nick Costa (EmberStack)
+date: 2026-12-27
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-query|contains|all:
+            - 'XSS'
+            - 'table_name'
+            - 'information_schema.tables'
+            - 'xp_cmdshell'
+            - 'passwd'
+    condition: selection
+falsepositives:
+    - Internal vulnerability scanners
+level: medium
