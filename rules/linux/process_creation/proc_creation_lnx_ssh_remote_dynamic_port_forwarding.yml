@@ -1,0 +1,31 @@
+title: SSH Remote Or Dynamic Port Forwarding Via Command Line
+id: 84dae902-b8f2-4219-aaf5-3f1ee111ce3c
+status: experimental
+description: |
+    Detects the "ssh" client opening a remote port forward ("-R") or a dynamic SOCKS proxy ("-D"), including the "-o RemoteForward" and "-o DynamicForward" options.
+    Attackers use reverse SSH tunnels to expose internal services to their own server and SOCKS tunnels to pivot through a compromised host, both over a port that is usually allowed outbound.
+    Local forwards ("-L") are common in day-to-day administration and are not matched.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1572/T1572.md
+    - https://man.openbsd.org/ssh
+author: zerotracedev
+date: 2026-12-23
+tags:
+    - attack.command-and-control
+    - attack.t1572
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/ssh'
+    selection_forward:
+        # Only ssh's own options are parsed, before or after the host, so that "ssh host chown -R 1000:1000 /srv" does not match
+        - CommandLine|re: '^\S*ssh(\s+-[1246AaCfGgKkMNnqsTtVvXxYy]*([BbcDEeFIiJLlmOoPpQRSWw]\s*("[^"]*"|''[^'']*''|\S+))?)*(\s+[^\s-]\S*(\s+-[1246AaCfGgKkMNnqsTtVvXxYy]*([BbcDEeFIiJLlmOoPpQRSWw]\s*("[^"]*"|''[^'']*''|\S+))?)*)?\s+-[1246AaCfGgKkMNnqsTtVvXxYy]*[RD]\s*(\[?[\w.:*-]+\]?:)?\d+(\s|:|$)'
+        - CommandLine|contains:
+              - 'RemoteForward'
+              - 'DynamicForward'
+    condition: all of selection_*
+falsepositives:
+    - Administrators or developers exposing a local service through a jump host
+level: medium

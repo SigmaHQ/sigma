@@ -1,0 +1,43 @@
+title: Kernel Hardening Setting Disabled Via Sysctl Or Procfs
+id: 656b973d-c72e-41b9-95f7-b84406e16ad8
+related:
+    - id: e497a24e-9345-4a62-9803-b06d7d7cb132
+      type: similar
+status: experimental
+description: |
+    Detects kernel hardening settings being set to 0 with "sysctl" or by writing to "/proc/sys/kernel" with a shell redirect or "tee": ASLR ("randomize_va_space"), the Yama ptrace scope, kernel pointer and dmesg restrictions, and unprivileged BPF.
+    Attackers turn these off before running memory exploits, injecting into other processes with ptrace or reading kernel addresses.
+    Production systems rarely change these values at runtime.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+    - https://www.kernel.org/doc/html/latest/admin-guide/sysctl/kernel.html
+    - https://www.kernel.org/doc/html/latest/admin-guide/LSM/Yama.html
+author: zerotracedev
+date: 2026-12-23
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_sysctl_img:
+        Image|endswith: '/sysctl'
+    selection_sysctl_value:
+        CommandLine|contains:
+            - 'kernel.randomize_va_space=0'
+            - 'kernel/randomize_va_space=0'
+            - 'kernel.yama.ptrace_scope=0'
+            - 'kernel/yama/ptrace_scope=0'
+            - 'kernel.kptr_restrict=0'
+            - 'kernel/kptr_restrict=0'
+            - 'kernel.dmesg_restrict=0'
+            - 'kernel/dmesg_restrict=0'
+            - 'kernel.unprivileged_bpf_disabled=0'
+            - 'kernel/unprivileged_bpf_disabled=0'
+    selection_procfs:
+        CommandLine|re: '(^|[\s"''])0["'']?\s*(>|\|\s*(sudo\s+(-\S+\s+)*)?(\S*/)?tee\s+(-\S+\s+)*)\s*["'']?/proc/sys/kernel/(randomize_va_space|yama/ptrace_scope|kptr_restrict|dmesg_restrict|unprivileged_bpf_disabled)'
+    condition: all of selection_sysctl_* or selection_procfs
+falsepositives:
+    - Exploit development, debugging or benchmarking hosts where these settings are relaxed on purpose
+level: high

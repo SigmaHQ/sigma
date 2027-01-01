@@ -1,0 +1,39 @@
+title: Dangerous Linux Capability Set On A Binary Via Setcap
+id: 56d121ad-8836-47c6-9231-4e08775237b1
+related:
+    - id: ed447910-bc30-4575-a598-3a2e49516a7a
+      type: similar
+    - id: 3a716279-c18c-4488-83be-f9ececbfb9fc
+      type: similar
+status: experimental
+description: |
+    Detects "setcap" granting file capabilities that lead to root or bypass file permissions: "cap_dac_read_search" and "cap_dac_override" (read or write any file, including "/etc/shadow"), "cap_sys_admin", "cap_sys_ptrace" (inject into other processes), "cap_sys_module" (load kernel modules), "cap_fowner" and "cap_chown".
+    "cap_setuid" and "cap_setgid" are covered by separate rules.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.001/T1548.001.md
+    - https://man7.org/linux/man-pages/man7/capabilities.7.html
+    - https://gtfobins.github.io/#+capabilities
+author: zerotracedev
+date: 2026-12-25
+tags:
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1548
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: '/setcap'
+        CommandLine|contains:
+            - 'cap_dac_read_search'
+            - 'cap_dac_override'
+            - 'cap_sys_admin'
+            - 'cap_sys_ptrace'
+            - 'cap_sys_module'
+            - 'cap_fowner'
+            - 'cap_chown'
+    condition: selection
+falsepositives:
+    - Packaging scripts of tools that need these capabilities, such as some backup or monitoring agents
+level: medium

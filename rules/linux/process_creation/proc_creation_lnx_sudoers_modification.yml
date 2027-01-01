@@ -1,0 +1,42 @@
+title: Sudoers File Modified Via Command Line
+id: 78303bf4-4a2d-4c7b-b254-318b309a9abe
+related:
+    - id: ddb26b76-4447-4807-871f-1b035b2bfa5d
+      type: similar
+status: experimental
+description: |
+    Detects command lines that write to "/etc/sudoers" or a file in "/etc/sudoers.d": shell redirects, "tee", "cp", "mv", "install", "dd" and in-place "sed" edits.
+    Attackers add entries such as "user ALL=(ALL) NOPASSWD: ALL" to keep passwordless root access.
+    Administrators normally edit these files with "visudo", which this rule does not match.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1548.003/T1548.003.md
+    - https://www.sudo.ws/docs/man/sudoers.man/
+author: zerotracedev
+date: 2026-12-25
+tags:
+    - attack.privilege-escalation
+    - attack.persistence
+    - attack.t1548.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_redirect:
+        CommandLine|re: '>\s*/etc/sudoers(\.d/\S*)?(\s|$)'
+    selection_copy:
+        Image|endswith:
+            - '/tee'
+            - '/cp'
+            - '/mv'
+            - '/install'
+        CommandLine|re: '\s/etc/sudoers(\.d/\S*)?$'
+    selection_sed:
+        Image|endswith: '/sed'
+        CommandLine|re: '\s-i.*\s/etc/sudoers(\.d/\S*)?(\s|$)'
+    selection_dd:
+        Image|endswith: '/dd'
+        CommandLine|contains: 'of=/etc/sudoers'
+    condition: 1 of selection_*
+falsepositives:
+    - Configuration management or provisioning scripts (cloud-init, Ansible, Packer) that write sudoers files from the command line
+level: medium
