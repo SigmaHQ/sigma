@@ -1,0 +1,42 @@
+title: SQLite Chromium Profile Data DB Access - MacOS
+id: a784f5d6-9981-400a-a489-319ff6c216e6
+status: experimental
+description: Detects usage of the "sqlite3" binary to query the databases in Chromium-based browsers (such as Chrome, Edge, Brave, Opera or Vivaldi) for potential data stealing on macOS. These databases hold cookies, saved logins, autofill/credit-card data, history and bookmarks.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1555.003/T1555.003.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1539/T1539.md
+author: Michael Adeyanju
+date: 2026-12-15
+tags:
+    - attack.credential-access
+    - attack.discovery
+    - attack.collection
+    - attack.t1005
+    - attack.t1217
+    - attack.t1539
+    - attack.t1555.003
+logsource:
+    category: process_creation
+    product: macos
+detection:
+    selection_sql:
+        Image|endswith: '/sqlite3'
+    selection_chromium:
+        CommandLine|contains:
+            - 'Application Support/Google/Chrome'
+            - 'Application Support/Chromium'
+            - 'Application Support/BraveSoftware'
+            - 'Application Support/Microsoft Edge'
+            - 'Application Support/com.operasoftware.Opera'
+            - 'Application Support/Vivaldi'
+    selection_data:
+        CommandLine|contains:
+            - 'Login Data' # Saved logins
+            - 'Cookies'
+            - 'Web Data' # Credit cards, autofill data
+            - 'History'
+            - 'Bookmarks'
+    condition: all of selection_*
+falsepositives:
+    - Unknown
+level: high
