@@ -1,12 +1,16 @@
-title: MITRE BZAR Indicators for Execution
+title: Potentially Suspicious DCE-RPC Calls Indicating Remote Execution
 id: b640c0b8-87f8-4daa-aef8-95a24261dd1d
 status: test
-description: 'Windows DCE-RPC functions which indicate an execution techniques on the remote system. All credit for the Zeek mapping of the suspicious endpoint/operation field goes to MITRE'
+description: |
+    Detects potentially suspicious DCE-RPC calls over the network that are indicative of remote execution techniques.
+    This includes task scheduling via the AT scheduler (atsvc) and Task Scheduler service (ITaskSchedulerService),
+    WMI method invocation (IWbemServices), and remote service creation or start via the Service Control Manager (svcctl).
+    These patterns are based on the MITRE BZAR project's Zeek endpoint/operation mappings for ATTACK Execution techniques.
 references:
     - https://github.com/mitre-attack/bzar#indicators-for-attck-execution
 author: '@neu5ron, SOC Prime'
 date: 2020-03-19
-modified: 2021-11-27
+modified: 2026-12-08
 tags:
     - attack.privilege-escalation
     - attack.persistence
@@ -18,37 +22,28 @@ logsource:
     product: zeek
     service: dce_rpc
 detection:
-    op1:
-        endpoint: 'JobAdd'
-        operation: 'atsvc'
-    op2:
+    selection_atsvc:
+        endpoint: 'atsvc'
+        operation: 'JobAdd'
+    selection_itaskschedulerservice:
         endpoint: 'ITaskSchedulerService'
-        operation: 'SchRpcEnableTask'
-    op3:
-        endpoint: 'ITaskSchedulerService'
-        operation: 'SchRpcRegisterTask'
-    op4:
-        endpoint: 'ITaskSchedulerService'
-        operation: 'SchRpcRun'
-    op5:
+        operation:
+            - 'SchRpcEnableTask'
+            - 'SchRpcRegisterTask'
+            - 'SchRpcRun'
+    selection_iwbemservices:
         endpoint: 'IWbemServices'
-        operation: 'ExecMethod'
-    op6:
-        endpoint: 'IWbemServices'
-        operation: 'ExecMethodAsync'
-    op7:
+        operation:
+            - 'ExecMethod'
+            - 'ExecMethodAsync'
+    selection_svcctl:
         endpoint: 'svcctl'
-        operation: 'CreateServiceA'
-    op8:
-        endpoint: 'svcctl'
-        operation: 'CreateServiceW'
-    op9:
-        endpoint: 'svcctl'
-        operation: 'StartServiceA'
-    op10:
-        endpoint: 'svcctl'
-        operation: 'StartServiceW'
-    condition: 1 of op*
+        operation:
+            - 'CreateServiceA'
+            - 'CreateServiceW'
+            - 'StartServiceA'
+            - 'StartServiceW'
+    condition: 1 of selection_*
 falsepositives:
     - Windows administrator tasks or troubleshooting
     - Windows management scripts or software
