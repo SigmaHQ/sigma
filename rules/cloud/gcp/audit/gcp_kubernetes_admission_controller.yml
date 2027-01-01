@@ -10,9 +10,10 @@ description: |
   An adversary could use the webhook to intercept the requests to the API server, record secrets, and other sensitive information.
 references:
     - https://cloud.google.com/kubernetes-engine/docs
+    - https://github.com/elastic/detection-rules/blob/0475804db02a36aa0cc9331765424469bac35655/rules/integrations/gcp/persistence_gcp_gke_admission_webhook_created_or_modified.toml
 author: Austin Songer @austinsonger
 date: 2021-11-25
-modified: 2022-12-18
+modified: 2026-12-23
 tags:
     - attack.privilege-escalation
     - attack.initial-access
@@ -27,14 +28,14 @@ logsource:
     service: gcp.audit
 detection:
     selection:
-        gcp.audit.method_name|startswith: 'admissionregistration.k8s.io.v'
+        gcp.audit.method_name|startswith: 'io.k8s.admissionregistration.v'
         gcp.audit.method_name|contains:
             - '.mutatingwebhookconfigurations.'
             - '.validatingwebhookconfigurations.'
         gcp.audit.method_name|endswith:
-            - 'create'
-            - 'patch'
-            - 'replace'
+            - '.create'
+            - '.patch'
+            - '.update'
     condition: selection
 falsepositives:
     - Google Cloud Kubernetes Admission Controller may be done by a system administrator.
