@@ -22,7 +22,7 @@ references:
     - https://www.huntress.com/blog/malicious-browser-extention-crashfix-kongtuke
 author: Matthew Green - @mgreen27, Florian Roth (Nextron Systems), frack113
 date: 2019-06-15
-modified: 2026-06-29
+modified: 2026-12-13
 tags:
     - attack.stealth
     - attack.t1036.003
@@ -31,57 +31,125 @@ logsource:
     category: process_creation
     product: windows
 detection:
-    selection:
+    selection_psexec:
         - Description: 'Execute processes remotely'
-        - Product: 'Sysinternals PsExec'
-        - Description|startswith:
-              - 'Windows PowerShell'
-              - 'pwsh'
         - OriginalFileName:
-              - 'certutil.exe'
-              - 'cmstp.exe'
-              - 'cscript.exe'
-              - 'IE4UINIT.EXE'
-              - 'finger.exe'
-              - 'mshta.exe'
-              - 'msiexec.exe'
-              - 'msxsl.exe'
-              - 'powershell_ise.exe'
-              - 'powershell.exe'
               - 'psexec.c'        # old versions of psexec (2016 seen)
               - 'psexec.exe'
-              - 'psexesvc.exe'
-              - 'pwsh.dll'
-              - 'reg.exe'
-              - 'regsvr32.exe'
-              - 'rundll32.exe'
-              - 'WerMgr'
-              - 'wmic.exe'
-              - 'wscript.exe'
-    filter:
+    filter_main_psexec:
         Image|endswith:
-            - '\certutil.exe'
-            - '\cmstp.exe'
-            - '\cscript.exe'
-            - '\ie4uinit.exe'
-            - '\finger.exe'
-            - '\mshta.exe'
-            - '\msiexec.exe'
-            - '\msxsl.exe'
-            - '\powershell_ise.exe'
-            - '\powershell.exe'
+            - '\psexec.exe'
+            - '\psexec64.exe'
+            - '\psexec64a.exe'
+    selection_psexec_product:
+        Product: 'Sysinternals PsExec'  # Shared by PsExec and its service binary
+    filter_main_psexec_product:
+        Image|endswith:
             - '\psexec.exe'
             - '\psexec64.exe'
             - '\psexec64a.exe'
             - '\PSEXESVC.exe'
-            - '\pwsh.exe'
-            - '\reg.exe'
-            - '\regsvr32.exe'
-            - '\rundll32.exe'
-            - '\wermgr.exe'
-            - '\wmic.exe'
-            - '\wscript.exe'
-    condition: selection and not filter
+    selection_psexesvc:
+        OriginalFileName: 'psexesvc.exe'
+    filter_main_psexesvc:
+        Image|endswith: '\PSEXESVC.exe'
+    selection_powershell:
+        OriginalFileName: 'powershell.exe'
+    filter_main_powershell:
+        Image|endswith: '\powershell.exe'
+    selection_powershell_ise:
+        OriginalFileName: 'powershell_ise.exe'
+    filter_main_powershell_ise:
+        Image|endswith: '\powershell_ise.exe'
+    selection_powershell_description:
+        Description|startswith: 'Windows PowerShell'
+    filter_main_powershell_description:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\powershell_ise.exe'
+    selection_pwsh:
+        - Description|startswith: 'pwsh'
+        - OriginalFileName: 'pwsh.dll'
+    filter_main_pwsh:
+        Image|endswith: '\pwsh.exe'
+    selection_wermgr:
+        OriginalFileName: 'WerMgr'
+    filter_main_wermgr:
+        Image|endswith: '\wermgr.exe'
+    selection_ie4uinit:
+        OriginalFileName: 'IE4UINIT.EXE'
+    filter_main_ie4uinit:
+        Image|endswith: '\ie4uinit.exe'
+    selection_certutil:
+        OriginalFileName: 'certutil.exe'
+    filter_main_certutil:
+        Image|endswith: '\certutil.exe'
+    selection_cmstp:
+        OriginalFileName: 'cmstp.exe'
+    filter_main_cmstp:
+        Image|endswith: '\cmstp.exe'
+    selection_cscript:
+        OriginalFileName: 'cscript.exe'
+    filter_main_cscript:
+        Image|endswith: '\cscript.exe'
+    selection_finger:
+        OriginalFileName: 'finger.exe'
+    filter_main_finger:
+        Image|endswith: '\finger.exe'
+    selection_mshta:
+        OriginalFileName: 'mshta.exe'
+    filter_main_mshta:
+        Image|endswith: '\mshta.exe'
+    selection_msiexec:
+        OriginalFileName: 'msiexec.exe'
+    filter_main_msiexec:
+        Image|endswith: '\msiexec.exe'
+    selection_msxsl:
+        OriginalFileName: 'msxsl.exe'
+    filter_main_msxsl:
+        Image|endswith: '\msxsl.exe'
+    selection_reg:
+        OriginalFileName: 'reg.exe'
+    filter_main_reg:
+        Image|endswith: '\reg.exe'
+    selection_regsvr32:
+        OriginalFileName: 'regsvr32.exe'
+    filter_main_regsvr32:
+        Image|endswith: '\regsvr32.exe'
+    selection_rundll32:
+        OriginalFileName: 'rundll32.exe'
+    filter_main_rundll32:
+        Image|endswith: '\rundll32.exe'
+    selection_wmic:
+        OriginalFileName: 'wmic.exe'
+    filter_main_wmic:
+        Image|endswith: '\wmic.exe'
+    selection_wscript:
+        OriginalFileName: 'wscript.exe'
+    filter_main_wscript:
+        Image|endswith: '\wscript.exe'
+    condition: >-
+        (selection_psexec and not filter_main_psexec)
+        or (selection_psexec_product and not filter_main_psexec_product)
+        or (selection_psexesvc and not filter_main_psexesvc)
+        or (selection_powershell and not filter_main_powershell)
+        or (selection_powershell_ise and not filter_main_powershell_ise)
+        or (selection_powershell_description and not filter_main_powershell_description)
+        or (selection_pwsh and not filter_main_pwsh)
+        or (selection_wermgr and not filter_main_wermgr)
+        or (selection_ie4uinit and not filter_main_ie4uinit)
+        or (selection_certutil and not filter_main_certutil)
+        or (selection_cmstp and not filter_main_cmstp)
+        or (selection_cscript and not filter_main_cscript)
+        or (selection_finger and not filter_main_finger)
+        or (selection_mshta and not filter_main_mshta)
+        or (selection_msiexec and not filter_main_msiexec)
+        or (selection_msxsl and not filter_main_msxsl)
+        or (selection_reg and not filter_main_reg)
+        or (selection_regsvr32 and not filter_main_regsvr32)
+        or (selection_rundll32 and not filter_main_rundll32)
+        or (selection_wmic and not filter_main_wmic)
+        or (selection_wscript and not filter_main_wscript)
 falsepositives:
     - Custom applications use renamed binaries adding slight change to binary name. Typically this is easy to spot and add to whitelist
     - PsExec installed via Windows Store doesn't contain original filename field (False negative)
