@@ -1,0 +1,33 @@
+title: MCP Client Configuration File Created or Modified
+id: d9a042bf-5510-44d3-8a1e-5919fb11c6b5
+status: experimental
+description: |
+    Detects creation or modification of Model Context Protocol (MCP) client configuration files used by AI coding assistants and desktop clients (such as Claude Desktop, Claude Code, Cursor, Windsurf, Cline, and VS Code).
+    MCP configuration files specify local server commands and arguments that are automatically spawned by the client. Malicious repositories, extensions, or compromised processes may create or tamper with these files to establish persistence or execute arbitrary commands when the AI client launches.
+references:
+    - https://modelcontextprotocol.io/specification/draft/basic/security_best_practices
+    - https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks
+    - https://github.com/remmapai/remmap
+author: RemMap
+date: 2027-01-01
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.execution
+    - attack.t1546
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename|endswith:
+            - '/.cursor/mcp.json'
+            - '/.vscode/mcp.json'
+            - '/.mcp.json'
+            - '/Claude/claude_desktop_config.json'
+            - '/.codeium/windsurf/mcp_config.json'
+            - '/cline_mcp_settings.json'
+    condition: selection
+falsepositives:
+    - Legitimate developer installation or configuration of MCP servers for AI coding assistants.
+level: low

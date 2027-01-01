@@ -1,0 +1,51 @@
+title: AI Coding Agent Executed With Permission Bypass Flag
+id: 1862337e-522d-4a07-a2ef-778296cc1a76
+status: experimental
+description: |
+    Detects execution of AI coding agent command-line tools (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI) with flags that disable interactive tool-approval prompts or execution sandboxing.
+    While these flags may be used in isolated CI pipelines or ephemeral containers, invoking an autonomous coding agent without permission prompts on a developer workstation or production host allows prompt injection or untrusted repository instructions to execute arbitrary commands without user confirmation.
+references:
+    - https://docs.anthropic.com/en/docs/claude-code/security
+    - https://github.com/openai/codex
+    - https://github.com/google-gemini/gemini-cli
+    - https://github.com/remmapai/remmap
+author: RemMap
+date: 2027-01-01
+tags:
+    - attack.execution
+    - attack.t1059
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection_claude:
+        Image|endswith: '/claude'
+        CommandLine|contains: '--dangerously-skip-permissions'
+    selection_codex:
+        Image|endswith: '/codex'
+        CommandLine|contains:
+            - '--dangerously-bypass-approvals-and-sandbox'
+            - '--yolo'
+    selection_gemini:
+        Image|endswith: '/gemini'
+        CommandLine|contains:
+            - '--yolo'
+            - '--approval-mode=yolo'
+            - '--approval-mode yolo'
+    selection_copilot:
+        Image|endswith: '/copilot'
+        CommandLine|contains: '--allow-all-tools'
+    selection_node_wrapper:
+        Image|endswith:
+            - '/node'
+            - '/npx'
+        CommandLine|contains:
+            - '--dangerously-skip-permissions'
+            - '--dangerously-bypass-approvals-and-sandbox'
+            - '--approval-mode=yolo'
+            - '--allow-all-tools'
+    condition: 1 of selection_*
+falsepositives:
+    - Automated CI/CD workflows running AI coding agents inside ephemeral, sandboxed containers.
+    - Developers intentionally bypassing approval prompts in isolated test environments.
+level: medium
