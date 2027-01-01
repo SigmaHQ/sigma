@@ -1,0 +1,41 @@
+title: Remote File Download Via Signed Microsoft LOLBin
+id: 318e685d-c51b-4488-8f12-80e355542510
+related:
+    - id: 4ae3e30b-b03f-43aa-87e3-b622f4048eed
+      type: similar
+status: experimental
+description: |
+    Detects xsd.exe, msoxmled.exe, ECMangen.exe, VSLaunchBrowser.exe, or WinProj.exe with a remote URL or UNC path on the command line.
+    This indicates possible remote file retrieval; use network and file telemetry to verify any transfer.
+references:
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/xsd/
+    - https://lolbas-project.github.io/lolbas/Binaries/Msoxmled/
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/ECMangen/
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/VsLaunchBrowser/
+    - https://lolbas-project.github.io/lolbas/OtherMSBinaries/Winproj/
+author: EinLamYe
+date: 2026-06-29
+tags:
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\xsd.exe'
+            - '\msoxmled.exe'
+            - '\ECMangen.exe'
+            - '\VSLaunchBrowser.exe'
+            - '\winproj.exe'
+    selection_remote:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+            - '\\\\'
+    condition: all of selection_*
+falsepositives:
+    - Legitimate use of these tools with UNC paths in enterprise environments (tune the UNC indicator if noisy)
+level: medium
