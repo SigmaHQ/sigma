@@ -1,0 +1,31 @@
+title: Kubernetes Node Proxy API Access
+id: 5b0e2f7a-9c41-4d38-8a6b-1f7c3e9d2a64
+status: experimental
+description: |
+    Detects requests to the node proxy subresource (nodes/proxy). This grants
+    direct access to the kubelet API of a node, allowing an attacker with RBAC
+    access to execute commands in pods, read pod logs and retrieve service
+    account tokens while bypassing API server admission and audit of the
+    underlying workload operations.
+references:
+    - https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+    - https://kubernetes.io/docs/concepts/security/controlling-access/
+    - https://blog.aquasec.com/kubernetes-security-rbac-privilege-escalation
+author: wonzt
+date: 2026-12-09
+tags:
+    - attack.execution
+    - attack.t1609
+logsource:
+    category: application
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        objectRef.resource: 'nodes'
+        objectRef.subresource: 'proxy'
+    condition: selection
+falsepositives:
+    - Monitoring or metrics agents scraping the kubelet read-only port through the node proxy
+    - Legacy kubelet metrics collection configured through the API server proxy
+level: medium
