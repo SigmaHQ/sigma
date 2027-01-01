@@ -1,0 +1,39 @@
+title: Curl or Wget Spawned by a Python Package Build Hook - Linux
+id: 00d80102-b51e-4f03-803c-054fff25f0b9
+status: experimental
+description: |
+    Detects curl or wget started by a Python process that is running a package's build hooks during installation.
+    pip, build, poetry and uv run setup.py and the PEP 517 hooks (get_requires_for_build_wheel, prepare_metadata_for_build_wheel, build_wheel) in a child Python process,
+    and a malicious package can use that step to download its second stage before any of its code is imported.
+    Legitimate packages rarely shell out to curl or wget while building.
+references:
+    - https://peps.python.org/pep-0517/
+    - https://pip.pypa.io/en/stable/reference/build-system/
+    - https://github.com/redcanaryco/atomic-red-team/pull/3518
+author: Manu Jawahar
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.t1195.002
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_parent_image:
+        ParentImage|contains: '/python'
+    selection_parent_hook:
+        ParentCommandLine|contains:
+            - 'build_wheel'
+            - 'build_editable'
+            - 'build_sdist'
+            - 'setup.py'
+    selection_child:
+        Image|endswith:
+            - '/curl'
+            - '/wget'
+    condition: all of selection_*
+falsepositives:
+    - Packages that download prebuilt binaries or data with curl or wget while building, which should be reviewed and allowlisted by package name
+level: medium
