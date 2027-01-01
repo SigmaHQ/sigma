@@ -1,12 +1,16 @@
 title: Potentially Suspicious File Download From ZIP TLD
 id: 0bb4bbeb-fe52-4044-b40c-430a04577ebe
 status: test
-description: Detects the download of a file with a potentially suspicious extension from a .zip top level domain.
+description: |
+    Detects the download of a file with a potentially suspicious extension where the Zone.Identifier
+    stream indicates the file originated from or was referred by a .zip top level domain.
+    Such downloads hosted on a .zip top level domain have been observed to be malicious.
 references:
     - https://twitter.com/cyb3rops/status/1659175181695287297
     - https://fabian-voith.de/2020/06/25/sysmon-v11-1-reads-alternate-data-streams/
 author: Florian Roth (Nextron Systems)
 date: 2023-05-18
+modified: 2026-12-30
 tags:
     - attack.stealth
 logsource:
@@ -14,7 +18,7 @@ logsource:
     category: create_stream_hash
 detection:
     selection:
-        Contents|contains: '.zip/'
+        Contents|re|i: '\s(HostUrl|ReferrerUrl)=https?://[^/\s]+\.zip([:/?#\s]|$)'
         TargetFilename|contains:
             - '.bat:Zone'
             - '.dat:Zone'
