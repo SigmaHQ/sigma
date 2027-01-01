@@ -1,0 +1,35 @@
+title: AWS KMS Key Scheduled For Deletion
+id: cba8066f-bade-4feb-ba01-b96cbeab6d1f
+status: experimental
+description: |
+    Detects a successful AWS KMS ScheduleKeyDeletion call when CloudTrail records a pending key state.
+    A pending key cannot serve cryptographic requests, even while a multi-Region primary key waits for replicas to be deleted.
+    The event does not establish permanent deletion or malicious intent.
+references:
+    - https://docs.aws.amazon.com/kms/latest/developerguide/ct-schedule-key-deletion.html
+    - https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
+    - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+author: SUGER-RDJ
+date: 2026-12-28
+tags:
+    - attack.impact
+logsource:
+    product: aws
+    service: cloudtrail
+    definition: Requires one decoded KMS management event per record, with responseElements.keyState available and both top-level error fields preserved when present.
+detection:
+    selection_request:
+        eventSource: 'kms.amazonaws.com'
+        eventName: 'ScheduleKeyDeletion'
+    selection_state:
+        responseElements.keyState:
+            - 'PendingDeletion'
+            - 'PendingReplicaDeletion'
+    selection_no_error:
+        errorCode: null
+        errorMessage: null
+    condition: selection_request and selection_state and selection_no_error
+falsepositives:
+    - Approved retirement of keys after a completed migration
+    - Automated cleanup of test environments
+level: medium
