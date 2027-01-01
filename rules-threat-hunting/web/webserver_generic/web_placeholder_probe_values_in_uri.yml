@@ -1,0 +1,32 @@
+title: Placeholder Probe Values In Request URI
+id: b62b1a7c-fd00-48dd-8cb1-f1407f7c5203
+status: experimental
+description: |
+    Detects placeholder values that automated probing tools and AI-driven attack agents insert into requests while testing input handling, such as the "deadbeef" hex pattern and the "evil.com" domain.
+    Unit 42 lists placeholder values such as "evil[.]com" and "deadbeefdeadbeefdeadbeef12" among the behavioral hallmarks of ARTEX-driven activity.
+    Unit 42 notes that any one such trait can also come from an unusually configured tool or a person testing an API by hand, so use this rule for hunting and correlate it with other signs of automated activity from the same source.
+    Web server logs usually record only the URI and query string; placeholder values sent in POST bodies are not visible to this rule.
+references:
+    - https://unit42.paloaltonetworks.com/artex-and-ai-powered-red-teaming-tools/
+    - https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks
+author: AlexGerlachPersonal
+date: 2026-12-12
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - detection.threat-hunting
+logsource:
+    category: webserver
+detection:
+    selection_hex_stem:
+        cs-uri-stem|contains: 'deadbeefdeadbeefdeadbeef'
+    selection_hex_query:
+        cs-uri-query|contains: 'deadbeefdeadbeefdeadbeef'
+    selection_domain:
+        cs-uri-query|contains: 'evil.com'
+    condition: 1 of selection_*
+falsepositives:
+    - Authorized security assessments and vulnerability scanners, which commonly use these placeholder values
+    - Developers testing an API by hand with the same placeholders
+    - Legitimate requests that happen to contain the strings, for example a query for a domain ending in "evil.com"
+level: low

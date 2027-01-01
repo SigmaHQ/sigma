@@ -1,0 +1,28 @@
+title: AWS EC2 API Call Made With DryRun
+id: 0f203544-5c4c-4ba3-9154-6de14bda8902
+status: experimental
+description: |
+    Detects EC2 API calls made with the DryRun flag that the caller was permitted to perform. A DryRun call checks permissions without making the change and, when the caller is authorized, returns the "DryRunOperation" error, which CloudTrail records as "Client.DryRunOperation".
+    The FBI reports that operators of the ARTEX agentic penetration testing framework tested compromised IAM user permissions using DryRun flags.
+    Some automation calls DryRun routinely (an AWS re:Post question reports high volumes of these events), so baseline the identities that do so in your environment and hunt for DryRun calls from identities or source addresses that do not normally make them, especially many different actions in a short time.
+references:
+    - https://www.ic3.gov/CSA/2026/261113.pdf
+    - https://repost.aws/questions/QUPHL9FYTHSrCE4eaMjJD66Q/cloudtrail-client-dryrunoperation
+author: AlexGerlachPersonal
+date: 2026-12-12
+tags:
+    - attack.discovery
+    - attack.t1580
+    - detection.threat-hunting
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'ec2.amazonaws.com'
+        errorCode: 'Client.DryRunOperation'
+    condition: selection
+falsepositives:
+    - Automation that validates permissions with DryRun before acting
+    - Administrators testing permissions with the AWS CLI --dry-run option
+level: low
