@@ -1,0 +1,31 @@
+title: DECTRAX Active Directory Decoy Kerberoasting & SPN Discovery
+id: 9d5b2c43-a284-4e82-8235-84f00a85c303
+status: experimental
+description: Detects LDAP enumeration queries or Kerberos TGS-REQ ticket requests targeting DECTRAX Active Directory decoy Service Principal Names (SPN).
+references:
+    - https://www.dectrax.com/docs
+author: Oscar Martinez (DECTRAX Security Engineering)
+date: 2026-10-20
+tags:
+    - attack.credential-access
+    - attack.discovery
+    - attack.t1069.002
+    - attack.t1558.003
+logsource:
+    category: application
+    product: dectrax
+detection:
+    selection:
+        platform: 'DECTRAX'
+        protocol:
+            - 'LDAP'
+            - 'Kerberos'
+        signature|contains:
+            - 'Kerberoast'
+            - 'SPN_Probe'
+            - 'TGS-REQ'
+            - 'DecoyAccountAccess'
+    condition: selection
+falsepositives:
+    - None. Decoy SPNs are synthetic and not bound to production applications or services.
+level: high
