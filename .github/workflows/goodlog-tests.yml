@@ -14,6 +14,9 @@ concurrency:
 
 env:
   EVTX_BASELINE_VERSION: v0.8.5
+  RSIGMA_VERSION: v0.31.0
+  # Checksum of rsigma-x86_64-unknown-linux-gnu.tar.gz, must be updated with the version
+  RSIGMA_SHA256: f5bcca611c60134e1e51691674a94207468711eef5e3e0663699086b31c054ad
 
 jobs:
   check-baseline-win7:
@@ -23,8 +26,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 7 32-bit baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win7-x86.tgz
@@ -36,8 +47,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path win7-x86/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path win7-x86/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: |
         chmod +x .github/workflows/matchgrep.sh
@@ -50,8 +60,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 10 baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win10-client.tgz
@@ -63,8 +81,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path Logs_Client/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path Logs_Client/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: |
         chmod +x .github/workflows/matchgrep.sh
@@ -77,8 +94,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 11 baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win11-client.tgz
@@ -90,8 +115,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path Logs_Win11/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path Logs_Win11/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: |
         chmod +x .github/workflows/matchgrep.sh
@@ -104,8 +128,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 11 baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win11-client-2023.tgz
@@ -117,8 +149,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path Logs_Win11_2023/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path Logs_Win11_2023/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: |
         chmod +x .github/workflows/matchgrep.sh
@@ -131,8 +162,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 2022 baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win2022-evtx.tgz
@@ -144,8 +183,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path win2022-evtx/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path win2022-evtx/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: ./.github/workflows/matchgrep.sh findings.json .github/workflows/known-FPs.csv
 
@@ -156,8 +194,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 2022 baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win2022-ad.tgz
@@ -169,8 +215,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path Win2022-AD/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path Win2022-AD/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: ./.github/workflows/matchgrep.sh findings.json .github/workflows/known-FPs.csv
 
@@ -181,8 +226,16 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - name: Download evtx-sigma-checker
-      run: wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/evtx-sigma-checker
+    - name: Set up Python 3.11
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: 3.11
+    - name: Install rsigma
+      run: |
+        wget --no-verbose https://github.com/timescale/rsigma/releases/download/$RSIGMA_VERSION/rsigma-x86_64-unknown-linux-gnu.tar.gz
+        echo "$RSIGMA_SHA256  rsigma-x86_64-unknown-linux-gnu.tar.gz" | sha256sum --check
+        tar xzf rsigma-x86_64-unknown-linux-gnu.tar.gz ./rsigma
+        pip install PyYAML
     - name: Download and extract Windows 2022.0.20348 Azure baseline
       run: |
         wget --no-verbose https://github.com/NextronSystems/evtx-baseline/releases/download/$EVTX_BASELINE_VERSION/win2022-0-20348-azure.tgz
@@ -194,8 +247,7 @@ jobs:
         [ "${count}" -gt 0 ] || { echo "ERROR: No .evtx files found"; exit 1; }
     - name: Check for Sigma matches in baseline
       run: |
-        chmod +x evtx-sigma-checker
-        ./evtx-sigma-checker --log-source tests/thor.yml --evtx-path win2022-0-20348-azure/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
+        python tests/check_baseline.py --rsigma ./rsigma --evtx-path win2022-0-20348-azure/ --rule-path rules/windows/ --rule-path rules-emerging-threats/ --rule-path rules-threat-hunting/ > findings.json
     - name: Show findings excluding known FPs
       run: |
         chmod +x .github/workflows/matchgrep.sh
