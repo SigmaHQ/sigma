@@ -1,0 +1,24 @@
+title: MikroTik RouterOS SOCKS Settings Changed
+id: 746c721a-4cbc-41ec-8eb4-11de00707a38
+status: experimental
+description: Detects a change to the SOCKS proxy configuration or ACL of a MikroTik RouterOS device. Enabling the built-in SOCKS proxy is a hallmark of compromised MikroTik routers enrolled into botnets, where thousands of devices have been abused as open SOCKS relays to mask malicious traffic.
+references:
+    - https://www.infoblox.com/blog/threat-intelligence/one-mikro-typo-how-a-simple-dns-misconfiguration-enables-malware-delivery-by-a-russian-botnet/
+    - https://help.mikrotik.com/docs/spaces/ROS/pages/328094/Log
+author: OriolesMagic333
+date: 2026-10-31
+modified: 2026-12-11
+tags:
+    - attack.command-and-control
+    - attack.t1090
+logsource:
+    product: mikrotik
+detection:
+    selection:
+        message|contains:
+            - "socks config changed by"
+            - "socks acl entry added by"
+    condition: selection
+falsepositives:
+    - An administrator can change SOCKS settings for legitimate purposes, although the SOCKS proxy is rarely used on edge routers.
+level: medium
