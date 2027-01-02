@@ -1,0 +1,74 @@
+title: Potential Data Sent To Chat Service Webhook Via Curl Or Wget - Linux
+id: 4a85061d-6e64-4488-906e-13914e8c24aa
+related:
+    - id: 00b90cc1-17ec-402c-96ad-3a8117d7a582 # Suspicious Curl File Upload - Linux
+      type: similar
+status: experimental
+description: |
+    Detects "curl" or "wget" sending data or uploading a file to a chat or collaboration service webhook or bot API, such as Discord or Slack webhooks, the Telegram Bot API (including a message passed in the query string of a GET request) or Microsoft Teams incoming and "Workflows" webhooks.
+    Infostealers, malicious packages and post-exploitation scripts abuse these webhooks as an easy exfiltration and notification channel that blends in with legitimate traffic.
+references:
+    - https://www.darktrace.com/blog/qubitstrike-an-emerging-malware-campaign-targeting-jupyter-notebooks
+    - https://www.darktrace.com/blog/tracking-diicot-an-emerging-romanian-threat-actor
+    - https://docs.discord.com/developers/resources/webhook
+    - https://docs.discord.com/developers/reference
+    - https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks
+    - https://core.telegram.org/bots/api#senddocument
+    - https://core.telegram.org/bots/api#making-requests
+    - https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/
+    - https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1567.004/T1567.004.md
+author: elhoim
+date: 2026-10-01
+tags:
+    - attack.exfiltration
+    - attack.t1567.004
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection_img:
+        Image|endswith:
+            - '/curl'
+            - '/wget'
+            - '/wget2'
+    selection_webhook:
+        - CommandLine|contains:
+              - 'api.telegram.org/bot'
+              - 'discord.com/api/webhooks/'
+              - 'discordapp.com/api/webhooks/'
+              - 'hooks.slack.com/'
+              - '.webhook.office.com/'
+              - '/triggers/manual/paths/invoke' # Teams "Workflows" webhooks that replace the retired Office 365 connectors; this path is shared by every Power Automate / Logic Apps HTTP trigger
+        - CommandLine|re: 'discord(app)?\.com/api/v\d+/webhooks/' # Versioned API path, e.g. /api/v10/webhooks/
+    selection_data_flags:
+        - CommandLine|contains:
+              - ' --data'
+              - ' --form'
+              - ' --upload-file'
+              - ' --post-data'
+              - ' --post-file'
+              - ' --body-data'
+              - ' --body-file'
+              - ' -X POST'
+              - ' --request POST'
+              - ' --json'
+        - CommandLine|re: '\s-[FTd]'
+    selection_telegram_get:
+        # The Telegram Bot API also accepts the message in the query string of a GET request, without any data flag
+        CommandLine|contains|all:
+            - 'api.telegram.org/bot'
+            - 'text='
+    condition: selection_img and ((selection_webhook and selection_data_flags) or selection_telegram_get)
+falsepositives:
+    - Monitoring, alerting or CI scripts posting notifications to chat webhooks
+    - Automation scripts posting to Power Automate or Logic Apps HTTP triggers that are not Teams workflows
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Exfiltrate staged file to a Discord webhook with curl (bash)
+      technique: T1567.004
+      atomic_guid: 40c44d16-bb49-4d14-aafa-f9ba7e6e6c5b
+    - type: atomic-red-team
+      name: Exfiltrate staged data to a Slack webhook with curl (sh)
+      technique: T1567.004
+      atomic_guid: c666acd6-6ff5-4d28-9490-195d89cd4337

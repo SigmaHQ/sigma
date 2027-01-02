@@ -1,0 +1,34 @@
+title: Potential Masquerading Via Trailing Space In Process Image Path - Linux
+id: fa91bde9-8927-42f8-a3c1-41935b11d207
+related:
+    - id: b6e2a2e3-2d30-43b1-a4ea-071e36595690 # macOS
+      type: similar
+    - id: 879c3015-c88b-4782-93d7-07adf92dbcb7 # Deprecated Linux keyword rule
+      type: similar
+status: experimental
+description: |
+    Detects the execution of a binary whose file name ends with a space character.
+    Adversaries append a space to the name of a malicious binary or script so that it looks identical to a legitimate one (e.g. "init " or "sshd ") in process listings and file browsers.
+references:
+    - https://github.com/elastic/detection-rules/blob/0475804db02a36aa0cc9331765424469bac35655/rules/cross-platform/defense_evasion_processes_with_trailing_spaces.toml
+    - https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1036.006/T1036.006.md
+author: elhoim
+date: 2026-10-01
+tags:
+    - attack.stealth
+    - attack.t1036.006
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: ' '
+    condition: selection
+falsepositives:
+    - Unlikely
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Space After Filename
+      technique: T1036.006
+      atomic_guid: b95ce2eb-a093-4cd8-938d-5258cef656ea
