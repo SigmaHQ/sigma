@@ -319,6 +319,9 @@ def build_changelog(from_tag: str, to_tag: str) -> dict:
             # active -> deprecated, or deprecated -> unsupported). Report it as
             # the specific end-of-life status the rule now carries.
             change_type = curr_eol
+        elif curr_lifecycle and curr_lifecycle != prev_lifecycle:
+            # Moved into an end-of-life folder while `status` stayed stale.
+            change_type = curr_lifecycle
         elif content_changed.get(uuid):
             change_type = "update"
         else:
@@ -336,13 +339,14 @@ def build_changelog(from_tag: str, to_tag: str) -> dict:
             "merge_date": merge_dates.get(path, ""),
         }
 
-    # Sort by change type then title for a stable, reviewable output.
+    # Sort by change type, title, then UUID (titles can repeat) for stable output.
     ordered = dict(
         sorted(
             changelog.items(),
             key=lambda item: (
                 CHANGE_TYPE_ORDER.index(item[1]["change_type"]),
                 item[1]["title"].lower(),
+                item[0],
             ),
         )
     )
