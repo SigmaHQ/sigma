@@ -1,0 +1,43 @@
+title: Suspicious Svchost Lookalike Process Name Execution
+id: 3b0b5133-4729-492a-b529-4277307f55c5
+related:
+    - id: be58d2e2-06c8-4f58-b666-b99f6dc3b6cd
+      type: similar
+status: experimental
+description: |
+    Detects the execution of a process whose file name is a near-miss misspelling of "svchost.exe"
+    (dropped, swapped, doubled or substituted characters such as "svhost.exe", "scvhost.exe",
+    "svch0st.exe" or "svchostt.exe").
+    Malware commonly picks such names so that the process blends into the many legitimate Service Host
+    entries in Task Manager while escaping exact-match detections on "svchost.exe".
+    No legitimate Windows component uses these names.
+    Limitation: the rule uses six regular expressions that accept any single edit of the name (one character added,
+    dropped, swapped or substituted, plus a short suffix and the double extension).
+    Names with two or more edits (e.g. "svchost123.exe") and Unicode homoglyph variants are not detected.
+references:
+    - https://www.zscaler.com/blogs/cybersecurity-best-practices/process-masquerading
+    - https://github.com/elastic/detection-rules/blob/f4ef34b1c996da53880053dd497ca546c1b0bbfa/rules/windows/defense_evasion_masquerading_as_svchost.toml
+    - https://www.trendmicro.com/vinfo/us/threat-encyclopedia/malware/worm_sohanad.yso
+    - https://www.kaspersky.com/resource-center/threats/dealing-with-svchost-exe-virus-sneak-attack
+author: elhoim
+date: 2027-01-01
+tags:
+    - attack.stealth
+    - attack.t1036.005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|re|i:
+            - '\\(?:[^\\]svchost|s.vchost|sv.chost|svc.host|svch.ost|svcho.st|svchos.t|svchost.)\.exe$'
+            - '\\(?:vchost|schost|svhost|svcost|svchst|svchot|svchos)\.exe$'
+            - '\\(?:vschost|scvhost|svhcost|svcohst|svchsot|svchots)\.exe$'
+            - '\\(?:[^s]vchost|s[^v]chost|sv[^c]host|svc[^h]ost|svch[^o]st|svcho[^s]t|svchos[^t])\.exe$'
+            - '\\svchost[a-z0-9_\-]{1,2}\.exe$'
+            - '\\svchost\.exe\.exe$'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high
+regression_tests_path: regression_data/rules/windows/process_creation/proc_creation_win_susp_svchost_lookalike_name/info.yml
