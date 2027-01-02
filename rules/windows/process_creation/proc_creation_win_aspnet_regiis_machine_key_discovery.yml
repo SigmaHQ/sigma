@@ -1,0 +1,32 @@
+title: ASP.NET Machine Key Discovery Via Aspnet_Regiis
+id: f23d2c6e-9906-4690-a7bc-916e642adedb
+status: experimental
+description: |
+    Detects "aspnet_regiis.exe" decrypting the "system.web/machineKey" configuration section.
+    This reads the encrypted machineKey entry from an ASP.NET config file and prints the
+    "validationKey" and "decryptionKey" values in plaintext.
+    An attacker with local access (e.g. via a webshell) can use these keys to forge a malicious
+    "__VIEWSTATE" payload, leading to remote code execution via deserialization.
+references:
+    - https://hexastrike.com/resources/blog/dfir/asp-net-machine-keys-why-a-patched-iis-server-can-stay-open/
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\aspnet_regiis.exe'
+        - OriginalFileName: 'aspnet_regiis.exe'
+    selection_cli:
+        CommandLine|contains: 'system.web/machineKey'
+    condition: all of selection_*
+falsepositives:
+    - Administrators legitimately exporting or migrating ASP.NET machine-key configuration
+level: high

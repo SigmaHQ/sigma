@@ -1,0 +1,48 @@
+title: Potential ASP.NET Machine Key Registry Query Via Reg Or PowerShell
+id: befd95a2-05ca-43c5-8844-8acb247867b3
+status: experimental
+description: |
+    Detects "reg.exe" or PowerShell reading the ASP.NET "AutoGenKeys" registry path that
+    holds the auto-generated machine key material. Accessing this key discloses the ViewState
+    signing and encryption keys, which an attacker can use to forge a malicious "__VIEWSTATE"
+    payload leading to remote code execution via deserialization.
+references:
+    - https://hexastrike.com/resources/blog/dfir/asp-net-machine-keys-why-a-patched-iis-server-can-stay-open/
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\reg.exe'
+              - '\powershell.exe'
+              - '\pwsh.exe'
+        - OriginalFileName:
+              - 'reg.exe'
+              - 'powershell.exe'
+              - 'pwsh.dll'
+    selection_cli:
+        CommandLine|contains:
+            - ' query '
+            - 'Get-Item '
+            - 'Get-ItemProperty '
+            - '[Microsoft.Win32.Registry]::'
+        # reg.exe query "HKLM\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys\S-1-5-18" /s
+        # Get-Item 'HKLM:\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys\S-1-5-18'
+        # Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys\S-1-5-18'
+        # [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys')
+        CommandLine|contains|all:
+            - 'ASP.NET'
+            - 'AutoGenKeys'
+    condition: all of selection_*
+falsepositives:
+    - An administrator or diagnostic tooling inspecting ASP.NET machine-key configuration
+level: medium

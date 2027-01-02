@@ -1,0 +1,41 @@
+title: Potential ASP.NET Machine Key Discovery Via Config File Search
+id: e791ad37-745d-4b57-ad13-8dc51dba6f3a
+status: experimental
+description: |
+    Detects searching for ASP.NET machine-key material by its configuration attribute names (decryptionKey, machineKey, validationKey, etc).
+    Attackers use this to pull the ViewState signing and encryption keys out of web.config, machine.config,
+    or other configuration files. An attacker with the validationKey and decryptionKey can forge valid authentication cookies and
+    log in as any user. Rotate the machineKey immediately if this fires.
+references:
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img_findstr:
+        - Image|endswith:
+              - '\findstr.exe'
+              - '\find.exe'
+        - OriginalFileName:
+              - 'findstr.exe'
+              - 'find.exe'
+    selection_img_powershell:
+        CommandLine|contains: 'Select-String'
+    selection_cli:
+        CommandLine|contains:
+            - 'AutoGenKeys'
+            - 'decryptionKey'
+            - 'machineKey'
+            - 'validationKey'
+    condition: 1 of selection_img_* and selection_cli
+falsepositives:
+    - Legitimate searches for ASP.NET machine-key configuration by administrators or developers
+level: medium

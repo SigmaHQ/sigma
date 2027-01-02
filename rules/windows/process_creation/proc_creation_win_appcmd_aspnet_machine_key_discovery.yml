@@ -1,0 +1,38 @@
+title: ASP.NET Machine Key Discovery Via Appcmd
+id: 8aec94d0-2ccf-480b-9181-780ffd5521cc
+status: experimental
+description: |
+    Detects "appcmd.exe" querying the "system.web/machineKey" IIS configuration section.
+    This reads the machineKey element directly from IIS configuration and prints the
+    "validationKey" and "decryptionKey" values in plaintext.
+    An attacker with local access (e.g. via a webshell) can use these keys to forge a malicious
+    "__VIEWSTATE" payload, leading to remote code execution via deserialization.
+references:
+    - https://hexastrike.com/resources/blog/dfir/asp-net-machine-keys-why-a-patched-iis-server-can-stay-open/
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.slcyber.io/research/nemesiis-writeup
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\appcmd.exe'
+        - OriginalFileName: 'appcmd.exe'
+    selection_cli:
+        # appcmd.exe list config /section:system.web/machineKey
+        # appcmd.exe list config /section:"machineKey"
+        # appcmd.exe list config /section:'machineKey'
+        CommandLine|contains|all:
+            - ' list '
+            - ' config '
+            - 'machineKey'
+    condition: all of selection_*
+falsepositives:
+    - Administrators legitimately exporting or migrating ASP.NET machine-key configuration
+level: high
